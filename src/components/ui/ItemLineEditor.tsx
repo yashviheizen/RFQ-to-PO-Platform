@@ -1,8 +1,22 @@
 import { Fragment, useState } from 'react';
 import { ChevronDown, ChevronRight, Plus, Sliders, Trash2 } from 'lucide-react';
-import type { DeliveryScheduleRow, ItemCode, ItemTechnical, LineItem, SoKeyValue } from '@/types';
+import type {
+  DecodificationMaster,
+  DeliveryScheduleRow,
+  ItemCode,
+  ItemGroup,
+  ItemTechnical,
+  LineItem,
+  SoKeyValue,
+} from '@/types';
 import { formatINR, lineTotal, classNames } from '@/lib/format';
 import { defaultItemTechnical, nextKvId } from '@/lib/technicalSpecs';
+import {
+  initLineDecodification,
+  masterForItemCode,
+  toItemTechnical,
+} from '@/lib/decodification';
+import { DecodificationPanel } from './DecodificationPanel';
 import { Button } from './Button';
 
 let lineSeq = 0;
@@ -10,12 +24,18 @@ let lineSeq = 0;
 export function ItemLineEditor({
   items,
   catalog,
+  groups = [],
+  masters = [],
   onChange,
   expandable = false,
   defaultDeliveryDate,
 }: {
   items: LineItem[];
   catalog: ItemCode[];
+  // The item code's family and its decodification menu. Optional so callers
+  // that only edit free-text lines stay unchanged.
+  groups?: ItemGroup[];
+  masters?: DecodificationMaster[];
   onChange: (lines: LineItem[]) => void;
   // Progressive disclosure — when on, each row gets an "Expand Details" action
   // opening the per-item Product / Delivery Schedule / Documents / Technical /
@@ -41,12 +61,22 @@ export function ItemLineEditor({
     },
   ];
 
+  // A line's family and menu, resolved through its selected item code.
+  const groupOfLine = (line: LineItem): ItemGroup | null => {
+    const cat = catalog.find((c) => c.id === line.itemId);
+    return cat ? groups.find((g) => g.id === cat.itemGroupId) ?? null : null;
+  };
+  const masterOfLine = (line: LineItem): DecodificationMaster | null => {
+    const cat = catalog.find((c) => c.id === line.itemId);
+    return cat ? masterForItemCode(cat, masters) : null;
+  };
+
   const onSelectItem = (id: string, itemId: string) => {
     const cat = catalog.find((c) => c.id === itemId);
     if (!cat) {
       update(id, {
         itemId: '', itemCode: '', itemName: '', description: '', hsnCode: '', unit: '', unitPrice: 0,
-        technical: undefined, schedule: undefined,
+        technical: undefined, schedule: undefined, decodification: undefined,
       });
       return;
     }
@@ -60,9 +90,16 @@ export function ItemLineEditor({
       unit: cat.unit,
       unitPrice: cat.unitPrice,
     };
-    // Prefill the shared technical block from the Item Master and seed a default
-    // delivery schedule row, but only when the user hasn't already edited them.
-    if (line && !line.technical) {
+    // Invariant R6: selecting an item code loads its linked decodification
+    // master, with every default already applied. Lines whose family has no
+    // master fall back to the synthesised technical block.
+    const group = groups.find((g) => g.id === cat.itemGroupId);
+    const master = masterForItemCode(cat, masters);
+    if (group && master) {
+      const dec = initLineDecodification(group, master);
+      patch.decodification = dec;
+      patch.technical = toItemTechnical(master, dec);
+    } else if (line && !line.technical) {
       patch.technical = defaultItemTechnical({ ...line, ...patch } as LineItem, catalog);
     }
     if (line && (!line.schedule || !line.schedule.length)) {
@@ -208,6 +245,8 @@ export function ItemLineEditor({
                     <td colSpan={colSpan} className="px-3 py-3">
                       <ItemDetailPanel
                         line={line}
+                        group={groupOfLine(line)}
+                        master={masterOfLine(line)}
                         onPatch={(patch) => update(line.id, patch)}
                         defaultDeliveryDate={defaultDeliveryDate}
                       />
@@ -240,10 +279,14 @@ export function ItemLineEditor({
 // ---------------------------------------------------------------------------
 function ItemDetailPanel({
   line,
+  group,
+  master,
   onPatch,
   defaultDeliveryDate,
 }: {
   line: LineItem;
+  group: ItemGroup | null;
+  master: DecodificationMaster | null;
   onPatch: (patch: Partial<LineItem>) => void;
   defaultDeliveryDate?: string;
 }) {
@@ -347,13 +390,24 @@ function ItemDetailPanel({
       </Group>
 
       <Group title="Technical Specifications">
-        <KeyValueEditor
-          rows={t.specs}
-          onChange={(specs) => setTech({ specs })}
-          labelPlaceholder="Specification"
-          valuePlaceholder="Value"
-          addLabel="Add Specification"
-        />
+        {line.decodification && group && master ? (
+          <DecodificationPanel
+            group={group}
+            master={master}
+            value={line.decodification}
+            onChange={(next) =>
+              onPatch({ decodification: next, technical: toItemTechnical(master, next) })
+            }
+          />
+        ) : (
+          <KeyValueEditor
+            rows={t.specs}
+            onChange={(specs) => setTech({ specs })}
+            labelPlaceholder="Specification"
+            valuePlaceholder="Value"
+            addLabel="Add Specification"
+          />
+        )}
       </Group>
 
       <Group title="Accessories & Other Details">

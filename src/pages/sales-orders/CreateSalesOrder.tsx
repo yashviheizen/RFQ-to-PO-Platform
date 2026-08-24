@@ -140,7 +140,7 @@ const initialForm = (officeId: string, ct: CommercialTerms): FormState => ({
 });
 
 export default function CreateSalesOrder() {
-  const { parties, itemCodes: items, quotations, commercialTerms, role, currentUser, salesOrders, addSalesOrder, addToast } = useApp();
+  const { parties, itemCodes: items, itemGroups, decodificationMasters, quotations, commercialTerms, role, currentUser, salesOrders, addSalesOrder, addToast } = useApp();
   const noOffice = useNoOfficeAssigned();
   const navigate = useNavigate();
 
@@ -702,7 +702,15 @@ export default function CreateSalesOrder() {
             title={<Section icon={<Boxes className="h-4 w-4" />} n={3} label="Catalogue Items" />}
             action={<span className="text-xs text-surface-400">{lines.length} line item(s)</span>}
           >
-            <ItemLineEditor items={lines} catalog={items} onChange={setLinesTracked} expandable defaultDeliveryDate={form.expectedDelivery} />
+            <ItemLineEditor
+              items={lines}
+              catalog={items}
+              groups={itemGroups}
+              masters={decodificationMasters}
+              onChange={setLinesTracked}
+              expandable
+              defaultDeliveryDate={form.expectedDelivery}
+            />
             {errors.lines && <p className="mt-2 text-xs font-medium text-rose-600">{errors.lines}</p>}
           </SectionCard>
 

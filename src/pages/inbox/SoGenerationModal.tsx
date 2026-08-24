@@ -196,6 +196,8 @@ export function SoGenerationModal({
   const {
     parties,
     itemCodes: catalog,
+    itemGroups,
+    decodificationMasters,
     commercialTerms,
     role,
     updateSalesOrder,
@@ -572,7 +574,7 @@ export function SoGenerationModal({
               onToggle={() => toggleSection('items')}
               action={<span className="text-[11px] text-surface-400">{lines.length} line(s)</span>}
             >
-              <ItemLineEditor items={lines} catalog={catalog} onChange={setLines} />
+              <ItemLineEditor items={lines} catalog={catalog} groups={itemGroups} masters={decodificationMasters} onChange={setLines} />
               {errors.lines && <p className="mt-1.5 text-[11px] font-medium text-rose-600">{errors.lines}</p>}
             </SoSection>
 
