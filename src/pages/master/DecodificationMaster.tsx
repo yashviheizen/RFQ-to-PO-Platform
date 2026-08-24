@@ -66,10 +66,17 @@ export default function DecodificationMasterPage() {
     const g = itemGroups.find((x) => x.id === gid);
     if (g && !g.decodificationMasterId) {
       setEditing(blankMaster(g.id, `${g.name} — Datasheet`));
+    } else if (g?.decodificationMasterId) {
+      const existing = decodificationMasters.find((m) => m.id === g.decodificationMasterId);
+      if (existing) {
+        if (params.get('edit')) setEditing(existing);
+        else setViewingId(existing.id);
+      }
     }
     params.delete('group');
+    params.delete('edit');
     setParams(params, { replace: true });
-  }, [params, itemGroups, setParams]);
+  }, [params, itemGroups, decodificationMasters, setParams]);
 
   // Invariant R2 in reverse: a family with no master can release nothing, so
   // authoring one is the only way to unblock it.

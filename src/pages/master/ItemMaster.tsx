@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Plus, Pencil, Eye, Download, Power, Sparkles, Search } from 'lucide-react';
 import { PageHeader } from '@/layout/PageHeader';
 import {
@@ -26,6 +27,7 @@ import { canReleaseItemCode, isSizeTaken, nextItemCode, resolveItemCode } from '
 import { classNames, downloadCSV, formatINR } from '@/lib/format';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import { NewProductFamily } from './NewProductFamily';
+import { FamilyOverview } from './FamilyOverview';
 
 // The editable shape. id and code are never user-supplied — releaseItemCode
 // assigns them from the group's prefix and sequence (invariant R3).
@@ -92,6 +94,8 @@ export default function ItemMaster() {
   const [isNew, setIsNew] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [wizard, setWizard] = useState(false);
+  const [familyView, setFamilyView] = useState<ItemGroup | null>(null);
+  const [params, setParams] = useSearchParams();
   const [lookupOpen, setLookupOpen] = useState(false);
   const [lookupFamily, setLookupFamily] = useState('');
   const [lookupSize, setLookupSize] = useState('');
@@ -104,6 +108,21 @@ export default function ItemMaster() {
         : null,
     [itemGroups, itemCodes, lookupFamily, lookupSize]
   );
+
+  // Arriving from a family view: pre-filter to that group, optionally open Add.
+  useEffect(() => {
+    const gid = params.get('group');
+    if (!gid) return;
+    setGroupId(gid);
+    if (params.get('add')) {
+      setEditing(null);
+      setIsNew(true);
+      setFormOpen(true);
+    }
+    params.delete('group');
+    params.delete('add');
+    setParams(params, { replace: true });
+  }, [params, setParams]);
 
   const loading = useSimulatedLoading([]);
 
@@ -198,7 +217,19 @@ export default function ItemMaster() {
         </span>
       ),
     },
-    { key: 'group', header: 'Item Group', width: '160px', truncate: true, title: (r) => groupName(r.itemGroupId), sortValue: (r) => groupName(r.itemGroupId), render: (r) => <span className="chip">{groupName(r.itemGroupId)}</span> },
+    { key: 'group', header: 'Item Group', width: '160px', truncate: true, title: (r) => groupName(r.itemGroupId), sortValue: (r) => groupName(r.itemGroupId), render: (r) => (
+      <button
+        type="button"
+        className="chip hover:bg-surface-200"
+        title="See this whole family — its codes, datasheet and rules"
+        onClick={(e) => {
+          e.stopPropagation();
+          setFamilyView(groupById.get(r.itemGroupId) ?? null);
+        }}
+      >
+        {groupName(r.itemGroupId)}
+      </button>
+    ) },
     { key: 'size', header: 'Size', width: '120px', sortValue: (r) => r.size, title: (r) => describeSize(r.size), render: (r) => <span className="text-surface-700">{describeSize(r.size)}</span> },
     { key: 'goods', header: 'Goods', width: '116px', sortValue: (r) => r.goodsType, render: (r) => r.goodsType === 'finished' ? <StatusBadge tone="green" label="Finished" /> : <StatusBadge tone="amber" label="Semi-finished" /> },
     { key: 'hsn', header: 'HSN', width: '76px', render: (r) => <span className="text-surface-500">{r.hsnCode}</span> },
@@ -389,6 +420,16 @@ export default function ItemMaster() {
           />
         )}
       </Modal>
+
+      <FamilyOverview
+        group={familyView}
+        onClose={() => setFamilyView(null)}
+        onAddItem={(gid) => {
+          setFamilyView(null);
+          setGroupId(gid);
+          openNew();
+        }}
+      />
 
       <NewProductFamily open={wizard} onClose={() => setWizard(false)} />
 

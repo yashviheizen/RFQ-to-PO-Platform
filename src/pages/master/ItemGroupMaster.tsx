@@ -14,7 +14,6 @@ import {
   TextField,
   SelectField,
   Toggle,
-  DescList,
   type Column,
   type FilterChip,
 } from '@/components/ui';
@@ -23,6 +22,7 @@ import type { ItemGroup } from '@/types';
 import { groupHasItemCodes, isPrefixTaken, nextItemCode } from '@/lib/itemCoding';
 import { downloadCSV } from '@/lib/format';
 import { NewProductFamily } from './NewProductFamily';
+import { FamilyOverview } from './FamilyOverview';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import { IconBtn } from './ItemMaster';
 
@@ -305,40 +305,18 @@ export default function ItemGroupMaster() {
         )}
       </div>
 
-      <Modal
-        open={!!viewing}
+      <FamilyOverview
+        group={viewing}
         onClose={() => setViewing(null)}
-        title={viewing?.name}
-        subtitle={viewing?.prefix}
-        size="lg"
-      >
-        {viewing && (
-          <DescList
-            items={[
-              { label: 'Category', value: categoryName(viewing.categoryId) },
-              { label: 'Prefix', value: viewing.prefix },
-              { label: 'Model Prefix', value: viewing.modelPrefix },
-              {
-                label: 'Decodification Master',
-                value: viewing.decodificationMasterId
-                  ? masterById.get(viewing.decodificationMasterId)?.name ?? '—'
-                  : 'Not authored yet — item codes cannot be released.',
-              },
-              { label: 'Item Codes Released', value: String(countByGroup.get(viewing.id) ?? 0) },
-              { label: 'Next Item Code', value: nextItemCode(viewing) },
-              {
-                label: 'Status',
-                value: (
-                  <StatusBadge
-                    tone={viewing.active ? 'green' : 'gray'}
-                    label={viewing.active ? 'Active' : 'Inactive'}
-                  />
-                ),
-              },
-            ]}
-          />
-        )}
-      </Modal>
+        onEditMaster={(gid) => {
+          setViewing(null);
+          navigate(`/master/decodification?group=${gid}&edit=1`);
+        }}
+        onAddItem={(gid) => {
+          setViewing(null);
+          navigate(`/master/items?group=${gid}&add=1`);
+        }}
+      />
 
       <NewProductFamily open={wizard} onClose={() => setWizard(false)} />
 
