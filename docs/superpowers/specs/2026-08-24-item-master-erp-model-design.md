@@ -67,7 +67,7 @@ Three overlapping specification models exist today. This design consolidates ont
 
 | Existing | Location | Disposition |
 |---|---|---|
-| `Item.category: string` + `ITEM_CATEGORIES` | `types/index.ts:117`, `lib/labels.ts:196` | Replaced by `itemGroupId` → `ItemCategory` |
+| `Item.category: string` + `ITEM_CATEGORIES` | `types/index.ts:117`, `lib/labels.ts:196` | **Deleted.** Replaced by `itemGroupId` → `ItemCategory` |
 | `TechnicalSpecs` (flat strings on `Item`) | `types/index.ts:99-111` | Replaced by master-resolved values |
 | `ItemTechnical` (SO line block) | `types/index.ts:236-262` | Retained as the render/print shape; now fed from the master |
 | `FieldSpec` / `FieldSection` / `REQUIREMENT_SECTIONS` | `lib/requirementFields.ts` | **Becomes the basis of `SpecRow`**; the hardcoded constant becomes seed data |
@@ -246,7 +246,19 @@ A throwaway script parses all 31 sheets into seed TypeScript under `src/data/`. 
 - **Missing masters** — the 3 indexed families with no sheet import as groups with `decodificationMasterId: null`.
 - **Flag column** — **not modelled**. All 2,386 rows read `"Yes"`, so the column carries no information; importing it would add a field to every `SpecRow` that nothing reads and no user has ever set. If the client later starts using it to exclude rows from a datasheet, it is a one-field addition at that point.
 
-The existing 25 mock items (bolts, gloves, cables) are **retained** alongside the imported catalogue so the inbox and requirement-extraction flows still have non-instrument commodity lines to work against. They migrate to a `Commodity` category with a minimal no-datasheet master, satisfying R4 without fabricating specs for a bag of bolts.
+The existing 25 mock items (`itm-01`…`itm-25` — bolts, gloves, cables, MCCBs) are **removed entirely**. The imported instrument catalogue replaces them; no `Commodity` category is created, and `ITEM_CATEGORIES` in `lib/labels.ts` is deleted along with `Item.category`.
+
+Coupling to those 25 items is lighter than it appears, and only one binding is real:
+
+| Consumer | Coupling | Effect of removal |
+|---|---|---|
+| `data/quotations.ts:46-47` | Builds lines from `item.code` / `item.name` programmatically | Self-healing — regenerates against the new catalogue |
+| `data/salesOrders.ts` | **8 hardcoded** `itemId: 'itm-NN'` references | **Must be remapped** to new item-code ids |
+| `lib/requirementExtraction.ts:233` `matchItem()` | Name-substring match against `ITEMS`, `?? null` fallback | Degrades gracefully; unmatched lines already fall through to `domainOf` |
+| `pages/master/ItemMaster.tsx:374` | `EL-CB-063` as an input placeholder | Moot — the code field becomes system-generated and read-only |
+| `lib/technicalSpecs.ts` `CATEGORY_DEFAULTS` | Keyed by the old trade categories | Dead for catalogue lines; retained only for the unmatched-line fallback (§3) |
+
+**Concrete task:** remap the 8 `salesOrders.ts` item references onto imported item codes, choosing instrument families so the seeded sales orders still read plausibly.
 
 `priceDelta` is left **unset on all 1,189 imported options**. The model supports add-on pricing; the client has not authored any, and none is invented.
 
@@ -258,5 +270,5 @@ The existing 25 mock items (bolts, gloves, cables) are **retained** alongside th
 
 - Backend or database persistence (this remains a frontend prototype with in-memory seed data).
 - A rule-authoring UI for the master editor.
-- Re-coding existing quotations and sales orders. `LineItem` already denormalises `itemCode`, so historical documents keep the codes they were created with.
+- Any migration path for *real* historical documents. `LineItem` already denormalises `itemCode`, so in a production system old documents would keep the codes they were created with. Only the **seeded** sales orders are remapped here (§9), because this is a prototype whose seed data should demonstrate the new model rather than preserve the old one.
 - Multi-currency or price-list logic.
