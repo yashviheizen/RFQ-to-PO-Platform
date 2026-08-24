@@ -59,6 +59,7 @@ export const PERMISSION_GROUPS: GroupConfig[] = [
       { key: 'item_group_master', label: 'Item Group Master', actions: ['view', 'create', 'edit', 'delete', 'download'] },
       { key: 'item_master', label: 'Item Master', actions: ['view', 'create', 'edit', 'delete', 'download'] },
       { key: 'decodification_master', label: 'Decodification Master', actions: ['view', 'create', 'edit', 'delete', 'download'] },
+      { key: 'product_limitations', label: 'Product Limitations', actions: ['view', 'create', 'edit', 'delete', 'download'] },
       { key: 'party_master', label: 'Party Master', actions: ['view', 'create', 'edit', 'delete', 'download'] },
       { key: 'employee_master', label: 'Employee Master', actions: ['view', 'create', 'edit', 'delete'] },
       { key: 'office_master', label: 'Sales Office Master', actions: ['view', 'create', 'edit', 'delete'] },
@@ -167,7 +168,7 @@ export function templateOfficeHead(): FeaturePermissions {
   fill(fp, 'dashboard', ['view']);
   fill(fp, 'global_inbox', ['view', 'edit', 'approve', 'send']);
   // Read-only on masters; can assign employees to their office (office edit).
-  ['item_group_master', 'item_master', 'decodification_master', 'party_master', 'hsn_master', 'tc_master'].forEach((k) => fill(fp, k, ['view']));
+  ['item_group_master', 'item_master', 'decodification_master', 'product_limitations', 'party_master', 'hsn_master', 'tc_master'].forEach((k) => fill(fp, k, ['view']));
   fill(fp, 'employee_master', ['view']); // cannot manage employee permissions
   fill(fp, 'office_master', ['view', 'edit']);
   // Transactions for the assigned office.
@@ -189,7 +190,7 @@ export function templateOfficeStaff(): FeaturePermissions {
   const fp = emptyFeaturePermissions();
   fill(fp, 'dashboard', ['view']);
   fill(fp, 'global_inbox', ['view', 'edit']);
-  ['item_group_master', 'item_master', 'decodification_master', 'party_master', 'hsn_master', 'tc_master'].forEach((k) => fill(fp, k, ['view']));
+  ['item_group_master', 'item_master', 'decodification_master', 'product_limitations', 'party_master', 'hsn_master', 'tc_master'].forEach((k) => fill(fp, k, ['view']));
   fill(fp, 'quotes_pending', ['view', 'edit', 'download']);
   fill(fp, 'quotes_revision', ['view', 'edit', 'download']);
   fill(fp, 'quotes_list', ['view', 'edit', 'download']);
@@ -206,7 +207,7 @@ export function templateSalesPerson(): FeaturePermissions {
   const fp = emptyFeaturePermissions();
   fill(fp, 'dashboard', ['view']);
   fill(fp, 'global_inbox', ['view', 'edit']); // triage/classify/extract/draft
-  ['item_group_master', 'item_master', 'decodification_master', 'party_master', 'hsn_master', 'tc_master'].forEach((k) => fill(fp, k, ['view']));
+  ['item_group_master', 'item_master', 'decodification_master', 'product_limitations', 'party_master', 'hsn_master', 'tc_master'].forEach((k) => fill(fp, k, ['view']));
   fill(fp, 'quotes_pending', ['view', 'edit', 'download', 'send']);
   fill(fp, 'quotes_revision', ['view', 'edit', 'download', 'send']);
   fill(fp, 'quotes_list', ['view', 'edit', 'download']);
@@ -220,7 +221,7 @@ export function templateSalesExecutive(): FeaturePermissions {
   const fp = emptyFeaturePermissions();
   fill(fp, 'dashboard', ['view']);
   fill(fp, 'global_inbox', ['view', 'edit']);
-  ['item_group_master', 'item_master', 'decodification_master', 'party_master', 'hsn_master', 'tc_master'].forEach((k) => fill(fp, k, ['view']));
+  ['item_group_master', 'item_master', 'decodification_master', 'product_limitations', 'party_master', 'hsn_master', 'tc_master'].forEach((k) => fill(fp, k, ['view']));
   fill(fp, 'quotes_pending', ['view', 'edit']);
   fill(fp, 'quotes_list', ['view']);
   fill(fp, 'so_list', ['view']);
@@ -232,7 +233,7 @@ export function templateSalesExecutive(): FeaturePermissions {
 export function templateManagementViewer(): FeaturePermissions {
   const fp = emptyFeaturePermissions();
   fill(fp, 'dashboard', ['view']);
-  ['item_group_master', 'item_master', 'decodification_master', 'party_master', 'employee_master', 'office_master', 'hsn_master', 'tc_master'].forEach((k) =>
+  ['item_group_master', 'item_master', 'decodification_master', 'product_limitations', 'party_master', 'employee_master', 'office_master', 'hsn_master', 'tc_master'].forEach((k) =>
     fill(fp, k, ['view'])
   );
   fill(fp, 'quotes_pending', ['view']);
@@ -297,6 +298,7 @@ export function deriveLegacyPermissions(fp: FeaturePermissions): PermissionMatri
     'item_group_master',
     'item_master',
     'decodification_master',
+    'product_limitations',
     'party_master',
     'hsn_master',
     'tc_master',

@@ -28,6 +28,7 @@ export type ModuleKey =
   | 'item_master'
   | 'item_group_master'
   | 'decodification_master'
+  | 'product_limitations'
   | 'party_master'
   | 'employee_master'
   | 'office_master'
@@ -217,6 +218,35 @@ export interface ItemCode {
   unit: string;
   unitPrice: number;
   active: boolean;
+}
+
+// ---------- Product Limitation & Restriction ----------
+// The authoritative source for product suitability, substitution and rejection
+// — deliberately NOT the catalogue, which may be out of date. Maintained here
+// rather than in PDFs so it can be updated, retired and linked to the group or
+// item code it constrains.
+export type LimitationKind = 'limitation' | 'restriction' | 'recommendation';
+export type LimitationScope = 'group' | 'item';
+
+export interface ProductLimitation {
+  id: string;
+  scope: LimitationScope;
+  targetId: string; // ItemGroup.id or ItemCode.id, per scope
+  kind: LimitationKind;
+  title: string;
+  detail: string;
+  /** The parameter it constrains — 'Operating temperature', 'Flow range'. */
+  parameter?: string;
+  minValue?: string;
+  maxValue?: string;
+  unit?: string;
+  /** What to offer instead when this rules a product out. */
+  suggestedAlternative?: string;
+  /** Supporting document, held by name in the prototype. */
+  documentName?: string;
+  active: boolean;
+  updatedAt: string;
+  updatedBy: string;
 }
 
 // What a quotation/SO line stores. Definitions live in the master; the line

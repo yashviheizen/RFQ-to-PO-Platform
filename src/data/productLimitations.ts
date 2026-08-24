@@ -1,0 +1,121 @@
+import type { ProductLimitation } from '@/types';
+
+// Seeded from the rules the team stated in review. The authoritative source is
+// the Product Limitation & Restriction Guide; these stand in until it is
+// re-shared, and are editable in Master → Product Limitations.
+export const PRODUCT_LIMITATIONS: ProductLimitation[] = [
+  {
+    id: 'lim-emf-conductivity',
+    scope: 'group',
+    targetId: 'igrp-electromagnetic-flowmeter',
+    kind: 'restriction',
+    title: 'Requires a conductive fluid',
+    detail:
+      'An electromagnetic flowmeter cannot measure non-conductive fluids. Below the minimum conductivity the meter will not read at all — reject the enquiry or offer an alternative technology.',
+    parameter: 'Conductivity',
+    minValue: '5',
+    unit: 'µS/cm',
+    suggestedAlternative: 'Vortex flowmeter or Coriolis for non-conductive fluids',
+    active: true,
+    updatedAt: '2026-08-24',
+    updatedBy: 'Review meeting',
+  },
+  {
+    id: 'lim-emf-coil-housing',
+    scope: 'group',
+    targetId: 'igrp-electromagnetic-flowmeter',
+    kind: 'limitation',
+    title: 'CS coil housing only up to 250 NB',
+    detail:
+      'Carbon-steel coil housing is available up to 250 NB. Above that size the housing must be SS 304 or SS 316.',
+    parameter: 'Line size',
+    maxValue: '250',
+    unit: 'NB',
+    active: true,
+    updatedAt: '2026-08-24',
+    updatedBy: 'Review meeting',
+  },
+  {
+    id: 'lim-emf-lining-size',
+    scope: 'group',
+    targetId: 'igrp-electromagnetic-flowmeter',
+    kind: 'recommendation',
+    title: 'Lining choice follows line size',
+    detail:
+      'PTFE lining with ASA 150# is the default up to 200 NB. Above 200 NB use rubber lining with IS 1538.',
+    parameter: 'Line size',
+    unit: 'NB',
+    active: true,
+    updatedAt: '2026-08-24',
+    updatedBy: 'Review meeting',
+  },
+  {
+    id: 'lim-orifice-finished',
+    scope: 'group',
+    targetId: 'igrp-orifice-plate',
+    kind: 'limitation',
+    title: 'All plate sizes are finished goods',
+    detail:
+      'Orifice plate codes run 15 NB to 600 NB and every size is a finished good. Smaller sizes previously categorised as semi-finished in the ERP must be corrected — quotations select them directly.',
+    parameter: 'Line size',
+    minValue: '15',
+    maxValue: '600',
+    unit: 'NB',
+    active: true,
+    updatedAt: '2026-08-24',
+    updatedBy: 'Review meeting',
+  },
+  {
+    id: 'lim-orifice-pairing',
+    scope: 'group',
+    targetId: 'igrp-orifice-plate',
+    kind: 'restriction',
+    title: 'Flange assembly size must match the plate',
+    detail:
+      'When quoted with a flange assembly, the assembly size must equal the plate size — a 100 mm plate requires a 100 mm flange assembly.',
+    parameter: 'Line size',
+    active: true,
+    updatedAt: '2026-08-24',
+    updatedBy: 'Review meeting',
+  },
+  {
+    id: 'lim-tubular-scale',
+    scope: 'group',
+    targetId: 'igrp-tubular-level-indicator',
+    kind: 'recommendation',
+    title: 'Scale MOC follows cage MOC',
+    detail:
+      'An MS cage takes an acrylic scale mounted separately, because corrosion on MS compromises a directly marked scale. SS 304, SS 316, PP and other non-MS cages take a scale engraved directly on the cage. A client-specified scale overrides this.',
+    parameter: 'Cage MOC',
+    active: true,
+    updatedAt: '2026-08-24',
+    updatedBy: 'Review meeting',
+  },
+  {
+    id: 'lim-tubular-flange',
+    scope: 'group',
+    targetId: 'igrp-tubular-level-indicator',
+    kind: 'recommendation',
+    title: 'Flange type follows flange MOC',
+    detail:
+      'MS, SS 304 and SS 316 flange MOC take a slip-on flange. PP flange MOC takes a welded flange. Verify against the current master sheet — an older revision states a conflicting rule.',
+    parameter: 'Flange MOC',
+    active: true,
+    updatedAt: '2026-08-24',
+    updatedBy: 'Review meeting',
+  },
+  {
+    id: 'lim-flow-range',
+    scope: 'group',
+    targetId: 'igrp-vortex-flowmeter',
+    kind: 'restriction',
+    title: 'Validate size against the flow-range table',
+    detail:
+      'Nominal size must be validated against the Flowtech flow-range table, not the catalogue. Where the requested size cannot meet the required flow range, quote the technically appropriate alternate size and raise a deviation on the quotation.',
+    parameter: 'Flow range',
+    documentName: 'Flowtech Flow-Range Table.xlsx',
+    active: true,
+    updatedAt: '2026-08-24',
+    updatedBy: 'Review meeting',
+  },
+];

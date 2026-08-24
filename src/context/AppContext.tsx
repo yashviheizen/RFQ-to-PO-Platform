@@ -17,6 +17,7 @@ import type {
   ItemCode,
   ItemGroup,
   ModuleKey,
+  ProductLimitation,
   Party,
   Quotation,
   Role,
@@ -42,6 +43,7 @@ import {
   COMPONENT_MASTERS,
 } from '@/data/componentCatalogue';
 import { formatItemCode } from '@/lib/itemCoding';
+import { PRODUCT_LIMITATIONS } from '@/data/productLimitations';
 import { DEFAULT_COMMERCIAL_TERMS, cloneCommercialTerms } from '@/lib/commercialTerms';
 import { QUOTATIONS } from '@/data/quotations';
 import { SALES_ORDERS } from '@/data/salesOrders';
@@ -91,6 +93,7 @@ interface AppState {
   itemGroups: ItemGroup[];
   decodificationMasters: DecodificationMaster[];
   itemCodes: ItemCode[];
+  productLimitations: ProductLimitation[];
   parties: Party[];
   hsn: Hsn[];
   terms: TermCondition[];
@@ -108,6 +111,7 @@ interface AppState {
   upsertItemGroup: (g: ItemGroup) => void;
   upsertDecodificationMaster: (m: DecodificationMaster) => void;
   upsertItemCode: (c: ItemCode) => void;
+  upsertProductLimitation: (l: ProductLimitation) => void;
   releaseItemCode: (draft: Omit<ItemCode, 'id' | 'code'>) => ItemCode;
   // Registers a family, its datasheet and its first sizes in one action, so
   // onboarding is one task rather than three ordered visits to three pages.
@@ -172,6 +176,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ...ITEM_CODES,
     ...COMPONENT_ITEM_CODES,
   ]);
+  const [productLimitations, setProductLimitations] =
+    useState<ProductLimitation[]>(PRODUCT_LIMITATIONS);
   const [parties, setParties] = useState<Party[]>(PARTIES);
   const [hsn, setHsn] = useState<Hsn[]>(HSN);
   const [terms, setTerms] = useState<TermCondition[]>(TERMS);
@@ -281,6 +287,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (u: User) => roles.find((r) => r.id === u.roleId)?.name ?? ROLE_LABELS[u.role],
     [roles]
   );
+
+  const upsertProductLimitation = _useCallback((l: ProductLimitation) => {
+    setProductLimitations((prev) =>
+      prev.some((p) => p.id === l.id) ? prev.map((p) => (p.id === l.id ? l : p)) : [l, ...prev]
+    );
+  }, []);
 
   const upsertItemGroup = _useCallback((g: ItemGroup) => {
     setItemGroups((prev) =>
@@ -430,6 +442,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     itemGroups,
     decodificationMasters,
     itemCodes,
+    productLimitations,
     parties,
     hsn,
     terms,
@@ -445,6 +458,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     upsertItemGroup,
     upsertDecodificationMaster,
     upsertItemCode,
+    upsertProductLimitation,
     releaseItemCode,
     createProductFamily,
     upsertParty,
