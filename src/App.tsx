@@ -10,6 +10,8 @@ import Settings from '@/pages/Settings';
 import Dashboard from '@/pages/Dashboard';
 import GlobalInbox from '@/pages/inbox/GlobalInbox';
 import ItemMaster from '@/pages/master/ItemMaster';
+import ItemGroupMaster from '@/pages/master/ItemGroupMaster';
+import DecodificationMasterPage from '@/pages/master/DecodificationMaster';
 import PartyMaster from '@/pages/master/PartyMaster';
 import EmployeeMaster from '@/pages/master/EmployeeMaster';
 import OfficeMaster from '@/pages/master/OfficeMaster';
@@ -57,6 +59,22 @@ export default function App() {
         />
 
         {/* Masters */}
+        <Route
+          path="/master/item-groups"
+          element={
+            <RequirePermission module="item_group_master">
+              <ItemGroupMaster />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="/master/decodification"
+          element={
+            <RequirePermission module="decodification_master">
+              <DecodificationMasterPage />
+            </RequirePermission>
+          }
+        />
         <Route
           path="/master/items"
           element={

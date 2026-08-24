@@ -1,0 +1,314 @@
+import { useMemo, useState } from 'react';
+import { Eye, Download, Check } from 'lucide-react';
+import { PageHeader } from '@/layout/PageHeader';
+import {
+  Button,
+  DataTable,
+  StatusBadge,
+  SearchInput,
+  FilterBar,
+  FilterSelect,
+  Pagination,
+  Modal,
+  type Column,
+  type FilterChip,
+} from '@/components/ui';
+import { useApp } from '@/context/AppContext';
+import type { DecodificationMaster, SpecOption } from '@/types';
+import { classNames, downloadCSV } from '@/lib/format';
+import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
+import { IconBtn } from './ItemMaster';
+
+function countRows(m: DecodificationMaster) {
+  let fields = 0;
+  let options = 0;
+  for (const b of m.blocks)
+    for (const r of b.rows) {
+      if (r.kind === 'field' || r.kind === 'select') fields += 1;
+      if (r.kind === 'select' || r.kind === 'addons') options += r.options.length;
+    }
+  return { fields, options };
+}
+
+export default function DecodificationMasterPage() {
+  const { decodificationMasters, itemGroups, upsertDecodificationMaster, can, addToast } = useApp();
+
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('');
+  const [viewingId, setViewingId] = useState<string | null>(null);
+
+  const loading = useSimulatedLoading([]);
+
+  const groupById = useMemo(() => new Map(itemGroups.map((g) => [g.id, g])), [itemGroups]);
+  // Read the live record so an edit re-renders the open drawer with its new version.
+  const viewing = viewingId ? decodificationMasters.find((m) => m.id === viewingId) ?? null : null;
+
+  const filtered = useMemo(() => {
+    const s = search.trim().toLowerCase();
+    return decodificationMasters.filter((m) => {
+      if (status === 'active' && !m.active) return false;
+      if (status === 'inactive' && m.active) return false;
+      const groupName = groupById.get(m.itemGroupId)?.name ?? '';
+      if (s && !`${m.name} ${groupName}`.toLowerCase().includes(s)) return false;
+      return true;
+    });
+  }, [decodificationMasters, search, status, groupById]);
+
+  const { page, pageSize, setPage, setPageSize, pageRows, total } = usePaginated(filtered);
+
+  const chips: FilterChip[] = [];
+  if (status) chips.push({ key: 'st', label: `Status: ${status}`, onRemove: () => setStatus('') });
+  if (search) chips.push({ key: 'q', label: `Search: "${search}"`, onRemove: () => setSearch('') });
+
+  const exportCSV = () => {
+    const header = ['Master', 'Item Group', 'Version', 'Fields', 'Options', 'Status'];
+    const rows = filtered.map((m) => {
+      const c = countRows(m);
+      return [
+        m.name,
+        groupById.get(m.itemGroupId)?.name ?? '—',
+        m.version,
+        c.fields,
+        c.options,
+        m.active ? 'Active' : 'Inactive',
+      ];
+    });
+    downloadCSV('decodification-master.csv', [header, ...rows]);
+    addToast({ type: 'success', title: 'Export complete', message: `${filtered.length} masters exported to CSV.` });
+  };
+
+  /** Marking a default clears it on the siblings — a select has exactly one. */
+  const setDefaultOption = (blockId: string, rowId: string, code: string) => {
+    if (!viewing) return;
+    upsertDecodificationMaster({
+      ...viewing,
+      blocks: viewing.blocks.map((b) =>
+        b.id !== blockId
+          ? b
+          : {
+              ...b,
+              rows: b.rows.map((r) =>
+                r.id !== rowId || (r.kind !== 'select' && r.kind !== 'addons')
+                  ? r
+                  : { ...r, options: r.options.map((o) => ({ ...o, isDefault: o.code === code })) }
+              ),
+            }
+      ),
+    });
+    addToast({ type: 'success', title: 'Default updated', message: `${code} is now the default.` });
+  };
+
+  const columns: Column<DecodificationMaster>[] = [
+    {
+      key: 'name',
+      header: 'Master',
+      truncate: true,
+      sticky: 'left',
+      title: (r) => r.name,
+      sortValue: (r) => r.name,
+      render: (r) => <span className="font-medium text-surface-800">{r.name}</span>,
+    },
+    {
+      key: 'group',
+      header: 'Item Group',
+      width: '200px',
+      truncate: true,
+      sortValue: (r) => groupById.get(r.itemGroupId)?.name ?? '',
+      render: (r) => (
+        <span className="text-surface-700">{groupById.get(r.itemGroupId)?.name ?? '—'}</span>
+      ),
+    },
+    {
+      key: 'blocks',
+      header: 'Blocks',
+      width: '80px',
+      align: 'right',
+      sortValue: (r) => r.blocks.length,
+      render: (r) => <span className="text-surface-600">{r.blocks.length}</span>,
+    },
+    {
+      key: 'version',
+      header: 'Version',
+      width: '88px',
+      sortValue: (r) => r.version,
+      render: (r) => <span className="chip">v{r.version}</span>,
+    },
+    {
+      key: 'fields',
+      header: 'Fields',
+      width: '80px',
+      align: 'right',
+      sortValue: (r) => countRows(r).fields,
+      render: (r) => <span className="text-surface-600">{countRows(r).fields}</span>,
+    },
+    {
+      key: 'options',
+      header: 'Options',
+      width: '88px',
+      align: 'right',
+      sortValue: (r) => countRows(r).options,
+      render: (r) => <span className="text-surface-600">{countRows(r).options}</span>,
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      width: '104px',
+      render: (r) => (
+        <StatusBadge tone={r.active ? 'green' : 'gray'} label={r.active ? 'Active' : 'Inactive'} />
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      width: '64px',
+      align: 'right',
+      sticky: 'right',
+      render: (r) => (
+        <div className="flex items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
+          <IconBtn title="View" onClick={() => setViewingId(r.id)}>
+            <Eye className="h-4 w-4" />
+          </IconBtn>
+        </div>
+      ),
+    },
+  ];
+
+  const canEdit = can('decodification_master', 'edit');
+
+  return (
+    <>
+      <PageHeader
+        title="Decodification Master"
+        description="The reusable datasheet fields and selectable options behind each product family."
+        crumbs={[{ label: 'Master' }, { label: 'Decodification Master' }]}
+        actions={
+          can('decodification_master', 'download') && (
+            <Button variant="secondary" leftIcon={<Download className="h-4 w-4" />} onClick={exportCSV}>
+              Export CSV
+            </Button>
+          )
+        }
+      />
+
+      <div className="card">
+        <div className="border-b border-surface-100 p-4">
+          <FilterBar chips={chips} onClearAll={() => { setSearch(''); setStatus(''); }}>
+            <SearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Search master or family…"
+              className="w-full sm:w-72"
+            />
+            <FilterSelect
+              value={status}
+              onChange={setStatus}
+              placeholder="All statuses"
+              options={[
+                { value: 'active', label: 'Active' },
+                { value: 'inactive', label: 'Inactive' },
+              ]}
+            />
+          </FilterBar>
+        </div>
+
+        <DataTable
+          columns={columns}
+          rows={pageRows}
+          rowKey={(r) => r.id}
+          loading={loading}
+          onRowClick={(r) => setViewingId(r.id)}
+          emptyTitle="No decodification masters found"
+          emptyMessage="Every product family with an authored datasheet appears here."
+        />
+        {!loading && total > 0 && (
+          <Pagination
+            page={page}
+            pageSize={pageSize}
+            total={total}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+          />
+        )}
+      </div>
+
+      <Modal
+        open={!!viewing}
+        onClose={() => setViewingId(null)}
+        title={viewing?.name}
+        subtitle={viewing ? `v${viewing.version} · ${groupById.get(viewing.itemGroupId)?.modelPrefix ?? ''}` : ''}
+        size="xl"
+      >
+        {viewing?.blocks.map((block) => (
+          <div key={block.id} className="mb-6">
+            {viewing.blocks.length > 1 && (
+              <h3 className="mb-2 text-sm font-semibold text-surface-800">{block.name}</h3>
+            )}
+            <div className="divide-y divide-surface-100 rounded-lg border border-surface-200">
+              {block.rows.map((row) => {
+                if (row.kind === 'section')
+                  return (
+                    <div
+                      key={row.id}
+                      className="bg-surface-50 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-surface-500"
+                    >
+                      {row.label}
+                    </div>
+                  );
+                if (row.kind === 'field')
+                  return (
+                    <div key={row.id} className="flex items-center justify-between px-3 py-2 text-sm">
+                      <span className="text-surface-700">{row.label}</span>
+                      <span className="text-surface-500">
+                        {row.control === 'boolean' ? 'Yes / No' : row.defaultValue || '—'}
+                      </span>
+                    </div>
+                  );
+                return (
+                  <div key={row.id} className="px-3 py-2">
+                    <div className="mb-1 flex items-center gap-2 text-sm text-surface-700">
+                      <span>{row.label}</span>
+                      {row.kind === 'select' && row.codePosition !== undefined && (
+                        <span className="chip">pos {row.codePosition}</span>
+                      )}
+                      {row.kind === 'addons' && <span className="chip">add-ons</span>}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {row.options.map((o: SpecOption) => (
+                        <button
+                          key={o.code}
+                          type="button"
+                          disabled={!canEdit}
+                          title={o.note ?? (canEdit ? 'Set as default' : undefined)}
+                          onClick={() => setDefaultOption(block.id, row.id, o.code)}
+                          className={classNames(
+                            'chip',
+                            o.isDefault && 'ring-1 ring-brand-400',
+                            o.requiresText && 'italic',
+                            canEdit && 'cursor-pointer hover:bg-surface-200'
+                          )}
+                        >
+                          {o.isDefault && <Check className="mr-0.5 inline h-3 w-3 text-brand-600" />}
+                          <span className="font-medium">{o.code}</span> — {o.label}
+                          {o.note ? ' *' : ''}
+                        </button>
+                      ))}
+                    </div>
+                    {row.kind === 'select' && row.note && (
+                      <p className="mt-1 text-xs text-surface-500">{row.note}</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        {canEdit && (
+          <p className="text-xs text-surface-500">
+            Click an option to make it the default. Quotation users choose from these options
+            without changing the master.
+          </p>
+        )}
+      </Modal>
+    </>
+  );
+}
