@@ -26,6 +26,8 @@ export interface RoleDefinition {
 export type ModuleKey =
   | 'dashboard'
   | 'item_master'
+  | 'item_group_master'
+  | 'decodification_master'
   | 'party_master'
   | 'employee_master'
   | 'office_master'
@@ -110,6 +112,104 @@ export interface TechnicalSpecs {
   otherDetails?: string;
 }
 
+// ---------- Item master data model ----------
+// Three linked masters. ItemGroup is the product family and owns the code
+// series; DecodificationMaster is the menu of configurable options shared by
+// every size in that family; ItemCode is one released, sellable size.
+
+export interface ItemCategory {
+  id: string;
+  name: string;
+  sortOrder: number;
+}
+
+export interface ItemGroup {
+  id: string;
+  categoryId: string;
+  name: string;
+  prefix: string; // 'VTFM' — item-code series, unique across groups
+  modelPrefix: string; // 'FMIPL-VTFM-' — head of the decodification number
+  nextSequence: number;
+  decodificationMasterId: string | null; // null = master not yet authored
+  description?: string;
+  active: boolean;
+}
+
+export interface SpecOption {
+  code: string; // 'FT2', 'PC1', 'FLP(AT)'
+  label: string; // 'SS 316'
+  isDefault: boolean;
+  requiresText?: boolean; // 'Custom (Mention)' — user must supply free text
+  note?: string; // imported prose caveat, display-only
+  priceDelta?: number; // unset on import
+}
+
+export type SpecRow =
+  | { kind: 'section'; id: string; label: string }
+  | {
+      kind: 'field';
+      id: string;
+      key: string;
+      label: string;
+      control: 'text' | 'boolean';
+      defaultValue?: string;
+      note?: string;
+    }
+  | {
+      kind: 'select';
+      id: string;
+      key: string;
+      label: string;
+      codePosition?: number;
+      options: SpecOption[];
+      note?: string;
+    }
+  | { kind: 'addons'; id: string; label: string; options: SpecOption[] };
+
+export interface SpecBlock {
+  id: string;
+  name: string; // 'Orifice Plate' | 'ORF Flange Assembly'
+  rows: SpecRow[];
+}
+
+export interface DecodificationMaster {
+  id: string;
+  itemGroupId: string;
+  name: string;
+  version: number;
+  blocks: SpecBlock[];
+  active: boolean;
+}
+
+export interface ItemCode {
+  id: string;
+  itemGroupId: string;
+  decodificationMasterId: string;
+  code: string; // 'VTFM-0014' — system-generated, immutable
+  size: string; // 'DN50'
+  name: string;
+  hsnCode: string;
+  unit: string;
+  unitPrice: number;
+  active: boolean;
+}
+
+// What a quotation/SO line stores. Definitions live in the master; the line
+// keeps only selections plus the version they were made against.
+export interface SpecValue {
+  optionCode?: string;
+  text?: string;
+}
+
+export interface LineDecodification {
+  masterId: string;
+  masterVersion: number;
+  values: Record<string, SpecValue>;
+  addOns: string[]; // selected SpecOption.code values
+  composedModelNo: string;
+}
+
+// DEPRECATED — superseded by ItemCode. Removed once the catalogue swap lands.
 export interface Item {
   id: string;
   code: string;
@@ -220,6 +320,9 @@ export interface LineItem {
   // so every display surface has a complete block to show.
   technical?: ItemTechnical;
   schedule?: DeliveryScheduleRow[];
+  // Selections made against the item code's decodification master, plus the
+  // master version they were made against. Absent on free-text lines.
+  decodification?: LineDecodification;
 }
 
 // A reusable label→value row (technical specs, documents required, accessories,

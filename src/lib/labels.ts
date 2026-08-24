@@ -37,6 +37,8 @@ export const ROLE_LABELS: Record<Role, string> = {
 export const MODULE_LABELS: Record<ModuleKey, string> = {
   dashboard: 'Dashboard',
   item_master: 'Item Master',
+  item_group_master: 'Item Group Master',
+  decodification_master: 'Decodification Master',
   party_master: 'Party Master',
   employee_master: 'Employee Master',
   office_master: 'Sales Office Master',
@@ -58,7 +60,9 @@ export const ACTION_LABELS: Record<ActionKey, string> = {
 
 export const MODULE_ORDER: ModuleKey[] = [
   'dashboard',
+  'item_group_master',
   'item_master',
+  'decodification_master',
   'party_master',
   'employee_master',
   'office_master',
