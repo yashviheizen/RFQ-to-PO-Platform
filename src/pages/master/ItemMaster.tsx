@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, Pencil, Eye, Download, Power } from 'lucide-react';
+import { Plus, Pencil, Eye, Download, Power, Sparkles } from 'lucide-react';
 import { PageHeader } from '@/layout/PageHeader';
 import {
   Button,
@@ -24,6 +24,7 @@ import type { ItemCode, ItemGroup } from '@/types';
 import { canReleaseItemCode, isSizeTaken, nextItemCode } from '@/lib/itemCoding';
 import { classNames, downloadCSV, formatINR } from '@/lib/format';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
+import { NewProductFamily } from './NewProductFamily';
 
 // The editable shape. id and code are never user-supplied — releaseItemCode
 // assigns them from the group's prefix and sequence (invariant R3).
@@ -86,6 +87,7 @@ export default function ItemMaster() {
   const [confirmItem, setConfirmItem] = useState<ItemCode | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
+  const [wizard, setWizard] = useState(false);
 
   const loading = useSimulatedLoading([]);
 
@@ -237,6 +239,11 @@ export default function ItemMaster() {
               </Button>
             )}
             {can('item_master', 'create') && (
+              <Button variant="secondary" leftIcon={<Sparkles className="h-4 w-4" />} onClick={() => setWizard(true)}>
+                New Product Family
+              </Button>
+            )}
+            {can('item_master', 'create') && (
               <Button variant="primary" leftIcon={<Plus className="h-4 w-4" />} onClick={openNew}>
                 Add Item
               </Button>
@@ -308,6 +315,8 @@ export default function ItemMaster() {
           />
         )}
       </Modal>
+
+      <NewProductFamily open={wizard} onClose={() => setWizard(false)} />
 
       {/* Edit / New modal */}
       <ItemFormModal

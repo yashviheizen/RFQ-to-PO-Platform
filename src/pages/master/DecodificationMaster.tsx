@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Eye, Download, Check, Pencil, Plus } from 'lucide-react';
 import { PageHeader } from '@/layout/PageHeader';
 import {
@@ -18,7 +19,9 @@ import type { DecodificationMaster, SpecOption } from '@/types';
 import { classNames, downloadCSV } from '@/lib/format';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import { IconBtn } from './ItemMaster';
-import { DecodificationEditor, emptyMaster } from './DecodificationEditor';
+import { DecodificationEditor } from './DecodificationEditor';
+import { blankMaster, cloneMasterForGroup, templateCandidates } from '@/lib/masterTemplates';
+import { NewProductFamily } from './NewProductFamily';
 
 function countRows(m: DecodificationMaster) {
   let fields = 0;
@@ -47,6 +50,26 @@ export default function DecodificationMasterPage() {
   const [viewingId, setViewingId] = useState<string | null>(null);
   const [editing, setEditing] = useState<DecodificationMaster | null>(null);
   const [creatingFor, setCreatingFor] = useState<string>('');
+  const [templateId, setTemplateId] = useState<string>('');
+  const [wizard, setWizard] = useState(false);
+  const [params, setParams] = useSearchParams();
+
+  const templates = useMemo(
+    () => templateCandidates(itemGroups, decodificationMasters),
+    [itemGroups, decodificationMasters]
+  );
+
+  // Arriving from the "Author datasheet" badge lands straight in the editor.
+  useEffect(() => {
+    const gid = params.get('group');
+    if (!gid) return;
+    const g = itemGroups.find((x) => x.id === gid);
+    if (g && !g.decodificationMasterId) {
+      setEditing(blankMaster(g.id, `${g.name} — Datasheet`));
+    }
+    params.delete('group');
+    setParams(params, { replace: true });
+  }, [params, itemGroups, setParams]);
 
   // Invariant R2 in reverse: a family with no master can release nothing, so
   // authoring one is the only way to unblock it.
@@ -218,6 +241,11 @@ export default function DecodificationMasterPage() {
         crumbs={[{ label: 'Master' }, { label: 'Decodification Master' }]}
         actions={
           <>
+            {can('decodification_master', 'create') && (
+              <Button variant="secondary" onClick={() => setWizard(true)}>
+                New Product Family
+              </Button>
+            )}
             {can('decodification_master', 'download') && (
               <Button variant="secondary" leftIcon={<Download className="h-4 w-4" />} onClick={exportCSV}>
                 Export CSV
@@ -237,6 +265,19 @@ export default function DecodificationMasterPage() {
                     </option>
                   ))}
                 </select>
+                <select
+                  className="input h-9 w-52 text-sm"
+                  value={templateId}
+                  onChange={(e) => setTemplateId(e.target.value)}
+                  title="Copy an existing family's datasheet"
+                >
+                  <option value="">Start blank</option>
+                  {templates.map((t) => (
+                    <option key={t.master.id} value={t.master.id}>
+                      Copy from {t.group.name}
+                    </option>
+                  ))}
+                </select>
                 <Button
                   variant="primary"
                   leftIcon={<Plus className="h-4 w-4" />}
@@ -244,8 +285,13 @@ export default function DecodificationMasterPage() {
                   onClick={() => {
                     const g = itemGroups.find((x) => x.id === creatingFor);
                     if (!g) return;
-                    setEditing(emptyMaster(g.id, `${g.name} — Datasheet`));
+                    const src = templates.find((t) => t.master.id === templateId);
+                    const name = `${g.name} — Datasheet`;
+                    setEditing(
+                      src ? cloneMasterForGroup(src.master, g.id, name) : blankMaster(g.id, name)
+                    );
                     setCreatingFor('');
+                    setTemplateId('');
                   }}
                 >
                   New Master
@@ -387,6 +433,8 @@ export default function DecodificationMasterPage() {
           </p>
         )}
       </Modal>
+
+      <NewProductFamily open={wizard} onClose={() => setWizard(false)} />
 
       <DecodificationEditor
         open={!!editing}

@@ -109,6 +109,13 @@ interface AppState {
   upsertDecodificationMaster: (m: DecodificationMaster) => void;
   upsertItemCode: (c: ItemCode) => void;
   releaseItemCode: (draft: Omit<ItemCode, 'id' | 'code'>) => ItemCode;
+  // Registers a family, its datasheet and its first sizes in one action, so
+  // onboarding is one task rather than three ordered visits to three pages.
+  createProductFamily: (input: {
+    group: Omit<ItemGroup, 'id' | 'nextSequence' | 'decodificationMasterId'>;
+    master: DecodificationMaster;
+    sizes: Omit<ItemCode, 'id' | 'code' | 'itemGroupId' | 'decodificationMasterId'>[];
+  }) => { group: ItemGroup; codes: ItemCode[] };
   upsertParty: (p: Party) => void;
   upsertHsn: (h: Hsn) => void;
   upsertTerm: (t: TermCondition) => void;
@@ -316,6 +323,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [itemGroups]
   );
 
+  const createProductFamily = _useCallback(
+    (input: {
+      group: Omit<ItemGroup, 'id' | 'nextSequence' | 'decodificationMasterId'>;
+      master: DecodificationMaster;
+      sizes: Omit<ItemCode, 'id' | 'code' | 'itemGroupId' | 'decodificationMasterId'>[];
+    }) => {
+      const groupId = `igrp-${input.group.prefix.toLowerCase()}`;
+      const master = { ...input.master, itemGroupId: groupId };
+      const group: ItemGroup = {
+        ...input.group,
+        id: groupId,
+        decodificationMasterId: master.id,
+        nextSequence: input.sizes.length + 1,
+      };
+      const codes: ItemCode[] = input.sizes.map((s, i) => ({
+        ...s,
+        id: `itc-${input.group.prefix.toLowerCase()}-${i + 1}`,
+        itemGroupId: groupId,
+        decodificationMasterId: master.id,
+        code: formatItemCode(input.group.prefix, i + 1),
+      }));
+      setItemGroups((prev) => [...prev, group]);
+      setDecodificationMasters((prev) => [...prev, master]);
+      setItemCodes((prev) => [...codes, ...prev]);
+      return { group, codes };
+    },
+    []
+  );
+
   const upsertParty = _useCallback((p: Party) => {
     setParties((prev) => {
       const exists = prev.some((x) => x.id === p.id);
@@ -410,6 +446,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     upsertDecodificationMaster,
     upsertItemCode,
     releaseItemCode,
+    createProductFamily,
     upsertParty,
     upsertHsn,
     upsertTerm,

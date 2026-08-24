@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, Pencil, Eye, Download } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Plus, Pencil, Eye, Download, Sparkles } from 'lucide-react';
 import { PageHeader } from '@/layout/PageHeader';
 import {
   Button,
@@ -21,6 +22,7 @@ import { useApp } from '@/context/AppContext';
 import type { ItemGroup } from '@/types';
 import { groupHasItemCodes, isPrefixTaken, nextItemCode } from '@/lib/itemCoding';
 import { downloadCSV } from '@/lib/format';
+import { NewProductFamily } from './NewProductFamily';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import { IconBtn } from './ItemMaster';
 
@@ -46,12 +48,14 @@ export default function ItemGroupMaster() {
     addToast,
   } = useApp();
 
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [status, setStatus] = useState('');
   const [editing, setEditing] = useState<ItemGroup | null>(null);
   const [viewing, setViewing] = useState<ItemGroup | null>(null);
   const [isNew, setIsNew] = useState(false);
+  const [wizard, setWizard] = useState(false);
 
   const loading = useSimulatedLoading([]);
 
@@ -152,7 +156,18 @@ export default function ItemGroupMaster() {
             {masterById.get(r.decodificationMasterId)?.name ?? '—'}
           </span>
         ) : (
-          <StatusBadge tone="amber" label="Not authored" />
+          <a
+            href={`#/master/decodification?group=${r.id}`}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              navigate(`/master/decodification?group=${r.id}`);
+            }}
+            title="Author this family's datasheet"
+            className="inline-flex"
+          >
+            <StatusBadge tone="amber" label="Author datasheet →" />
+          </a>
         ),
     },
     {
@@ -219,14 +234,23 @@ export default function ItemGroupMaster() {
             )}
             {can('item_group_master', 'create') && (
               <Button
-                variant="primary"
+                variant="secondary"
                 leftIcon={<Plus className="h-4 w-4" />}
                 onClick={() => {
                   setEditing(emptyGroup());
                   setIsNew(true);
                 }}
               >
-                Add Group
+                Group only
+              </Button>
+            )}
+            {can('item_group_master', 'create') && (
+              <Button
+                variant="primary"
+                leftIcon={<Sparkles className="h-4 w-4" />}
+                onClick={() => setWizard(true)}
+              >
+                New Product Family
               </Button>
             )}
           </>
@@ -315,6 +339,8 @@ export default function ItemGroupMaster() {
           />
         )}
       </Modal>
+
+      <NewProductFamily open={wizard} onClose={() => setWizard(false)} />
 
       <GroupFormModal
         group={editing}
