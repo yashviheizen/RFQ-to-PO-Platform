@@ -83,13 +83,29 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "active": true
   },
   {
-    "id": "igrp-orifice-plate-with-flange-assembly",
+    "id": "igrp-orifice-plate",
     "categoryId": "icat-flow-meters",
-    "name": "Orifice plate with flange assembly",
-    "prefix": "ORFS",
-    "modelPrefix": "FMIPL-ORFS-",
-    "nextSequence": 5,
-    "decodificationMasterId": "idec-orifice-plate-with-flange-assembly",
+    "name": "Orifice Plate",
+    "prefix": "ORFP",
+    "modelPrefix": "FMIPL-ORFP-",
+    "nextSequence": 14,
+    "decodificationMasterId": "idec-orifice-plate",
+    "companionGroupId": "igrp-orf-flange-assembly",
+    "companionLabel": "Flange assembly",
+    "matchSizeWithCompanion": true,
+    "active": true
+  },
+  {
+    "id": "igrp-orf-flange-assembly",
+    "categoryId": "icat-flow-meters",
+    "name": "ORF Flange Assembly",
+    "prefix": "ORFA",
+    "modelPrefix": "FMIPL-ORFA-",
+    "nextSequence": 14,
+    "decodificationMasterId": "idec-orf-flange-assembly",
+    "companionGroupId": "igrp-orifice-plate",
+    "companionLabel": "Orifice plate",
+    "matchSizeWithCompanion": true,
     "active": true
   },
   {

@@ -132,6 +132,12 @@ export interface ItemGroup {
   nextSequence: number;
   decodificationMasterId: string | null; // null = master not yet authored
   description?: string;
+  // Some products are quoted as a pair on one customer line — an orifice plate
+  // with its matching flange assembly. The companion is master data, not a
+  // special case in the line editor.
+  companionGroupId?: string;
+  companionLabel?: string; // 'Flange assembly' — what to call it on the line
+  matchSizeWithCompanion?: boolean;
   active: boolean;
 }
 
@@ -337,6 +343,11 @@ export interface LineItem {
   // Selections made against the item code's decodification master, plus the
   // master version they were made against. Absent on free-text lines.
   decodification?: LineDecodification;
+  // The second item code on this line — e.g. the ORF flange assembly quoted
+  // with an orifice plate. Sizes must match when the group demands it.
+  companionItemId?: string;
+  companionItemCode?: string;
+  companionName?: string;
 }
 
 // A reusable label→value row (technical specs, documents required, accessories,

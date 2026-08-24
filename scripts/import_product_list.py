@@ -58,6 +58,19 @@ PREFIXES = {
 
 # The workbook has no sizes. Seed plausible released sizes per category so the
 # Item Code Master is populated for the prototype.
+# The orifice sheet holds TWO products side by side. The client quotes them as
+# two codes on one customer line, so each becomes its own group with its own
+# codes rather than two blocks inside one master.
+ORIFICE_SPLIT = [
+    {"block": 1, "slug": "orifice-plate", "name": "Orifice Plate", "prefix": "ORFP",
+     "companion": "igrp-orf-flange-assembly", "label": "Flange assembly"},
+    {"block": 6, "slug": "orf-flange-assembly", "name": "ORF Flange Assembly", "prefix": "ORFA",
+     "companion": "igrp-orifice-plate", "label": "Orifice plate"},
+]
+# Orifice finished-good codes run 15 mm to 600 mm.
+ORIFICE_SIZES = ["15 NB", "25 NB", "40 NB", "50 NB", "80 NB", "100 NB", "150 NB",
+                 "200 NB", "250 NB", "300 NB", "400 NB", "500 NB", "600 NB"]
+
 SIZES_BY_CATEGORY = {
     "Flow Meters": ["DN25", "DN50", "DN80", "DN100"],
     "Rotameters": ["DN15", "DN25", "DN50"],
@@ -370,19 +383,45 @@ def main():
                 ws = wb[actual]
                 break
 
+        # Orifice: emit two independent groups, each with its own master+codes.
+        if ws is not None and ws.title.strip() == "Orifice plate with assembly":
+            for spec in ORIFICE_SPLIT:
+                rws, _ = parse_block(ws, spec["block"], spec["slug"])
+                mid = f"idec-{spec['slug']}"
+                gid = f"igrp-{spec['slug']}"
+                masters.append({
+                    "id": mid, "itemGroupId": gid,
+                    "name": f"{spec['name']} — Datasheet", "version": 1,
+                    "blocks": [{"id": f"blk-{spec['slug']}", "name": spec["name"], "rows": rws}],
+                    "active": True,
+                })
+                groups.append({
+                    "id": gid, "categoryId": cat_ids[cat_name], "name": spec["name"],
+                    "prefix": spec["prefix"], "modelPrefix": f"FMIPL-{spec['prefix']}-",
+                    "nextSequence": len(ORIFICE_SIZES) + 1,
+                    "decodificationMasterId": mid,
+                    "companionGroupId": spec["companion"],
+                    "companionLabel": spec["label"],
+                    "matchSizeWithCompanion": True,
+                    "active": True,
+                })
+                for n, size in enumerate(ORIFICE_SIZES, start=1):
+                    codes.append({
+                        "id": f"itc-{spec['slug']}-{n}",
+                        "itemGroupId": gid, "decodificationMasterId": mid,
+                        "code": f"{spec['prefix']}-{n:04d}", "size": size,
+                        "name": f"{spec['name']} {size}",
+                        "hsnCode": "9026", "unit": "Nos",
+                        "unitPrice": 4200 + n * 1850, "active": True,
+                    })
+            continue
+
         master_id = None
         authored = ""
         if ws is not None:
             blocks = []
-            if ws.title.strip() == "Orifice plate with assembly":
-                for off, bname in ((1, "Orifice Plate"), (6, "ORF Flange Assembly")):
-                    rws, mp = parse_block(ws, off, f"{slug(fam)}-{slug(bname)}")
-                    authored = authored or mp
-                    blocks.append({"id": f"blk-{slug(fam)}-{slug(bname)}",
-                                   "name": bname, "rows": rws})
-            else:
-                rws, authored = parse_block(ws, 1, slug(fam))
-                blocks.append({"id": f"blk-{slug(fam)}", "name": fam, "rows": rws})
+            rws, authored = parse_block(ws, 1, slug(fam))
+            blocks.append({"id": f"blk-{slug(fam)}", "name": fam, "rows": rws})
 
             master_id = f"idec-{slug(fam)}"
             masters.append({
@@ -442,7 +481,7 @@ def main():
                 for o in r["options"] if o.get("requiresText"))
     print("=== import summary ===")
     print(f"categories            : {len(cat_out)}   (expect 7)")
-    print(f"groups                : {len(groups)}    (expect 34)")
+    print(f"groups                : {len(groups)}    (34 families, orifice split in two = 35)")
     print(f"masters authored      : {len(masters)}   (expect 31)")
     print(f"groups w/o master     : {sum(1 for g in groups if not g['decodificationMasterId'])}   (expect 3)")
     print(f"item codes seeded     : {len(codes)}")

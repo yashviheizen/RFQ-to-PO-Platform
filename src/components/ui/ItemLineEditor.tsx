@@ -71,12 +71,44 @@ export function ItemLineEditor({
     return cat ? masterForItemCode(cat, masters) : null;
   };
 
+  /** The group a line's item belongs to, if any. */
+  const groupOf = (itemId: string): ItemGroup | null => {
+    const cat = catalog.find((c) => c.id === itemId);
+    return cat ? groups.find((g) => g.id === cat.itemGroupId) ?? null : null;
+  };
+
+  /**
+   * Codes eligible as this line's second code. An orifice plate is quoted with
+   * its matching flange assembly on the SAME line, and the sizes must agree.
+   */
+  const companionOptions = (line: LineItem): ItemCode[] => {
+    const g = groupOf(line.itemId);
+    if (!g?.companionGroupId) return [];
+    const cat = catalog.find((c) => c.id === line.itemId);
+    return catalog.filter(
+      (c) =>
+        c.itemGroupId === g.companionGroupId &&
+        (c.active || c.id === line.companionItemId) &&
+        (!g.matchSizeWithCompanion || !cat || c.size === cat.size)
+    );
+  };
+
+  const onSelectCompanion = (id: string, companionId: string) => {
+    const c = catalog.find((x) => x.id === companionId);
+    update(id, {
+      companionItemId: c?.id,
+      companionItemCode: c?.code,
+      companionName: c?.name,
+    });
+  };
+
   const onSelectItem = (id: string, itemId: string) => {
     const cat = catalog.find((c) => c.id === itemId);
     if (!cat) {
       update(id, {
         itemId: '', itemCode: '', itemName: '', description: '', hsnCode: '', unit: '', unitPrice: 0,
         technical: undefined, schedule: undefined, decodification: undefined,
+        companionItemId: undefined, companionItemCode: undefined, companionName: undefined,
       });
       return;
     }
@@ -95,6 +127,9 @@ export function ItemLineEditor({
     // master fall back to the synthesised technical block.
     const group = groups.find((g) => g.id === cat.itemGroupId);
     const master = masterForItemCode(cat, masters);
+    patch.companionItemId = undefined;
+    patch.companionItemCode = undefined;
+    patch.companionName = undefined;
     if (group && master) {
       const dec = initLineDecodification(group, master);
       patch.decodification = dec;
@@ -185,6 +220,35 @@ export function ItemLineEditor({
                           </option>
                         ))}
                     </select>
+                    {(() => {
+                      const g = groupOf(line.itemId);
+                      if (!g?.companionGroupId) return null;
+                      const opts = companionOptions(line);
+                      return (
+                        <div className="mt-1.5 rounded-lg border border-brand-200 bg-brand-50/50 p-1.5">
+                          <div className="mb-1 text-[11px] font-medium text-brand-800">
+                            + {g.companionLabel ?? 'Companion'} (same line)
+                          </div>
+                          <select
+                            value={line.companionItemId ?? ''}
+                            onChange={(e) => onSelectCompanion(line.id, e.target.value)}
+                            className="input py-1"
+                          >
+                            <option value="">None — quote on its own</option>
+                            {opts.map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.code} — {c.name}
+                              </option>
+                            ))}
+                          </select>
+                          {g.matchSizeWithCompanion && (
+                            <p className="mt-1 text-[11px] text-surface-500">
+                              Matched to the same size.
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td className="px-3 py-2 text-surface-500">{line.hsnCode || '—'}</td>
                   <td className="px-2 py-2">

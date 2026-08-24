@@ -3073,91 +3073,91 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
     "active": true
   },
   {
-    "id": "idec-orifice-plate-with-flange-assembly",
-    "itemGroupId": "igrp-orifice-plate-with-flange-assembly",
-    "name": "Orifice plate with flange assembly — Datasheet",
+    "id": "idec-orifice-plate",
+    "itemGroupId": "igrp-orifice-plate",
+    "name": "Orifice Plate — Datasheet",
     "version": 1,
     "blocks": [
       {
-        "id": "blk-orifice-plate-with-flange-assembly-orifice-plate",
+        "id": "blk-orifice-plate",
         "name": "Orifice Plate",
         "rows": [
           {
             "kind": "section",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r000",
+            "id": "orifice-plate-r000",
             "label": "DOCUMENTS REQUIRED"
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r001",
+            "id": "orifice-plate-r001",
             "key": "approved-drawinng",
             "label": "Approved Drawinng",
             "control": "boolean"
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r002",
+            "id": "orifice-plate-r002",
             "key": "approved-datasheet-qap",
             "label": "Approved DataSheet / QAP",
             "control": "boolean"
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r003",
+            "id": "orifice-plate-r003",
             "key": "third-party-inspection",
             "label": "Third Party Inspection",
             "control": "boolean"
           },
           {
             "kind": "section",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r004",
+            "id": "orifice-plate-r004",
             "label": "OPERATING CONDITIONS"
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r005",
+            "id": "orifice-plate-r005",
             "key": "service",
             "label": "Service",
             "control": "text"
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r006",
+            "id": "orifice-plate-r006",
             "key": "density",
             "label": "Density",
             "control": "text"
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r007",
+            "id": "orifice-plate-r007",
             "key": "viscocity",
             "label": "Viscocity",
             "control": "text"
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r008",
+            "id": "orifice-plate-r008",
             "key": "op-temp",
             "label": "Op. Temp.",
             "control": "text"
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r009",
+            "id": "orifice-plate-r009",
             "key": "op-press",
             "label": "Op. Press",
             "control": "text"
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r010",
+            "id": "orifice-plate-r010",
             "key": "flow-range",
             "label": "Flow Range",
             "control": "text"
           },
           {
             "kind": "select",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r011",
+            "id": "orifice-plate-r011",
             "key": "orifice-plate-moce",
             "label": "ORIFICE PLATE MOCE",
             "codePosition": 1,
@@ -3177,7 +3177,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r012",
+            "id": "orifice-plate-r012",
             "key": "orifice-plate-type",
             "label": "ORIFICE PLATE TYPE",
             "codePosition": 2,
@@ -3196,7 +3196,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r013",
+            "id": "orifice-plate-r013",
             "key": "orifice-plate-thickness",
             "label": "ORIFICE PLATE THICKNESS",
             "codePosition": 3,
@@ -3226,7 +3226,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r014",
+            "id": "orifice-plate-r014",
             "key": "orifice-plate-std",
             "label": "ORIFICE PLATE STD",
             "codePosition": 4,
@@ -3260,7 +3260,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r015",
+            "id": "orifice-plate-r015",
             "key": "orifice-calculation",
             "label": "ORIFICE CALCULATION",
             "control": "text",
@@ -3268,7 +3268,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r016",
+            "id": "orifice-plate-r016",
             "key": "orifice-bore",
             "label": "Orifice Bore",
             "control": "text",
@@ -3276,7 +3276,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r017",
+            "id": "orifice-plate-r017",
             "key": "dp",
             "label": "DP",
             "control": "text",
@@ -3284,7 +3284,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r018",
+            "id": "orifice-plate-r018",
             "key": "beta-ratio",
             "label": "Beta Ratio",
             "control": "text",
@@ -3292,7 +3292,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r019",
+            "id": "orifice-plate-r019",
             "key": "pressure-loss",
             "label": "Pressure Loss",
             "control": "text",
@@ -3300,47 +3300,56 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orifice-plate-r020",
+            "id": "orifice-plate-r020",
             "key": "reynolds-no",
             "label": "Reynolds No.",
             "control": "text",
             "defaultValue": "After receipt of PO"
           }
         ]
-      },
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "idec-orf-flange-assembly",
+    "itemGroupId": "igrp-orf-flange-assembly",
+    "name": "ORF Flange Assembly — Datasheet",
+    "version": 1,
+    "blocks": [
       {
-        "id": "blk-orifice-plate-with-flange-assembly-orf-flange-assembly",
+        "id": "blk-orf-flange-assembly",
         "name": "ORF Flange Assembly",
         "rows": [
           {
             "kind": "section",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r000",
+            "id": "orf-flange-assembly-r000",
             "label": "DOCUMENTS REQUIRED"
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r001",
+            "id": "orf-flange-assembly-r001",
             "key": "approved-drawinng",
             "label": "Approved Drawinng",
             "control": "boolean"
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r002",
+            "id": "orf-flange-assembly-r002",
             "key": "approved-datasheet-qap",
             "label": "Approved DataSheet / QAP",
             "control": "boolean"
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r003",
+            "id": "orf-flange-assembly-r003",
             "key": "third-party-inspection",
             "label": "Third Party Inspection",
             "control": "boolean"
           },
           {
             "kind": "components",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r004",
+            "id": "orf-flange-assembly-r004",
             "label": "FLANGE ASSEMBLY DETAILS",
             "options": [
               {
@@ -3384,7 +3393,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r005",
+            "id": "orf-flange-assembly-r005",
             "key": "flange-type",
             "label": "FLANGE TYPE",
             "codePosition": 1,
@@ -3409,7 +3418,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r006",
+            "id": "orf-flange-assembly-r006",
             "key": "flange-moc",
             "label": "FLANGE MOC",
             "codePosition": 2,
@@ -3439,7 +3448,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r007",
+            "id": "orf-flange-assembly-r007",
             "key": "flange-std",
             "label": "FLANGE STD",
             "codePosition": 3,
@@ -3469,7 +3478,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r008",
+            "id": "orf-flange-assembly-r008",
             "key": "flange-tap-degree",
             "label": "FLANGE TAP DEGREE",
             "codePosition": 4,
@@ -3488,7 +3497,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r009",
+            "id": "orf-flange-assembly-r009",
             "key": "stud-nut-type",
             "label": "STUD/NUT TYPE",
             "codePosition": 5,
@@ -3502,7 +3511,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r010",
+            "id": "orf-flange-assembly-r010",
             "key": "dp-assembly-details",
             "label": "DP ASSEMBLY DETAILS",
             "control": "text",
@@ -3510,7 +3519,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r011",
+            "id": "orf-flange-assembly-r011",
             "key": "connector",
             "label": "Connector",
             "control": "text",
@@ -3518,7 +3527,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r012",
+            "id": "orf-flange-assembly-r012",
             "key": "globe-valve",
             "label": "Globe Valve",
             "control": "text",
@@ -3526,7 +3535,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r013",
+            "id": "orf-flange-assembly-r013",
             "key": "needle-valve",
             "label": "Needle Valve",
             "control": "text",
@@ -3534,7 +3543,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r014",
+            "id": "orf-flange-assembly-r014",
             "key": "tee",
             "label": "Tee",
             "control": "text",
@@ -3542,7 +3551,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r015",
+            "id": "orf-flange-assembly-r015",
             "key": "seamless-tube",
             "label": "Seamless Tube",
             "control": "text",
@@ -3550,7 +3559,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r016",
+            "id": "orf-flange-assembly-r016",
             "key": "nipple",
             "label": "Nipple",
             "control": "text",
@@ -3558,7 +3567,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r017",
+            "id": "orf-flange-assembly-r017",
             "key": "union",
             "label": "Union",
             "control": "text",
@@ -3566,7 +3575,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r018",
+            "id": "orf-flange-assembly-r018",
             "key": "plug",
             "label": "Plug",
             "control": "text",
@@ -3574,7 +3583,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r019",
+            "id": "orf-flange-assembly-r019",
             "key": "condense-pot",
             "label": "Condense Pot",
             "control": "text",
@@ -3582,7 +3591,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r020",
+            "id": "orf-flange-assembly-r020",
             "key": "manifold-valve",
             "label": "Manifold Valve",
             "control": "text",
