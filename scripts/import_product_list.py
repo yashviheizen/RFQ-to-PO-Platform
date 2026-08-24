@@ -65,7 +65,7 @@ ORIFICE_SPLIT = [
     {"block": 1, "slug": "orifice-plate", "name": "Orifice Plate", "prefix": "ORFP",
      "companion": "igrp-orf-flange-assembly", "label": "Flange assembly"},
     {"block": 6, "slug": "orf-flange-assembly", "name": "ORF Flange Assembly", "prefix": "ORFA",
-     "companion": "igrp-orifice-plate", "label": "Orifice plate"},
+     "companion": "igrp-orifice-plate", "label": "Orifice plate", "companion_only": True},
 ]
 # Orifice finished-good codes run 15 mm to 600 mm.
 ORIFICE_SIZES = ["15 NB", "25 NB", "40 NB", "50 NB", "80 NB", "100 NB", "150 NB",
@@ -406,6 +406,7 @@ def main():
                     "companionGroupId": spec["companion"],
                     "companionLabel": spec["label"],
                     "matchSizeWithCompanion": True,
+                    "isCompanionOnly": spec.get("companion_only", False),
                     "active": True,
                 })
                 for n, size in enumerate(ORIFICE_SIZES, start=1):

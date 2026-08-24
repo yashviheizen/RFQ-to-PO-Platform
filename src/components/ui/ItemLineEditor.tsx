@@ -214,12 +214,16 @@ export function ItemLineEditor({
                     >
                       <option value="">Select item…</option>
                       {catalog
-                        .filter(
-                          (c) =>
-                            // Quotations select finished goods; semi-finished
-                            // codes are inputs to them, never quoted directly.
-                            (c.goodsType === 'finished' && c.active) || c.id === line.itemId
-                        )
+                        .filter((c) => {
+                          if (c.id === line.itemId) return true;
+                          // Quotations select finished goods; semi-finished codes
+                          // are inputs to them, never quoted directly.
+                          if (c.goodsType !== 'finished' || !c.active) return false;
+                          // A companion-only family (an ORF flange assembly)
+                          // appears as the second code on a line, not the first.
+                          const g = groups.find((x) => x.id === c.itemGroupId);
+                          return !g?.isCompanionOnly;
+                        })
                         .map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.code} — {c.name}

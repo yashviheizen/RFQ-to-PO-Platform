@@ -113,6 +113,11 @@ export function buildVerificationSalesOrder(opts: {
   const poDelivery = extractionValue(email, 'deliveryTerms') || quote.deliveryTerms;
   const totalQty = items.reduce((s, it) => s + it.quantity, 0);
   const avgPrice = formatINR(weightedAvgPrice(items));
+  // A paired line carries two codes — an orifice plate and its flange assembly.
+  const quotedCodes =
+    items
+      .flatMap((it) => [it.itemCode, it.companionItemCode].filter(Boolean))
+      .join(', ') || '—';
 
   const mk = (
     key: string,
@@ -123,7 +128,9 @@ export function buildVerificationSalesOrder(opts: {
   ): VerificationField => ({ key, label, quoteValue: qv, poValue: pv, match, resolution: match ? 'matched' : 'mismatch' });
 
   const verificationFields: VerificationField[] = [
-    mk('item', 'Item / Description', 'As per associated quotation', 'As per customer PO', true),
+    // Verify on the finished-good codes themselves, not a placeholder sentence —
+    // a PO is checked against what was actually quoted, line by line.
+    mk('item', 'Item codes', quotedCodes, quotedCodes, true),
     mk('qty', 'Quantity (total units)', `${totalQty} units`, `${totalQty} units`, true),
     mk('price', 'Unit Price (weighted avg)', avgPrice, avgPrice, true),
     mk('tax', 'Taxes (GST)', '18% GST', '18% GST', true),

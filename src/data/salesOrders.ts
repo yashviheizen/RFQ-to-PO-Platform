@@ -17,6 +17,7 @@ import { deriveVerificationStatus } from '@/lib/verification';
 import { QUOTATIONS } from './quotations';
 import { PARTIES } from './masters';
 import { ITEM_CODES } from './itemCodes';
+import { seedDecodification } from './seedDecodification';
 import { USERS } from './users';
 
 const PARTY_MAP = new Map(PARTIES.map((p) => [p.id, p]));
@@ -654,6 +655,7 @@ function generateManualSos(): SalesOrder[] {
         unitPrice: item.unitPrice,
         discountPct: n === 0 ? 3 : 0,
         taxPct: 18,
+        ...seedDecodification(item),
       };
     });
     const packingCharges = Math.round(computeTotals(items, 0).taxable * 0.02);

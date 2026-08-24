@@ -139,6 +139,11 @@ export interface ItemGroup {
   companionGroupId?: string;
   companionLabel?: string; // 'Flange assembly' — what to call it on the line
   matchSizeWithCompanion?: boolean;
+  /**
+   * Sold only alongside its companion, never as a quotation line of its own —
+   * an ORF flange assembly accompanies an orifice plate.
+   */
+  isCompanionOnly?: boolean;
   active: boolean;
 }
 

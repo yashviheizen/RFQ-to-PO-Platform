@@ -93,6 +93,7 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "companionGroupId": "igrp-orf-flange-assembly",
     "companionLabel": "Flange assembly",
     "matchSizeWithCompanion": true,
+    "isCompanionOnly": false,
     "active": true
   },
   {
@@ -106,6 +107,7 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "companionGroupId": "igrp-orifice-plate",
     "companionLabel": "Orifice plate",
     "matchSizeWithCompanion": true,
+    "isCompanionOnly": true,
     "active": true
   },
   {
