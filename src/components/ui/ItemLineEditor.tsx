@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { ChevronDown, ChevronRight, Plus, Sliders, Trash2 } from 'lucide-react';
-import type { DeliveryScheduleRow, Item, ItemTechnical, LineItem, SoKeyValue } from '@/types';
+import type { DeliveryScheduleRow, ItemCode, ItemTechnical, LineItem, SoKeyValue } from '@/types';
 import { formatINR, lineTotal, classNames } from '@/lib/format';
 import { defaultItemTechnical, nextKvId } from '@/lib/technicalSpecs';
 import { Button } from './Button';
@@ -15,7 +15,7 @@ export function ItemLineEditor({
   defaultDeliveryDate,
 }: {
   items: LineItem[];
-  catalog: Item[];
+  catalog: ItemCode[];
   onChange: (lines: LineItem[]) => void;
   // Progressive disclosure — when on, each row gets an "Expand Details" action
   // opening the per-item Product / Delivery Schedule / Documents / Technical /

@@ -4,7 +4,7 @@ import type { SalesOrder } from '@/types';
 import { Drawer, Button } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { officeName } from '@/data/offices';
-import { ITEMS } from '@/data/masters';
+import { ITEM_CODES } from '@/data/itemCodes';
 import { downloadText, formatDate, formatDateTime } from '@/lib/format';
 import { resolveSalesOrder, salesOrderText } from '@/lib/salesOrder';
 import { SalesOrderDocument } from '@/components/sales-order/SalesOrderDocument';
@@ -22,7 +22,7 @@ export function SalesOrderDetailsDrawer({
   const location = useLocation();
   if (!order) return null;
   const so = order;
-  const resolved = resolveSalesOrder(so, { parties, catalog: ITEMS });
+  const resolved = resolveSalesOrder(so, { parties, catalog: ITEM_CODES });
   // The cross-link is only useful from somewhere else. Opened from the ERP
   // Handoff screen itself it is redundant, so that popup keeps just Close and
   // Download SO.

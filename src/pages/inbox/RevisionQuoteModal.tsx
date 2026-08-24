@@ -5,7 +5,7 @@ import type { InboxEmail, LineItem, Quotation, RequestedChange } from '@/types';
 import { Button, Modal, SelectField, TextAreaField, TextField } from '@/components/ui';
 import { DocumentLetterhead } from '@/components/DocumentLetterhead';
 import { useApp } from '@/context/AppContext';
-import { ITEMS } from '@/data/masters';
+import { ITEM_CODES } from '@/data/itemCodes';
 import { officeName } from '@/data/offices';
 import { emailSignature } from '@/lib/brand';
 import { classNames, computeTotals, formatINR, lineTotal } from '@/lib/format';
@@ -112,7 +112,7 @@ export function RevisionQuoteModal({
   const removeLine = (id: string) => setItems((rows) => rows.filter((it) => it.id !== id));
 
   const addLine = () => {
-    const src = ITEMS.find((it) => it.id === addId);
+    const src = ITEM_CODES.find((it) => it.id === addId);
     if (!src) return;
     setItems((rows) => [
       ...rows,
@@ -387,7 +387,7 @@ export function RevisionQuoteModal({
                     aria-label="Select catalogue item to add"
                   >
                     <option value="">Add catalogue item…</option>
-                    {ITEMS.filter((it) => it.active).map((it) => (
+                    {ITEM_CODES.filter((it) => it.active).map((it) => (
                       <option key={it.id} value={it.id}>
                         {it.code} · {it.name}
                       </option>

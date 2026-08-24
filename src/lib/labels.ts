@@ -197,16 +197,6 @@ export const CONFIDENCE_META: Record<
   missing: { label: 'Missing', tone: 'red' },
 };
 
-export const ITEM_CATEGORIES = [
-  'Electrical',
-  'Mechanical',
-  'Instrumentation',
-  'Hardware',
-  'Consumables',
-  'Safety',
-  'Automation',
-];
-
 export const SECTORS = [
   'Manufacturing',
   'Pharmaceuticals',

@@ -195,7 +195,7 @@ export function SoGenerationModal({
 }) {
   const {
     parties,
-    items: catalog,
+    itemCodes: catalog,
     commercialTerms,
     role,
     updateSalesOrder,

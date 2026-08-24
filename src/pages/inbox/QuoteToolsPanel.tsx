@@ -4,7 +4,7 @@ import type { InboxEmail, LineItem, OutgoingDraft, Quotation } from '@/types';
 import { Button, IconButton, Modal, StatusBadge } from '@/components/ui';
 import { DocumentLetterhead } from '@/components/DocumentLetterhead';
 import { useApp } from '@/context/AppContext';
-import { ITEMS } from '@/data/masters';
+import { ITEM_CODES } from '@/data/itemCodes';
 import { classNames, computeTotals, formatINR, lineTotal } from '@/lib/format';
 import { APP_NAME, emailSignature } from '@/lib/brand';
 import { officeName } from '@/data/offices';
@@ -69,7 +69,7 @@ export function QuoteToolsPanel({
   const removeLine = (id: string) => setItems((rows) => rows.filter((it) => it.id !== id));
 
   const addLine = () => {
-    const src = ITEMS.find((it) => it.id === addId);
+    const src = ITEM_CODES.find((it) => it.id === addId);
     if (!src) return;
     setItems((rows) => [
       ...rows,
@@ -293,7 +293,7 @@ export function QuoteToolsPanel({
                   aria-label="Select catalogue item to add"
                 >
                   <option value="">Add catalogue item…</option>
-                  {ITEMS.filter((it) => it.active).map((it) => (
+                  {ITEM_CODES.filter((it) => it.active).map((it) => (
                     <option key={it.id} value={it.id}>{it.code} · {it.name}</option>
                   ))}
                 </select>

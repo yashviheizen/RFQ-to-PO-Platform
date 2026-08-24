@@ -209,19 +209,6 @@ export interface LineDecodification {
   composedModelNo: string;
 }
 
-// DEPRECATED — superseded by ItemCode. Removed once the catalogue swap lands.
-export interface Item {
-  id: string;
-  code: string;
-  name: string;
-  category: string;
-  hsnCode: string;
-  unit: string;
-  unitPrice: number;
-  active: boolean;
-  technicalSpecs?: TechnicalSpecs;
-}
-
 export interface Party {
   id: string;
   code: string;

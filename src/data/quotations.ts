@@ -6,7 +6,8 @@ import type {
   QuotationWorkState,
 } from '@/types';
 import { computeTotals } from '@/lib/format';
-import { ITEMS, PARTIES } from './masters';
+import { PARTIES } from './masters';
+import { ITEM_CODES } from './itemCodes';
 import { USERS } from './users';
 
 // deterministic pseudo-random
@@ -33,11 +34,11 @@ function buildLines(rand: () => number, count: number): LineItem[] {
   const lines: LineItem[] = [];
   const used = new Set<number>();
   for (let i = 0; i < count; i++) {
-    let idx = Math.floor(rand() * ITEMS.length);
+    let idx = Math.floor(rand() * ITEM_CODES.length);
     let guard = 0;
-    while (used.has(idx) && guard++ < 20) idx = Math.floor(rand() * ITEMS.length);
+    while (used.has(idx) && guard++ < 20) idx = Math.floor(rand() * ITEM_CODES.length);
     used.add(idx);
-    const item = ITEMS[idx];
+    const item = ITEM_CODES[idx];
     const qty = Math.max(1, Math.floor(rand() * 30) + 1);
     const discount = [0, 0, 2.5, 5, 7.5, 10][Math.floor(rand() * 6)];
     lines.push({

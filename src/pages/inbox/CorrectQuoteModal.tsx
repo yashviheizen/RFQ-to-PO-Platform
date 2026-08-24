@@ -4,7 +4,7 @@ import { AlertTriangle, Eye, Paperclip, Plus, Save, Trash2, Wand2, X } from 'luc
 import type { InboxEmail, LineItem, Quotation, SalesOrder } from '@/types';
 import { Button, Modal } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
-import { ITEMS } from '@/data/masters';
+import { ITEM_CODES } from '@/data/itemCodes';
 import { officeName } from '@/data/offices';
 import { emailSignature } from '@/lib/brand';
 import { classNames, formatINR, lineTotal } from '@/lib/format';
@@ -93,7 +93,7 @@ export function CorrectQuoteModal({
     setItems((rows) => rows.map((it) => (it.id === id ? { ...it, ...patch } : it)));
   const removeLine = (id: string) => setItems((rows) => rows.filter((it) => it.id !== id));
   const addLine = () => {
-    const src = ITEMS.find((it) => it.id === addId);
+    const src = ITEM_CODES.find((it) => it.id === addId);
     if (!src) return;
     setItems((rows) => [
       ...rows,
@@ -337,7 +337,7 @@ export function CorrectQuoteModal({
                   aria-label="Select catalogue item to add"
                 >
                   <option value="">Add catalogue item…</option>
-                  {ITEMS.filter((it) => it.active).map((it) => (
+                  {ITEM_CODES.filter((it) => it.active).map((it) => (
                     <option key={it.id} value={it.id}>
                       {it.code} · {it.name}
                     </option>

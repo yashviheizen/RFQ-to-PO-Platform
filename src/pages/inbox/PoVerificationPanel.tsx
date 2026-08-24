@@ -479,7 +479,7 @@ function GenerateTab({
   onCompose?: () => void;
   onOpenSoModal?: () => void;
 }) {
-  const { parties, items: catalog, updateSalesOrder, updateEmail, addToast, currentUser, can } = useApp();
+  const { parties, itemCodes: catalog, updateSalesOrder, updateEmail, addToast, currentUser, can } = useApp();
   const navigate = useNavigate();
   const canGenerate = can('sales_orders', 'create');
 

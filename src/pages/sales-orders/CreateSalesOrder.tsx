@@ -140,7 +140,7 @@ const initialForm = (officeId: string, ct: CommercialTerms): FormState => ({
 });
 
 export default function CreateSalesOrder() {
-  const { parties, items, quotations, commercialTerms, role, currentUser, salesOrders, addSalesOrder, addToast } = useApp();
+  const { parties, itemCodes: items, quotations, commercialTerms, role, currentUser, salesOrders, addSalesOrder, addToast } = useApp();
   const noOffice = useNoOfficeAssigned();
   const navigate = useNavigate();
 

@@ -1,4 +1,4 @@
-import type { Item, ItemTechnical, LineItem, SoKeyValue, TechnicalSpecs } from '@/types';
+import type { ItemCode, ItemTechnical, LineItem, SoKeyValue, TechnicalSpecs } from '@/types';
 
 // The Sales Order Revision workspace shows an expandable Technical Specifications
 // area per catalogue item. Catalogue items may carry authored specs; where they
@@ -92,7 +92,11 @@ function stableIndex(seed: string, mod: number): number {
   return h % mod;
 }
 
-export function synthTechnicalSpecs(item: Pick<Item, 'code' | 'name' | 'category'>): TechnicalSpecs {
+export function synthTechnicalSpecs(item: {
+  code: string;
+  name: string;
+  category: string;
+}): TechnicalSpecs {
   const def = CATEGORY_DEFAULTS[item.category] ?? FALLBACK;
   const make = def.makes[stableIndex(item.code, def.makes.length)];
   const model = item.code;
@@ -114,13 +118,16 @@ export function synthTechnicalSpecs(item: Pick<Item, 'code' | 'name' | 'category
   };
 }
 
-// Resolve the technical specs for a sales-order line: authored specs on the
-// catalogue item win, otherwise synthesise from the item/line metadata.
-export function specsForLine(line: LineItem, catalog: Item[]): TechnicalSpecs {
+// Fallback specs for a line with no decodification master — an email-extracted
+// line, or a free-text one. Catalogue-matched lines get their real block from
+// the master via lib/decodification, so this only ever fills the gaps.
+export function specsForLine(line: LineItem, catalog: ItemCode[]): TechnicalSpecs {
   const item = catalog.find((c) => c.id === line.itemId);
-  if (item?.technicalSpecs) return { ...item.technicalSpecs };
-  if (item) return synthTechnicalSpecs(item);
-  return synthTechnicalSpecs({ code: line.itemCode, name: line.description, category: 'Hardware' });
+  return synthTechnicalSpecs({
+    code: item?.code ?? line.itemCode,
+    name: item?.name ?? line.description,
+    category: 'Instrumentation',
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -139,7 +146,7 @@ export const nextKvId = () => `kv-${(kvSeq += 1)}`;
 const meaningful = (v?: string): v is string =>
   typeof v === 'string' && v.trim() !== '' && v.trim().toUpperCase() !== 'N/A';
 
-export function defaultItemTechnical(line: LineItem, catalog: Item[]): ItemTechnical {
+export function defaultItemTechnical(line: LineItem, catalog: ItemCode[]): ItemTechnical {
   const s = specsForLine(line, catalog);
   const specs: SoKeyValue[] = [];
   const documents: SoKeyValue[] = [];

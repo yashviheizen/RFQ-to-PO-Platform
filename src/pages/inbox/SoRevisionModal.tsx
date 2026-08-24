@@ -42,7 +42,7 @@ import {
 } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { OFFICES, officeName } from '@/data/offices';
-import { ITEMS } from '@/data/masters';
+import { ITEM_CODES } from '@/data/itemCodes';
 import { emailSignature } from '@/lib/brand';
 import { resolveSalesOrder, type ResolvedSalesOrder } from '@/lib/salesOrder';
 import { SalesOrderDocument } from '@/components/sales-order/SalesOrderDocument';
@@ -188,7 +188,7 @@ export function SoRevisionModal({
 }) {
   const {
     parties,
-    items: catalog,
+    itemCodes: catalog,
     commercialTerms,
     role,
     updateSalesOrder,
@@ -816,7 +816,7 @@ export function SoRevisionModal({
             : { packingPct: form.packingPct, payment: { ...form.payment }, creditDays: form.creditDays },
           kindAttention: form.kindAttentionName ? { name: form.kindAttentionName } : so.kindAttention,
         };
-        const resolved = resolveSalesOrder(soForDoc, { parties, catalog: ITEMS });
+        const resolved = resolveSalesOrder(soForDoc, { parties, catalog: ITEM_CODES });
         return (
           <SoRevisionPreviewModal
             open
@@ -945,7 +945,7 @@ function RevItemEditor({
   onSpecs,
 }: {
   items: LineItem[];
-  catalog: import('@/types').Item[];
+  catalog: import('@/types').ItemCode[];
   specs: Record<string, TechnicalSpecs>;
   original: LineItem[];
   onChange: (lines: LineItem[]) => void;
