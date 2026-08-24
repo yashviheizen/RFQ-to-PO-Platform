@@ -7,6 +7,8 @@ import type {
   SpecValue,
 } from '@/types';
 import {
+  activeRules,
+  applyRulesOnChange,
   componentItem,
   componentMaster,
   initLineDecodification,
@@ -40,13 +42,12 @@ export function DecodificationPanel({
   catalog?: ItemCode[];
   masters?: DecodificationMaster[];
 }) {
-  const setValue = (key: string, patch: SpecValue) =>
-    onChange(
-      recompose(group, master, {
-        ...value,
-        values: { ...value.values, [key]: { ...value.values[key], ...patch } },
-      })
-    );
+  const setValue = (key: string, patch: SpecValue) => {
+    const merged = { ...value.values, [key]: { ...value.values[key], ...patch } };
+    // A change can drive another field's default (cage MOC decides scale MOC).
+    const { values: ruled } = applyRulesOnChange(master, merged, key);
+    onChange(recompose(group, master, { ...value, values: ruled }));
+  };
 
   const patchLine = (components: LineDecodification['components']) =>
     onChange(recompose(group, master, { ...value, components }));
@@ -96,6 +97,21 @@ export function DecodificationPanel({
               Refresh from master
             </Button>
           )}
+        </div>
+      )}
+
+      {activeRules(master, value.values).length > 0 && (
+        <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2">
+          <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-blue-700">
+            Applied defaults
+          </div>
+          <ul className="space-y-0.5">
+            {activeRules(master, value.values).map((r) => (
+              <li key={r.id} className="text-xs text-blue-900">
+                • {r.note}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

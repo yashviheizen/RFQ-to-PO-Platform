@@ -44,6 +44,7 @@ import {
 } from '@/data/componentCatalogue';
 import { formatItemCode } from '@/lib/itemCoding';
 import { PRODUCT_LIMITATIONS } from '@/data/productLimitations';
+import { DECODIFICATION_RULES } from '@/data/decodificationRules';
 import { DEFAULT_COMMERCIAL_TERMS, cloneCommercialTerms } from '@/lib/commercialTerms';
 import { QUOTATIONS } from '@/data/quotations';
 import { SALES_ORDERS } from '@/data/salesOrders';
@@ -168,10 +169,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ...COMPONENT_GROUPS,
   ]);
   const [decodificationMasters, setDecodificationMasters] =
-    useState<DecodificationMaster[]>([
-      ...DECODIFICATION_MASTERS,
-      ...COMPONENT_MASTERS,
-    ]);
+    useState<DecodificationMaster[]>(
+      [...DECODIFICATION_MASTERS, ...COMPONENT_MASTERS].map((m) =>
+        DECODIFICATION_RULES[m.id] ? { ...m, rules: DECODIFICATION_RULES[m.id] } : m
+      )
+    );
   const [itemCodes, setItemCodes] = useState<ItemCode[]>([
     ...ITEM_CODES,
     ...COMPONENT_ITEM_CODES,

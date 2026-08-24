@@ -198,12 +198,29 @@ export interface SpecBlock {
   rows: SpecRow[];
 }
 
+/**
+ * A conditional default: when one option is chosen, another field's default
+ * follows. An MS cage takes an acrylic scale; SS or PP takes an engraved one.
+ * Applied only while the user has not overridden the target themselves — a
+ * client-specified value always wins.
+ */
+export interface SpecRule {
+  id: string;
+  whenKey: string; // the driving field's key
+  whenOptionCodes: string[]; // any of these selections trigger it
+  thenKey: string; // the field whose default follows
+  thenOptionCode: string;
+  note?: string; // why, shown to the quotation user
+}
+
 export interface DecodificationMaster {
   id: string;
   itemGroupId: string;
   name: string;
   version: number;
   blocks: SpecBlock[];
+  /** Conditional defaults across this master's fields. */
+  rules?: SpecRule[];
   active: boolean;
 }
 

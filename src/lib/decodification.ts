@@ -7,6 +7,7 @@ import type {
   ItemTechnical,
   LineComponent,
   LineDecodification,
+  SpecRule,
   SoKeyValue,
   SpecValue,
 } from '@/types';
@@ -75,11 +76,53 @@ export function componentItem(opt: ComponentOption, codes: ItemCode[]): ItemCode
   return opt.itemCodeId ? codes.find((c) => c.id === opt.itemCodeId) ?? null : null;
 }
 
+/**
+ * Apply the conditional defaults triggered by a change to `changedKey`.
+ * Rules fire only off the field the user just touched, so a value they set
+ * themselves is never silently rewritten — a client-specified scale wins.
+ */
+export function applyRulesOnChange(
+  master: DecodificationMaster,
+  values: Record<string, SpecValue>,
+  changedKey: string
+): { values: Record<string, SpecValue>; applied: SpecRule[] } {
+  const rules = (master.rules ?? []).filter((r) => r.whenKey === changedKey);
+  if (!rules.length) return { values, applied: [] };
+  const chosen = values[changedKey]?.optionCode;
+  if (!chosen) return { values, applied: [] };
+
+  const next = { ...values };
+  const applied: SpecRule[] = [];
+  for (const rule of rules) {
+    if (!rule.whenOptionCodes.includes(chosen)) continue;
+    next[rule.thenKey] = { optionCode: rule.thenOptionCode };
+    applied.push(rule);
+  }
+  return { values: next, applied };
+}
+
+/** Every rule currently satisfied — used to explain the defaults on screen. */
+export function activeRules(
+  master: DecodificationMaster,
+  values: Record<string, SpecValue>
+): SpecRule[] {
+  return (master.rules ?? []).filter((r) => {
+    const chosen = values[r.whenKey]?.optionCode;
+    return !!chosen && r.whenOptionCodes.includes(chosen);
+  });
+}
+
 export function initLineDecodification(
   group: ItemGroup,
   master: DecodificationMaster
 ): LineDecodification {
-  const values = applyDefaults(master);
+  let values = applyDefaults(master);
+  // Seed defaults must satisfy the conditional rules too, or a line would open
+  // in a state the master says is invalid.
+  for (const rule of master.rules ?? []) {
+    const res = applyRulesOnChange(master, values, rule.whenKey);
+    values = res.values;
+  }
   const components = defaultComponents(master);
   return {
     masterId: master.id,
