@@ -25,7 +25,7 @@ function countRows(m: DecodificationMaster) {
   for (const b of m.blocks)
     for (const r of b.rows) {
       if (r.kind === 'field' || r.kind === 'select') fields += 1;
-      if (r.kind === 'select' || r.kind === 'addons') options += r.options.length;
+      if (r.kind === 'select' || r.kind === 'components') options += r.options.length;
     }
   return { fields, options };
 }
@@ -88,7 +88,7 @@ export default function DecodificationMasterPage() {
           : {
               ...b,
               rows: b.rows.map((r) =>
-                r.id !== rowId || (r.kind !== 'select' && r.kind !== 'addons')
+                r.id !== rowId || (r.kind !== 'select' && r.kind !== 'components')
                   ? r
                   : { ...r, options: r.options.map((o) => ({ ...o, isDefault: o.code === code })) }
               ),
@@ -270,7 +270,7 @@ export default function DecodificationMasterPage() {
                       {row.kind === 'select' && row.codePosition !== undefined && (
                         <span className="chip">pos {row.codePosition}</span>
                       )}
-                      {row.kind === 'addons' && <span className="chip">add-ons</span>}
+                      {row.kind === 'components' && <span className="chip">components</span>}
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {row.options.map((o: SpecOption) => (

@@ -1,4 +1,10 @@
-import type { DecodificationMaster, ItemCode, ItemGroup, SpecValue } from '@/types';
+import type {
+  DecodificationMaster,
+  ItemCode,
+  ItemGroup,
+  LineComponent,
+  SpecValue,
+} from '@/types';
 
 /** 'VTFM' + 14 -> 'VTFM-0014'. Zero-padded to 4 (invariant R3). */
 export function formatItemCode(prefix: string, sequence: number): string {
@@ -12,13 +18,13 @@ export function nextItemCode(group: ItemGroup): string {
 /**
  * The decodification number: the group's model prefix followed by the code of
  * every selected option that carries a codePosition, in position order, then
- * the selected add-on codes. Rows without a codePosition are datasheet-only.
+ * the codes of the components attached to the line. Rows without a codePosition are datasheet-only.
  */
 export function composeModelNo(
   group: ItemGroup,
   master: DecodificationMaster,
   values: Record<string, SpecValue>,
-  addOns: string[]
+  components: LineComponent[]
 ): string {
   const segments: { pos: number; code: string }[] = [];
   for (const block of master.blocks) {
@@ -30,7 +36,7 @@ export function composeModelNo(
   }
   segments.sort((a, b) => a.pos - b.pos);
   const head = group.modelPrefix.replace(/-+$/, '');
-  const parts = [...segments.map((s) => s.code), ...addOns];
+  const parts = [...segments.map((s) => s.code), ...components.map((c) => c.code)];
   return parts.length ? `${head}-${parts.join('-')}` : head;
 }
 

@@ -562,24 +562,27 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "addons",
+            "kind": "components",
             "id": "electromagnetic-flowmeter-r040",
             "label": "ACCESSORIES",
             "options": [
               {
                 "code": "FP",
                 "label": "FRP Panel",
-                "isDefault": false
+                "isDefault": false,
+                "itemCodeId": "itc-enclosures-1"
               },
               {
                 "code": "MF",
                 "label": "Matching Flanges",
-                "isDefault": false
+                "isDefault": false,
+                "itemCodeId": "itc-flanges-2"
               },
               {
                 "code": "GN",
                 "label": "Gasket & Nut Bolts",
-                "isDefault": false
+                "isDefault": false,
+                "itemCodeId": "itc-gaskets-fasteners-2"
               },
               {
                 "code": "NA",
@@ -589,7 +592,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "WI",
                 "label": "Extra Wire",
-                "isDefault": false
+                "isDefault": false,
+                "itemCodeId": "itc-cable-wiring-1"
               }
             ]
           },
@@ -1106,36 +1110,33 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "addons",
+            "kind": "components",
             "id": "vortex-flowmeter-r025",
             "label": "ACCESSORIES",
             "options": [
               {
-                "code": "Controller",
-                "label": "NA",
-                "isDefault": false
+                "code": "CON",
+                "label": "Controller",
+                "isDefault": false,
+                "itemCodeId": "itc-switches-sensors-4"
+              },
+              {
+                "code": "MF",
+                "label": "Mating Flanges",
+                "isDefault": false,
+                "itemCodeId": "itc-flanges-2"
+              },
+              {
+                "code": "ACC",
+                "label": "Accuracy",
+                "isDefault": true,
+                "note": "+/- 1% MV"
               }
             ]
           },
           {
-            "kind": "field",
-            "id": "vortex-flowmeter-r026",
-            "key": "mating-flanges",
-            "label": "Mating Flanges",
-            "control": "text",
-            "defaultValue": "NA"
-          },
-          {
-            "kind": "field",
-            "id": "vortex-flowmeter-r027",
-            "key": "accuracy",
-            "label": "Accuracy",
-            "control": "text",
-            "defaultValue": "+/- 1% MV"
-          },
-          {
             "kind": "select",
-            "id": "vortex-flowmeter-r028",
+            "id": "vortex-flowmeter-r026",
             "key": "other-details",
             "label": "OTHER DETAILS",
             "codePosition": 13,
@@ -1929,19 +1930,21 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "addons",
+            "kind": "components",
             "id": "turbine-flowmeter-r030",
             "label": "ACCESSORIES",
             "options": [
               {
                 "code": "GN",
                 "label": "Gasket & Nut Bolts",
-                "isDefault": false
+                "isDefault": false,
+                "itemCodeId": "itc-gaskets-fasteners-2"
               },
               {
                 "code": "WI",
                 "label": "Extra Wire",
-                "isDefault": false
+                "isDefault": false,
+                "itemCodeId": "itc-cable-wiring-1"
               },
               {
                 "code": "NA",
@@ -2306,14 +2309,15 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "addons",
+            "kind": "components",
             "id": "ultrasonic-flwometer-clamp-on-type-r025",
             "label": "ACCESSORIES",
             "options": [
               {
-                "code": "Controller",
-                "label": "NA",
-                "isDefault": false
+                "code": "CON",
+                "label": "Controller",
+                "isDefault": false,
+                "itemCodeId": "itc-switches-sensors-4"
               }
             ]
           }
@@ -2527,14 +2531,15 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             "defaultValue": "Battery Operated"
           },
           {
-            "kind": "addons",
+            "kind": "components",
             "id": "ultrasonic-flwometer-portable-type-r025",
             "label": "ACCESSORIES",
             "options": [
               {
-                "code": "Controller",
-                "label": "NA",
-                "isDefault": false
+                "code": "CON",
+                "label": "Controller",
+                "isDefault": false,
+                "itemCodeId": "itc-switches-sensors-4"
               }
             ]
           }
@@ -3044,20 +3049,23 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             "defaultValue": "+/- 0.25% FSD"
           },
           {
-            "kind": "field",
+            "kind": "components",
             "id": "open-channel-flowmeter-r017",
-            "key": "mounting-bracket",
-            "label": "Mounting Bracket",
-            "control": "text",
-            "defaultValue": "NA"
-          },
-          {
-            "kind": "field",
-            "id": "open-channel-flowmeter-r018",
-            "key": "frp-panel",
-            "label": "FRP Panel",
-            "control": "text",
-            "defaultValue": "NA"
+            "label": "ACCESSORIES",
+            "options": [
+              {
+                "code": "MB",
+                "label": "Mounting Bracket",
+                "isDefault": false,
+                "itemCodeId": "itc-enclosures-4"
+              },
+              {
+                "code": "FP",
+                "label": "FRP Panel",
+                "isDefault": false,
+                "itemCodeId": "itc-enclosures-1"
+              }
+            ]
           }
         ]
       }
@@ -3331,53 +3339,52 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             "control": "boolean"
           },
           {
-            "kind": "section",
+            "kind": "components",
             "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r004",
-            "label": "FLANGE ASSEMBLY DETAILS"
-          },
-          {
-            "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r005",
-            "key": "pressure-taps",
-            "label": "Pressure Taps",
-            "control": "text",
-            "defaultValue": "Flange Taps- 1⁄2\" NPT-F"
-          },
-          {
-            "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r006",
-            "key": "no-of-flange-taps",
-            "label": "No. of Flange Taps",
-            "control": "text",
-            "defaultValue": "2 Nos"
-          },
-          {
-            "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r007",
-            "key": "jackscrew",
-            "label": "Jackscrew",
-            "control": "text",
-            "defaultValue": "1 No. with each flange"
-          },
-          {
-            "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r008",
-            "key": "npt-plug",
-            "label": "NPT Plug",
-            "control": "text",
-            "defaultValue": "1 No. with each flange"
-          },
-          {
-            "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r009",
-            "key": "gasket-moc",
-            "label": "Gasket MOC",
-            "control": "text",
-            "defaultValue": "SS 304 Spiral Wound Cut Gasket"
+            "label": "FLANGE ASSEMBLY DETAILS",
+            "options": [
+              {
+                "code": "PT",
+                "label": "Pressure Taps",
+                "isDefault": true,
+                "note": "Flange Taps- 1⁄2\" NPT-F"
+              },
+              {
+                "code": "FT",
+                "label": "No. of Flange Taps",
+                "isDefault": true,
+                "quantity": 2,
+                "unit": "Nos",
+                "note": "2 Nos"
+              },
+              {
+                "code": "JAC",
+                "label": "Jackscrew",
+                "isDefault": true,
+                "quantity": 1,
+                "unit": "Nos",
+                "note": "1 No. with each flange"
+              },
+              {
+                "code": "NP",
+                "label": "NPT Plug",
+                "isDefault": true,
+                "quantity": 1,
+                "unit": "Nos",
+                "itemCodeId": "itc-fittings-4",
+                "note": "1 No. with each flange"
+              },
+              {
+                "code": "GAS",
+                "label": "Gasket",
+                "isDefault": true,
+                "note": "SS 304 Spiral Wound Cut Gasket"
+              }
+            ]
           },
           {
             "kind": "select",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r010",
+            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r005",
             "key": "flange-type",
             "label": "FLANGE TYPE",
             "codePosition": 1,
@@ -3402,7 +3409,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r011",
+            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r006",
             "key": "flange-moc",
             "label": "FLANGE MOC",
             "codePosition": 2,
@@ -3432,7 +3439,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r012",
+            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r007",
             "key": "flange-std",
             "label": "FLANGE STD",
             "codePosition": 3,
@@ -3462,7 +3469,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r013",
+            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r008",
             "key": "flange-tap-degree",
             "label": "FLANGE TAP DEGREE",
             "codePosition": 4,
@@ -3481,7 +3488,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r014",
+            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r009",
             "key": "stud-nut-type",
             "label": "STUD/NUT TYPE",
             "codePosition": 5,
@@ -3495,7 +3502,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r015",
+            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r010",
             "key": "dp-assembly-details",
             "label": "DP ASSEMBLY DETAILS",
             "control": "text",
@@ -3503,7 +3510,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r016",
+            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r011",
             "key": "connector",
             "label": "Connector",
             "control": "text",
@@ -3511,7 +3518,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r017",
+            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r012",
             "key": "globe-valve",
             "label": "Globe Valve",
             "control": "text",
@@ -3519,7 +3526,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r018",
+            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r013",
             "key": "needle-valve",
             "label": "Needle Valve",
             "control": "text",
@@ -3527,7 +3534,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r019",
+            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r014",
             "key": "tee",
             "label": "Tee",
             "control": "text",
@@ -3535,7 +3542,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r020",
+            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r015",
             "key": "seamless-tube",
             "label": "Seamless Tube",
             "control": "text",
@@ -3543,7 +3550,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r021",
+            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r016",
             "key": "nipple",
             "label": "Nipple",
             "control": "text",
@@ -3551,7 +3558,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r022",
+            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r017",
             "key": "union",
             "label": "Union",
             "control": "text",
@@ -3559,7 +3566,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r023",
+            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r018",
             "key": "plug",
             "label": "Plug",
             "control": "text",
@@ -3567,7 +3574,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r024",
+            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r019",
             "key": "condense-pot",
             "label": "Condense Pot",
             "control": "text",
@@ -3575,7 +3582,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r025",
+            "id": "orifice-plate-with-flange-assembly-orf-flange-assembly-r020",
             "key": "manifold-valve",
             "label": "Manifold Valve",
             "control": "text",
@@ -5075,14 +5082,16 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "addons",
+            "kind": "components",
             "id": "acrylic-body-rotameter-r020",
             "label": "ACCESSORIES",
             "options": [
               {
-                "code": "Valve",
-                "label": "Needle Control Valve",
-                "isDefault": false
+                "code": "VAL",
+                "label": "Valve",
+                "isDefault": true,
+                "itemCodeId": "itc-accessory-valves-7",
+                "note": "Needle Control Valve"
               }
             ]
           },
@@ -7350,48 +7359,34 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "field",
+            "kind": "components",
             "id": "tubular-level-indicator-r029",
-            "key": "drain-valve-size",
-            "label": "Drain Valve Size",
-            "control": "text",
-            "defaultValue": "Not Applicable"
-          },
-          {
-            "kind": "field",
-            "id": "tubular-level-indicator-r030",
-            "key": "air-vent",
-            "label": "Air Vent",
-            "control": "text",
-            "defaultValue": "3/4” BSP Stop Plug"
-          },
-          {
-            "kind": "field",
-            "id": "tubular-level-indicator-r031",
-            "key": "drain-valve-moc",
-            "label": "Drain Valve MOC",
-            "control": "text",
-            "defaultValue": "Not Applicable"
-          },
-          {
-            "kind": "field",
-            "id": "tubular-level-indicator-r032",
-            "key": "hex-nipple-size",
-            "label": "Hex Nipple Size",
-            "control": "text",
-            "defaultValue": "Not Applicable"
-          },
-          {
-            "kind": "field",
-            "id": "tubular-level-indicator-r033",
-            "key": "hex-nipple-moc",
-            "label": "Hex Nipple MOC",
-            "control": "text",
-            "defaultValue": "Not Applicable"
+            "label": "ACCESSORIES",
+            "options": [
+              {
+                "code": "DV",
+                "label": "Drain Valve",
+                "isDefault": false,
+                "itemCodeId": "itc-accessory-valves-3"
+              },
+              {
+                "code": "AV",
+                "label": "Air Vent",
+                "isDefault": true,
+                "itemCodeId": "itc-accessory-valves-6",
+                "note": "3/4” BSP Stop Plug"
+              },
+              {
+                "code": "HN",
+                "label": "Hex Nipple",
+                "isDefault": false,
+                "itemCodeId": "itc-fittings-1"
+              }
+            ]
           },
           {
             "kind": "select",
-            "id": "tubular-level-indicator-r034",
+            "id": "tubular-level-indicator-r030",
             "key": "other-details",
             "label": "OTHER DETAILS",
             "codePosition": 13,
@@ -7415,7 +7410,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "tubular-level-indicator-r035",
+            "id": "tubular-level-indicator-r031",
             "key": "nuts-bolts-moc",
             "label": "Nuts & Bolts MOC",
             "control": "text",
@@ -7423,7 +7418,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "tubular-level-indicator-r036",
+            "id": "tubular-level-indicator-r032",
             "key": "jacketing-type",
             "label": "JACKETING TYPE",
             "codePosition": 14,
@@ -10574,32 +10569,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "field",
+            "kind": "components",
             "id": "float-board-level-inidcator-r040",
-            "key": "proximity-switch",
-            "label": "Proximity Switch",
-            "control": "text",
-            "defaultValue": "Required / Not Required"
-          },
-          {
-            "kind": "field",
-            "id": "float-board-level-inidcator-r041",
-            "key": "switch-type",
-            "label": "Switch Type",
-            "control": "text",
-            "defaultValue": "(NO/NC)"
-          },
-          {
-            "kind": "field",
-            "id": "float-board-level-inidcator-r042",
-            "key": "junction-box",
-            "label": "Junction Box",
-            "control": "text",
-            "defaultValue": "ABS"
+            "label": "ACCESSORIES",
+            "options": [
+              {
+                "code": "PS",
+                "label": "Proximity Switch",
+                "isDefault": true,
+                "itemCodeId": "itc-switches-sensors-1",
+                "note": "Required / Not Required"
+              },
+              {
+                "code": "SWI",
+                "label": "Switch",
+                "isDefault": true,
+                "note": "(NO/NC)"
+              },
+              {
+                "code": "JB",
+                "label": "Junction Box",
+                "isDefault": true,
+                "itemCodeId": "itc-enclosures-3",
+                "note": "ABS"
+              }
+            ]
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r043",
+            "id": "float-board-level-inidcator-r041",
             "key": "other-details",
             "label": "OTHER DETAILS",
             "codePosition": 20,
@@ -12533,24 +12531,23 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "addons",
+            "kind": "components",
             "id": "ultrasonic-level-transmitter-r031",
             "label": "ACCESSORIES",
             "options": [
               {
-                "code": "FRPBOX",
-                "label": "NA",
-                "isDefault": false
+                "code": "FB",
+                "label": "FRP BOX",
+                "isDefault": false,
+                "itemCodeId": "itc-enclosures-2"
+              },
+              {
+                "code": "MB",
+                "label": "Mounting Bracket",
+                "isDefault": false,
+                "itemCodeId": "itc-enclosures-4"
               }
             ]
-          },
-          {
-            "kind": "field",
-            "id": "ultrasonic-level-transmitter-r032",
-            "key": "mounting-bracket",
-            "label": "Mounting Bracket",
-            "control": "text",
-            "defaultValue": "NA"
           }
         ]
       }
@@ -13019,24 +13016,23 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "addons",
+            "kind": "components",
             "id": "radar-level-transmitter-r033",
             "label": "ACCESSORIES",
             "options": [
               {
-                "code": "FRPBOX",
-                "label": "NA",
-                "isDefault": false
+                "code": "FB",
+                "label": "FRP BOX",
+                "isDefault": false,
+                "itemCodeId": "itc-enclosures-2"
+              },
+              {
+                "code": "MB",
+                "label": "Mounting Bracket",
+                "isDefault": false,
+                "itemCodeId": "itc-enclosures-4"
               }
             ]
-          },
-          {
-            "kind": "field",
-            "id": "radar-level-transmitter-r034",
-            "key": "mounting-bracket",
-            "label": "Mounting Bracket",
-            "control": "text",
-            "defaultValue": "NA"
           }
         ]
       }
@@ -13449,32 +13445,29 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "addons",
+            "kind": "components",
             "id": "hydrostatic-level-transmitter-r032",
             "label": "ACCESSORIES",
             "options": [
               {
-                "code": "FRPBOX",
-                "label": "NA",
-                "isDefault": false
+                "code": "FB",
+                "label": "FRP BOX",
+                "isDefault": false,
+                "itemCodeId": "itc-enclosures-2"
+              },
+              {
+                "code": "MB",
+                "label": "Mounting Bracket",
+                "isDefault": false,
+                "itemCodeId": "itc-enclosures-4"
+              },
+              {
+                "code": "CP",
+                "label": "Conduit Pipe",
+                "isDefault": false,
+                "itemCodeId": "itc-cable-wiring-3"
               }
             ]
-          },
-          {
-            "kind": "field",
-            "id": "hydrostatic-level-transmitter-r033",
-            "key": "mounting-bracket",
-            "label": "Mounting Bracket",
-            "control": "text",
-            "defaultValue": "NA"
-          },
-          {
-            "kind": "field",
-            "id": "hydrostatic-level-transmitter-r034",
-            "key": "conduit-pipe",
-            "label": "Conduit Pipe",
-            "control": "text",
-            "defaultValue": "NA"
           }
         ]
       }
@@ -13945,32 +13938,34 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "field",
+            "kind": "components",
             "id": "differential-pressure-transmitter-r029",
-            "key": "cable-gland",
-            "label": "Cable Gland",
-            "control": "text",
-            "defaultValue": "1⁄2”NPT Double Compression"
-          },
-          {
-            "kind": "field",
-            "id": "differential-pressure-transmitter-r030",
-            "key": "isolation",
-            "label": "Isolation",
-            "control": "text",
-            "defaultValue": "5 Way 3 Valve Manifold"
-          },
-          {
-            "kind": "field",
-            "id": "differential-pressure-transmitter-r031",
-            "key": "na",
-            "label": "NA",
-            "control": "text",
-            "defaultValue": "Not Applicable"
+            "label": "ACCESSORIES",
+            "options": [
+              {
+                "code": "CG",
+                "label": "Cable Gland",
+                "isDefault": true,
+                "itemCodeId": "itc-cable-wiring-2",
+                "note": "1⁄2”NPT Double Compression"
+              },
+              {
+                "code": "ISO",
+                "label": "Isolation",
+                "isDefault": true,
+                "itemCodeId": "itc-accessory-valves-5",
+                "note": "5 Way 3 Valve Manifold"
+              },
+              {
+                "code": "NA",
+                "label": "Not Applicable",
+                "isDefault": false
+              }
+            ]
           },
           {
             "kind": "select",
-            "id": "differential-pressure-transmitter-r032",
+            "id": "differential-pressure-transmitter-r030",
             "key": "other-details",
             "label": "OTHER DETAILS",
             "codePosition": 14,
@@ -13984,7 +13979,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "differential-pressure-transmitter-r033",
+            "id": "differential-pressure-transmitter-r031",
             "key": "least-count",
             "label": "Least Count",
             "control": "text",
@@ -13992,7 +13987,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "differential-pressure-transmitter-r034",
+            "id": "differential-pressure-transmitter-r032",
             "key": "branding",
             "label": "Branding",
             "control": "text",
@@ -14000,7 +13995,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "differential-pressure-transmitter-r035",
+            "id": "differential-pressure-transmitter-r033",
             "key": "packing",
             "label": "Packing",
             "control": "text",

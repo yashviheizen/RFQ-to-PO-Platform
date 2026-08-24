@@ -80,6 +80,63 @@ BASE_PRICE = {
     "Pressure transmitter": 12400, "Sight glass": 7600,
 }
 
+# Mirrors COMPONENT_BY_LABEL in src/data/componentCatalogue.ts — keep in sync.
+COMPONENT_BY_LABEL = {
+    "matching flanges": "itc-flanges-2", "mating flanges": "itc-flanges-2",
+    "gasket & nut bolts": "itc-gaskets-fasteners-2", "frp panel": "itc-enclosures-1",
+    "frp box": "itc-enclosures-2", "junction box": "itc-enclosures-3",
+    "mounting bracket": "itc-enclosures-4", "extra wire": "itc-cable-wiring-1",
+    "cable gland": "itc-cable-wiring-2", "conduit pipe": "itc-cable-wiring-3",
+    "proximity switch": "itc-switches-sensors-1", "controller": "itc-switches-sensors-4",
+    "drain valve": "itc-accessory-valves-3", "needle control valve": "itc-accessory-valves-7",
+    "needle valve": "itc-accessory-valves-1", "globe valve": "itc-accessory-valves-2",
+    "manifold valve": "itc-accessory-valves-4", "isolation": "itc-accessory-valves-5",
+    "air vent": "itc-accessory-valves-6", "hex nipple": "itc-fittings-1",
+    "nipple": "itc-fittings-1", "tee": "itc-fittings-2", "union": "itc-fittings-3",
+    "plug": "itc-fittings-4", "npt plug": "itc-fittings-4", "connector": "itc-fittings-5",
+    "seamless tube": "itc-fittings-6", "condense pot": "itc-fittings-7",
+}
+CODE_STYLE_RE = re.compile(r"^[A-Z]{1,4}\d?$")
+STOPWORDS = {"of", "and", "with", "the", "for", "no", "nos", "type"}
+
+
+def component_code(label, taken):
+    """Short uppercase code in the client's own style: 'Drain Valve' -> 'DV'."""
+    words = [w for w in re.findall(r"[A-Za-z]+", label) if w.lower() not in STOPWORDS]
+    if not words:
+        words = re.findall(r"[A-Za-z]+", label) or ["X"]
+    code = "".join(w[0] for w in words).upper()[:4] if len(words) > 1 else words[0][:3].upper()
+    base, n = code, 2
+    while code in taken:
+        code = f"{base}{n}"
+        n += 1
+    taken.add(code)
+    return code
+
+# 'Drain Valve Size' + 'Drain Valve MOC' describe ONE component; its attributes
+# resolve from that component's own master, so the suffix rows collapse away.
+ATTR_SUFFIX_RE = re.compile(r"^(.*?)\s+(size|moc|material|type)$", re.I)
+QTY_RE = re.compile(r"(\d+)\s*(Nos?|Sets?|MTR|Mtrs?|Pcs?)\b", re.I)
+
+
+def link_component(label, value):
+    """Resolve a workbook accessory row to a catalogue component."""
+    hay = f"{label} {value}".lower()
+    for key, item in COMPONENT_BY_LABEL.items():
+        if key in hay:
+            return item
+    return None
+
+
+def parse_qty(value):
+    m = QTY_RE.search(value)
+    if not m:
+        return None, None
+    unit = m.group(2).lower()
+    unit = "Mtr" if unit.startswith("mtr") else ("Set" if unit.startswith("set") else "Nos")
+    return int(m.group(1)), unit
+
+
 CUSTOM_RE = re.compile(r"^(cu|cust\.?|custom(is|iz)?ed?)$", re.I)
 DEFAULT_RE = re.compile(r"\s*[-:]\s*Default\b[^,;]*", re.I)
 NOTE_RE = re.compile(
@@ -132,10 +189,18 @@ def read_rows(ws, off):
             yield label, value
 
 
+COMPONENT_SECTIONS = ("ACCESSOR", "SCOPE OF SUPPLY", "DP ASSEMBLY", "FLANGE ASSEMBLY")
+
+
+def is_component_section(label):
+    return any(k in label for k in COMPONENT_SECTIONS)
+
+
 def parse_block(ws, off, block_name):
     """Turn one column block into (SpecRow dicts, authored model prefix)."""
     raw = list(read_rows(ws, off))
     rows, pending, code_pos = [], None, 0
+    comp_codes = set()
     model_prefix = ""
 
     def flush():
@@ -154,8 +219,8 @@ def parse_block(ws, off, block_name):
             flush()
             nxt = raw[i + 1] if i + 1 < len(raw) else ("", "")
             following_is_option = is_code_token(nxt[0]) and bool(nxt[1])
-            if "ACCESSOR" in label:
-                pending = {"kind": "addons", "id": "", "label": label, "options": []}
+            if is_component_section(label):
+                pending = {"kind": "components", "id": "", "label": label, "options": []}
             elif following_is_option:
                 code_pos += 1
                 pending = {
@@ -167,7 +232,12 @@ def parse_block(ws, off, block_name):
             continue
 
         # An option row belongs to the open select/addons block.
-        if pending is not None and is_code_token(label) and value:
+        if (
+            pending is not None
+            and is_code_token(label)
+            and value
+            and (pending["kind"] != "components" or CODE_STYLE_RE.match(label))
+        ):
             lbl = DEFAULT_RE.sub("", value).strip(" -:")
             note_m = NOTE_RE.search(value)
             note = clean(note_m.group(0)).strip("()") if note_m else ""
@@ -178,12 +248,39 @@ def parse_block(ws, off, block_name):
                 "label": lbl or value,
                 "isDefault": bool(re.search(r"\bDefault\b", value, re.I)),
             }
+            if pending["kind"] == "components":
+                qty, unit = parse_qty(value)
+                if qty:
+                    opt["quantity"] = qty
+                    opt["unit"] = unit
+                linked = link_component(label, value)
+                if linked:
+                    opt["itemCodeId"] = linked
             if CUSTOM_RE.match(label) or re.search(r"\bmention\b", value, re.I):
                 opt["requiresText"] = True
                 opt["label"] = "Custom"
                 note = ""  # '(Mention)' says nothing once requiresText is set
             if note:
                 opt["note"] = note
+            pending["options"].append(opt)
+            continue
+
+        # Inside a component section a descriptive label IS the component.
+        if pending is not None and pending["kind"] == "components" and label and value:
+            qty, unit = parse_qty(value)
+            opt = {
+                "code": component_code(label, comp_codes),
+                "label": label,
+                "isDefault": value.strip().upper() not in ("NA", "NOT APPLICABLE"),
+            }
+            if qty:
+                opt["quantity"] = qty
+                opt["unit"] = unit
+            linked = link_component(label, value)
+            if linked:
+                opt["itemCodeId"] = linked
+            if value and value.strip().upper() not in ("NA", "NOT APPLICABLE"):
+                opt["note"] = value
             pending["options"].append(opt)
             continue
 
@@ -200,8 +297,30 @@ def parse_block(ws, off, block_name):
         rows.append(row)
 
     flush()
+
+    for r in rows:
+        if r["kind"] != "components":
+            continue
+        merged, seen = [], {}
+        for o in r["options"]:
+            m = ATTR_SUFFIX_RE.match(o["label"])
+            stem = m.group(1).strip() if m else o["label"]
+            if stem in seen:
+                # Keep the richer record; the attribute itself comes from the
+                # component's own decodification master.
+                prev = seen[stem]
+                for k in ("itemCodeId", "quantity", "unit"):
+                    if k in o and k not in prev:
+                        prev[k] = o[k]
+                continue
+            if m:
+                o = {**o, "label": stem, "code": component_code(stem, set())}
+            seen[stem] = o
+            merged.append(o)
+        r["options"] = merged
+
     # Drop select rows that ended up with no options.
-    rows = [r for r in rows if r["kind"] not in ("select", "addons") or r["options"]]
+    rows = [r for r in rows if r["kind"] not in ("select", "components") or r["options"]]
     for n, r in enumerate(rows):
         r["id"] = f"{block_name}-r{n:03d}"
     return rows, model_prefix
@@ -313,9 +432,13 @@ def main():
         f"export const ITEM_CODES: ItemCode[] = {ts(codes)};\n")
 
     n_opt = sum(len(r["options"]) for m in masters for b in m["blocks"]
-                for r in b["rows"] if r["kind"] in ("select", "addons"))
+                for r in b["rows"] if r["kind"] in ("select", "components"))
+    n_comp = sum(len(r["options"]) for m in masters for b in m["blocks"]
+                 for r in b["rows"] if r["kind"] == "components")
+    n_linked = sum(1 for m in masters for b in m["blocks"] for r in b["rows"]
+                   if r["kind"] == "components" for o in r["options"] if o.get("itemCodeId"))
     n_req = sum(1 for m in masters for b in m["blocks"] for r in b["rows"]
-                if r["kind"] in ("select", "addons")
+                if r["kind"] in ("select", "components")
                 for o in r["options"] if o.get("requiresText"))
     print("=== import summary ===")
     print(f"categories            : {len(cat_out)}   (expect 7)")
@@ -325,7 +448,9 @@ def main():
     print(f"item codes seeded     : {len(codes)}")
     print(f"options total         : {n_opt}")
     print(f"custom(mention) opts  : {n_req}")
-    print(f"defaults marked       : {sum(1 for m in masters for b in m['blocks'] for r in b['rows'] if r['kind'] in ('select','addons') for o in r['options'] if o['isDefault'])}")
+    print(f"component options     : {n_comp}")
+    print(f"  linked to item code : {n_linked}")
+    print(f"defaults marked       : {sum(1 for m in masters for b in m['blocks'] for r in b['rows'] if r['kind'] in ('select','components') for o in r['options'] if o['isDefault'])}")
 
 
 if __name__ == "__main__":

@@ -247,6 +247,8 @@ export function ItemLineEditor({
                         line={line}
                         group={groupOfLine(line)}
                         master={masterOfLine(line)}
+                        catalog={catalog}
+                        masters={masters}
                         onPatch={(patch) => update(line.id, patch)}
                         defaultDeliveryDate={defaultDeliveryDate}
                       />
@@ -281,12 +283,16 @@ function ItemDetailPanel({
   line,
   group,
   master,
+  catalog,
+  masters,
   onPatch,
   defaultDeliveryDate,
 }: {
   line: LineItem;
   group: ItemGroup | null;
   master: DecodificationMaster | null;
+  catalog: ItemCode[];
+  masters: DecodificationMaster[];
   onPatch: (patch: Partial<LineItem>) => void;
   defaultDeliveryDate?: string;
 }) {
@@ -395,6 +401,8 @@ function ItemDetailPanel({
             group={group}
             master={master}
             value={line.decodification}
+            catalog={catalog}
+            masters={masters}
             onChange={(next) =>
               onPatch({ decodification: next, technical: toItemTechnical(master, next) })
             }

@@ -1,10 +1,18 @@
 import type {
+  ComponentOption,
   DecodificationMaster,
+  ItemCode,
   ItemGroup,
   LineDecodification,
   SpecValue,
 } from '@/types';
-import { initLineDecodification, isStale, recompose } from '@/lib/decodification';
+import {
+  componentItem,
+  componentMaster,
+  initLineDecodification,
+  isStale,
+  recompose,
+} from '@/lib/decodification';
 import { classNames } from '@/lib/format';
 import { Button } from './Button';
 
@@ -20,12 +28,17 @@ export function DecodificationPanel({
   value,
   onChange,
   readOnly,
+  catalog = [],
+  masters = [],
 }: {
   group: ItemGroup;
   master: DecodificationMaster;
   value: LineDecodification;
   onChange: (next: LineDecodification) => void;
   readOnly?: boolean;
+  // Used to resolve a component's own attributes through its item code.
+  catalog?: ItemCode[];
+  masters?: DecodificationMaster[];
 }) {
   const setValue = (key: string, patch: SpecValue) =>
     onChange(
@@ -35,14 +48,27 @@ export function DecodificationPanel({
       })
     );
 
-  const toggleAddOn = (code: string) =>
-    onChange(
-      recompose(group, master, {
-        ...value,
-        addOns: value.addOns.includes(code)
-          ? value.addOns.filter((c) => c !== code)
-          : [...value.addOns, code],
-      })
+  const patchLine = (components: LineDecodification['components']) =>
+    onChange(recompose(group, master, { ...value, components }));
+
+  const toggleComponent = (opt: ComponentOption) =>
+    patchLine(
+      value.components.some((c) => c.code === opt.code)
+        ? value.components.filter((c) => c.code !== opt.code)
+        : [
+            ...value.components,
+            { code: opt.code, quantity: opt.quantity ?? 1, values: {} },
+          ]
+    );
+
+  const setComponentQty = (code: string, quantity: number) =>
+    patchLine(value.components.map((c) => (c.code === code ? { ...c, quantity } : c)));
+
+  const setComponentValue = (code: string, key: string, patch: SpecValue) =>
+    patchLine(
+      value.components.map((c) =>
+        c.code === code ? { ...c, values: { ...c.values, [key]: { ...c.values[key], ...patch } } } : c
+      )
     );
 
   return (
@@ -89,26 +115,97 @@ export function DecodificationPanel({
                 </div>
               );
 
-            if (row.kind === 'addons')
+            if (row.kind === 'components')
               return (
-                <div key={row.id} className="mb-2">
-                  <div className="mb-1 text-xs text-surface-600">{row.label}</div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {row.options.map((o) => (
-                      <button
-                        key={o.code}
-                        type="button"
-                        disabled={readOnly}
-                        onClick={() => toggleAddOn(o.code)}
-                        className={classNames(
-                          'chip',
-                          value.addOns.includes(o.code) && 'bg-brand-100 text-brand-800 ring-1 ring-brand-300',
-                          !readOnly && 'cursor-pointer'
-                        )}
-                      >
-                        {o.label}
-                      </button>
-                    ))}
+                <div key={row.id} className="mb-3">
+                  <div className="mb-1 text-xs font-medium text-surface-600">{row.label}</div>
+                  <div className="space-y-1.5">
+                    {row.options.map((o) => {
+                      const picked = value.components.find((c) => c.code === o.code);
+                      const item = componentItem(o, catalog);
+                      const sub = componentMaster(o, catalog, masters);
+                      return (
+                        <div
+                          key={o.code}
+                          className={classNames(
+                            'rounded-lg border px-2.5 py-2',
+                            picked ? 'border-brand-300 bg-brand-50/40' : 'border-surface-200'
+                          )}
+                        >
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="checkbox"
+                              disabled={readOnly}
+                              checked={!!picked}
+                              onChange={() => toggleComponent(o)}
+                              className="h-3.5 w-3.5"
+                            />
+                            <span className="flex-1 text-sm text-surface-800">{o.label}</span>
+                            {item && (
+                              <span className="chip text-[11px]" title={item.name}>
+                                {item.code}
+                              </span>
+                            )}
+                            {picked && (
+                              <input
+                                type="number"
+                                min={1}
+                                disabled={readOnly}
+                                value={picked.quantity}
+                                onChange={(e) =>
+                                  setComponentQty(o.code, Math.max(1, Number(e.target.value)))
+                                }
+                                className="input h-7 w-16 text-sm"
+                              />
+                            )}
+                            {picked && (
+                              <span className="text-[11px] text-surface-500">
+                                {o.unit ?? item?.unit ?? 'Nos'}
+                              </span>
+                            )}
+                          </div>
+
+                          {/* The component's own attributes, from its item's master. */}
+                          {picked && sub && (
+                            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-surface-200 pt-2">
+                              {sub.blocks.flatMap((sb) =>
+                                sb.rows
+                                  .filter((sr) => sr.kind === 'select')
+                                  .map((sr) =>
+                                    sr.kind === 'select' ? (
+                                      <label key={sr.id} className="block">
+                                        <span className="mb-0.5 block text-[11px] text-surface-500">
+                                          {sr.label}
+                                        </span>
+                                        <select
+                                          disabled={readOnly}
+                                          className="input h-7 text-sm"
+                                          value={picked.values[sr.key]?.optionCode ?? ''}
+                                          onChange={(e) =>
+                                            setComponentValue(o.code, sr.key, {
+                                              optionCode: e.target.value,
+                                            })
+                                          }
+                                        >
+                                          <option value="">Select…</option>
+                                          {sr.options.map((so) => (
+                                            <option key={so.code} value={so.code}>
+                                              {so.label}
+                                            </option>
+                                          ))}
+                                        </select>
+                                      </label>
+                                    ) : null
+                                  )
+                              )}
+                            </div>
+                          )}
+                          {o.note && (
+                            <p className="mt-1 text-[11px] text-surface-500">{o.note}</p>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               );

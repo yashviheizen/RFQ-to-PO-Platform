@@ -144,6 +144,25 @@ export interface SpecOption {
   priceDelta?: number; // unset on import
 }
 
+// A physical thing supplied WITH the item — a flange set, a gasket kit, a
+// junction box. Unlike a SpecOption (which describes the item itself) a
+// component has a quantity and an identity of its own. When itemCodeId is set
+// its attributes come from that item's own decodification master, so a Drain
+// Valve's Size and MOC are defined once, on the Drain Valve, and not copied
+// into every master that offers one. `rows` is the fallback for components
+// with no catalogue entry.
+export interface ComponentOption {
+  code: string;
+  label: string;
+  isDefault: boolean;
+  quantity?: number;
+  unit?: string;
+  itemCodeId?: string;
+  rows?: SpecRow[];
+  note?: string;
+  priceDelta?: number;
+}
+
 export type SpecRow =
   | { kind: 'section'; id: string; label: string }
   | {
@@ -164,7 +183,7 @@ export type SpecRow =
       options: SpecOption[];
       note?: string;
     }
-  | { kind: 'addons'; id: string; label: string; options: SpecOption[] };
+  | { kind: 'components'; id: string; label: string; options: ComponentOption[] };
 
 export interface SpecBlock {
   id: string;
@@ -201,11 +220,19 @@ export interface SpecValue {
   text?: string;
 }
 
+// One component selected on a line, with its quantity and its own attribute
+// selections (resolved against the component item's master, when it has one).
+export interface LineComponent {
+  code: string;
+  quantity: number;
+  values: Record<string, SpecValue>;
+}
+
 export interface LineDecodification {
   masterId: string;
   masterVersion: number;
   values: Record<string, SpecValue>;
-  addOns: string[]; // selected SpecOption.code values
+  components: LineComponent[];
   composedModelNo: string;
 }
 

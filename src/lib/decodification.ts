@@ -1,9 +1,11 @@
 import { composeModelNo } from '@/lib/itemCoding';
 import type {
+  ComponentOption,
   DecodificationMaster,
   ItemCode,
   ItemGroup,
   ItemTechnical,
+  LineComponent,
   LineDecodification,
   SoKeyValue,
   SpecValue,
@@ -25,15 +27,52 @@ export function applyDefaults(master: DecodificationMaster): Record<string, Spec
   return values;
 }
 
-export function defaultAddOns(master: DecodificationMaster): string[] {
-  const codes: string[] = [];
+/** Every component the master ships as standard, at its stated quantity. */
+export function defaultComponents(master: DecodificationMaster): LineComponent[] {
+  const out: LineComponent[] = [];
   for (const block of master.blocks) {
     for (const row of block.rows) {
-      if (row.kind !== 'addons') continue;
-      for (const opt of row.options) if (opt.isDefault) codes.push(opt.code);
+      if (row.kind !== 'components') continue;
+      for (const opt of row.options) {
+        if (opt.isDefault) out.push({ code: opt.code, quantity: opt.quantity ?? 1, values: {} });
+      }
     }
   }
-  return codes;
+  return out;
+}
+
+/** Find a component definition by code anywhere in the master. */
+export function componentByCode(
+  master: DecodificationMaster,
+  code: string
+): ComponentOption | null {
+  for (const block of master.blocks) {
+    for (const row of block.rows) {
+      if (row.kind !== 'components') continue;
+      const hit = row.options.find((o) => o.code === code);
+      if (hit) return hit;
+    }
+  }
+  return null;
+}
+
+/**
+ * A component's own attributes come from the master of the item it links to —
+ * a Drain Valve's Size and MOC are defined once, on the Drain Valve, not copied
+ * into every instrument that offers one. Falls back to inline rows.
+ */
+export function componentMaster(
+  opt: ComponentOption,
+  codes: ItemCode[],
+  masters: DecodificationMaster[]
+): DecodificationMaster | null {
+  if (!opt.itemCodeId) return null;
+  const item = codes.find((c) => c.id === opt.itemCodeId);
+  return item ? masters.find((m) => m.id === item.decodificationMasterId) ?? null : null;
+}
+
+export function componentItem(opt: ComponentOption, codes: ItemCode[]): ItemCode | null {
+  return opt.itemCodeId ? codes.find((c) => c.id === opt.itemCodeId) ?? null : null;
 }
 
 export function initLineDecodification(
@@ -41,13 +80,13 @@ export function initLineDecodification(
   master: DecodificationMaster
 ): LineDecodification {
   const values = applyDefaults(master);
-  const addOns = defaultAddOns(master);
+  const components = defaultComponents(master);
   return {
     masterId: master.id,
     masterVersion: master.version,
     values,
-    addOns,
-    composedModelNo: composeModelNo(group, master, values, addOns),
+    components,
+    composedModelNo: composeModelNo(group, master, values, components),
   };
 }
 
@@ -59,7 +98,7 @@ export function recompose(
 ): LineDecodification {
   return {
     ...line,
-    composedModelNo: composeModelNo(group, master, line.values, line.addOns),
+    composedModelNo: composeModelNo(group, master, line.values, line.components),
   };
 }
 
@@ -97,10 +136,21 @@ export function toItemTechnical(
         section = row.label;
         continue;
       }
-      if (row.kind === 'addons') {
+      if (row.kind === 'components') {
         for (const opt of row.options) {
-          if (line.addOns.includes(opt.code))
-            accessories.push({ id: nextId(), label: opt.label, value: opt.code });
+          const picked = line.components.find((c) => c.code === opt.code);
+          if (!picked) continue;
+          // "Matching Flanges — 2 Nos, SS 316" reads as scope of supply, which
+          // is what the datasheet and the SO document need.
+          const attrs = Object.values(picked.values)
+            .map((v) => v.text?.trim() || v.optionCode)
+            .filter(Boolean);
+          const qty = `${picked.quantity} ${opt.unit ?? 'Nos'}`;
+          accessories.push({
+            id: nextId(),
+            label: opt.label,
+            value: [qty, ...attrs].join(', '),
+          });
         }
         continue;
       }
