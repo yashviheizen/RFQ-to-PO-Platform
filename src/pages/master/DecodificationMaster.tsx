@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Eye, Download, Check } from 'lucide-react';
+import { Eye, Download, Check, Pencil, Plus } from 'lucide-react';
 import { PageHeader } from '@/layout/PageHeader';
 import {
   Button,
@@ -18,6 +18,7 @@ import type { DecodificationMaster, SpecOption } from '@/types';
 import { classNames, downloadCSV } from '@/lib/format';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import { IconBtn } from './ItemMaster';
+import { DecodificationEditor, emptyMaster } from './DecodificationEditor';
 
 function countRows(m: DecodificationMaster) {
   let fields = 0;
@@ -31,11 +32,40 @@ function countRows(m: DecodificationMaster) {
 }
 
 export default function DecodificationMasterPage() {
-  const { decodificationMasters, itemGroups, upsertDecodificationMaster, can, addToast } = useApp();
+  const {
+    decodificationMasters,
+    itemGroups,
+    itemCodes,
+    upsertDecodificationMaster,
+    upsertItemGroup,
+    can,
+    addToast,
+  } = useApp();
 
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [viewingId, setViewingId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<DecodificationMaster | null>(null);
+  const [creatingFor, setCreatingFor] = useState<string>('');
+
+  // Invariant R2 in reverse: a family with no master can release nothing, so
+  // authoring one is the only way to unblock it.
+  const groupsWithoutMaster = itemGroups.filter((g) => !g.decodificationMasterId && g.active);
+
+  const publish = (m: DecodificationMaster) => {
+    const isNew = !decodificationMasters.some((x) => x.id === m.id);
+    upsertDecodificationMaster(m);
+    if (isNew) {
+      const g = itemGroups.find((x) => x.id === m.itemGroupId);
+      if (g) upsertItemGroup({ ...g, decodificationMasterId: m.id });
+    }
+    addToast({
+      type: 'success',
+      title: isNew ? 'Decodification master created' : `Published v${m.version + 1}`,
+      message: m.name,
+    });
+    setEditing(null);
+  };
 
   const loading = useSimulatedLoading([]);
 
@@ -160,7 +190,7 @@ export default function DecodificationMasterPage() {
     {
       key: 'actions',
       header: 'Actions',
-      width: '64px',
+      width: '92px',
       align: 'right',
       sticky: 'right',
       render: (r) => (
@@ -168,6 +198,11 @@ export default function DecodificationMasterPage() {
           <IconBtn title="View" onClick={() => setViewingId(r.id)}>
             <Eye className="h-4 w-4" />
           </IconBtn>
+          {can('decodification_master', 'edit') && (
+            <IconBtn title="Edit" onClick={() => setEditing(r)}>
+              <Pencil className="h-4 w-4" />
+            </IconBtn>
+          )}
         </div>
       ),
     },
@@ -182,11 +217,42 @@ export default function DecodificationMasterPage() {
         description="The reusable datasheet fields and selectable options behind each product family."
         crumbs={[{ label: 'Master' }, { label: 'Decodification Master' }]}
         actions={
-          can('decodification_master', 'download') && (
-            <Button variant="secondary" leftIcon={<Download className="h-4 w-4" />} onClick={exportCSV}>
-              Export CSV
-            </Button>
-          )
+          <>
+            {can('decodification_master', 'download') && (
+              <Button variant="secondary" leftIcon={<Download className="h-4 w-4" />} onClick={exportCSV}>
+                Export CSV
+              </Button>
+            )}
+            {can('decodification_master', 'create') && groupsWithoutMaster.length > 0 && (
+              <div className="flex items-center gap-2">
+                <select
+                  className="input h-9 w-56 text-sm"
+                  value={creatingFor}
+                  onChange={(e) => setCreatingFor(e.target.value)}
+                >
+                  <option value="">Family without a master…</option>
+                  {groupsWithoutMaster.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.name}
+                    </option>
+                  ))}
+                </select>
+                <Button
+                  variant="primary"
+                  leftIcon={<Plus className="h-4 w-4" />}
+                  disabled={!creatingFor}
+                  onClick={() => {
+                    const g = itemGroups.find((x) => x.id === creatingFor);
+                    if (!g) return;
+                    setEditing(emptyMaster(g.id, `${g.name} — Datasheet`));
+                    setCreatingFor('');
+                  }}
+                >
+                  New Master
+                </Button>
+              </div>
+            )}
+          </>
         }
       />
 
@@ -302,13 +368,33 @@ export default function DecodificationMasterPage() {
             </div>
           </div>
         ))}
+        {canEdit && viewing && (
+          <Button
+            variant="secondary"
+            leftIcon={<Pencil className="h-4 w-4" />}
+            onClick={() => {
+              setEditing(viewing);
+              setViewingId(null);
+            }}
+          >
+            Edit this master
+          </Button>
+        )}
         {canEdit && (
-          <p className="text-xs text-surface-500">
+          <p className="mt-2 text-xs text-surface-500">
             Click an option to make it the default. Quotation users choose from these options
             without changing the master.
           </p>
         )}
       </Modal>
+
+      <DecodificationEditor
+        open={!!editing}
+        master={editing}
+        itemCodes={itemCodes}
+        onPublish={publish}
+        onClose={() => setEditing(null)}
+      />
     </>
   );
 }
