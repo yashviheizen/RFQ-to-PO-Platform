@@ -127,6 +127,7 @@ export function NewProductFamily({
       .filter((r) => r.size.trim())
       .map((r) => ({
         size: r.size.trim(),
+        goodsType: 'finished' as const,
         name: r.name.trim() || `${name.trim()} ${r.size.trim()}`,
         hsnCode,
         unit,

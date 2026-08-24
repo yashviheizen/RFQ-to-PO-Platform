@@ -1,0 +1,85 @@
+import type { ItemCode, SizeStandard } from '@/types';
+
+// Sizes arrive in five conventions across the catalogue — DN50, 50 NB, 500 mm,
+// 1/2" NPT — and two of them measure different things. A bore and a tube length
+// are both "500", so comparing the raw label is wrong. Parsing to a nominal
+// bore in millimetres, and only where the convention actually IS a bore, lets
+// an orifice plate match its flange assembly without relying on both sheets
+// having typed the size identically.
+
+/** Nominal bore for common thread sizes, in millimetres. */
+const THREAD_MM: Record<string, number> = {
+  '1/4': 8,
+  '3/8': 10,
+  '1/2': 15,
+  '3/4': 20,
+  '1': 25,
+  '1 1/4': 32,
+  '1 1/2': 40,
+  '2': 50,
+  '3': 80,
+  '4': 100,
+};
+
+export interface ParsedSize {
+  standard: SizeStandard;
+  /** Nominal bore in mm. Only set for conventions that measure a bore. */
+  nominalMm?: number;
+  label: string;
+}
+
+export function parseSize(raw: string): ParsedSize {
+  const label = raw.trim();
+  const s = label.toUpperCase();
+
+  const dn = s.match(/^DN\s*(\d+(?:\.\d+)?)/);
+  if (dn) return { standard: 'DN', nominalMm: Number(dn[1]), label };
+
+  const nb = s.match(/^(\d+(?:\.\d+)?)\s*NB\b/);
+  if (nb) return { standard: 'NB', nominalMm: Number(nb[1]), label };
+
+  // Threads: 1/2" NPT, 1 1/2" BSP, 3/4"
+  // Longest form first — a bare \d+ would otherwise swallow the '1' of '1/2'.
+  const thread = s.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+)\s*"?\s*(NPT|BSP|BSPT)?/);
+  if (thread && /["']|NPT|BSP/.test(s)) {
+    const key = thread[1].trim().replace(/\s+/g, ' ');
+    const mm = THREAD_MM[key];
+    return { standard: 'THREAD', nominalMm: mm, label };
+  }
+
+  // A bare length — a level-indicator tube, not a bore. Deliberately no
+  // nominalMm, so it can never be compared against a pipe size.
+  if (/^\d+(\.\d+)?\s*(MM|M|MTR)\b/.test(s)) return { standard: 'LENGTH', label };
+
+  return { standard: 'OTHER', label };
+}
+
+/**
+ * Do two size labels describe the same physical bore? Only true when both
+ * parse to a nominal bore — a 500 mm tube never matches a DN500 pipe.
+ */
+export function sameNominalSize(a: string, b: string): boolean {
+  if (a.trim().toLowerCase() === b.trim().toLowerCase()) return true;
+  const pa = parseSize(a);
+  const pb = parseSize(b);
+  return (
+    pa.nominalMm !== undefined && pb.nominalMm !== undefined && pa.nominalMm === pb.nominalMm
+  );
+}
+
+/** 'DN50' -> 'DN50 (50 mm)' for display where the convention may be unfamiliar. */
+export function describeSize(raw: string): string {
+  const p = parseSize(raw);
+  if (p.nominalMm === undefined) return p.label;
+  if (new RegExp(`\\b${p.nominalMm}\\b`).test(p.label) && p.standard !== 'THREAD') return p.label;
+  return `${p.label} (${p.nominalMm} mm)`;
+}
+
+/** Item codes in a group whose size matches, across naming conventions. */
+export function codesMatchingSize(
+  codes: ItemCode[],
+  groupId: string,
+  size: string
+): ItemCode[] {
+  return codes.filter((c) => c.itemGroupId === groupId && sameNominalSize(c.size, size));
+}

@@ -168,6 +168,7 @@ export const COMPONENT_ITEM_CODES: ItemCode[] = GROUPS.flatMap((g) =>
     decodificationMasterId: `idec-${g.slug}`,
     code: `${g.prefix}-${String(n + 1).padStart(4, '0')}`,
     size: it.size,
+    goodsType: 'finished' as const,
     name: it.name,
     hsnCode: '7307',
     unit: it.unit ?? 'Nos',

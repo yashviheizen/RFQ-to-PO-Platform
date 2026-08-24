@@ -16,6 +16,7 @@ import {
   masterForItemCode,
   toItemTechnical,
 } from '@/lib/decodification';
+import { sameNominalSize } from '@/lib/size';
 import { DecodificationPanel } from './DecodificationPanel';
 import { Button } from './Button';
 
@@ -89,7 +90,7 @@ export function ItemLineEditor({
       (c) =>
         c.itemGroupId === g.companionGroupId &&
         (c.active || c.id === line.companionItemId) &&
-        (!g.matchSizeWithCompanion || !cat || c.size === cat.size)
+        (!g.matchSizeWithCompanion || !cat || sameNominalSize(c.size, cat.size))
     );
   };
 
@@ -213,7 +214,12 @@ export function ItemLineEditor({
                     >
                       <option value="">Select item…</option>
                       {catalog
-                        .filter((c) => c.active || c.id === line.itemId)
+                        .filter(
+                          (c) =>
+                            // Quotations select finished goods; semi-finished
+                            // codes are inputs to them, never quoted directly.
+                            (c.goodsType === 'finished' && c.active) || c.id === line.itemId
+                        )
                         .map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.code} — {c.name}

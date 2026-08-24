@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, Pencil, Eye, Download, Power, Sparkles } from 'lucide-react';
+import { Plus, Pencil, Eye, Download, Power, Sparkles, Search } from 'lucide-react';
 import { PageHeader } from '@/layout/PageHeader';
 import {
   Button,
@@ -20,8 +20,9 @@ import {
 } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { UNITS } from '@/lib/labels';
-import type { ItemCode, ItemGroup } from '@/types';
-import { canReleaseItemCode, isSizeTaken, nextItemCode } from '@/lib/itemCoding';
+import type { GoodsType, ItemCode, ItemGroup } from '@/types';
+import { describeSize } from '@/lib/size';
+import { canReleaseItemCode, isSizeTaken, nextItemCode, resolveItemCode } from '@/lib/itemCoding';
 import { classNames, downloadCSV, formatINR } from '@/lib/format';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import { NewProductFamily } from './NewProductFamily';
@@ -31,6 +32,7 @@ import { NewProductFamily } from './NewProductFamily';
 interface ItemCodeDraft {
   itemGroupId: string;
   size: string;
+  goodsType: GoodsType;
   name: string;
   hsnCode: string;
   unit: string;
@@ -41,6 +43,7 @@ interface ItemCodeDraft {
 const emptyDraft = (): ItemCodeDraft => ({
   itemGroupId: '',
   size: '',
+  goodsType: 'finished',
   name: '',
   hsnCode: '',
   unit: 'Nos',
@@ -62,6 +65,7 @@ export default function ItemMaster() {
   const [search, setSearch] = useState('');
   const [groupId, setGroupId] = useState('');
   const [status, setStatus] = useState('');
+  const [goods, setGoods] = useState('');
 
   const groupById = useMemo(() => new Map(itemGroups.map((g) => [g.id, g])), [itemGroups]);
   const masterById = useMemo(
@@ -88,6 +92,18 @@ export default function ItemMaster() {
   const [isNew, setIsNew] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [wizard, setWizard] = useState(false);
+  const [lookupOpen, setLookupOpen] = useState(false);
+  const [lookupFamily, setLookupFamily] = useState('');
+  const [lookupSize, setLookupSize] = useState('');
+
+  // Given a detected family and size, which finished-good code applies?
+  const lookup = useMemo(
+    () =>
+      lookupFamily.trim()
+        ? resolveItemCode(itemGroups, itemCodes, { family: lookupFamily, size: lookupSize || undefined })
+        : null,
+    [itemGroups, itemCodes, lookupFamily, lookupSize]
+  );
 
   const loading = useSimulatedLoading([]);
 
@@ -95,13 +111,14 @@ export default function ItemMaster() {
     const s = search.trim().toLowerCase();
     return itemCodes.filter((it) => {
       if (groupId && it.itemGroupId !== groupId) return false;
+      if (goods && it.goodsType !== goods) return false;
       if (status === 'active' && !it.active) return false;
       if (status === 'inactive' && it.active) return false;
       if (s && !`${it.code} ${it.name} ${it.hsnCode} ${it.size}`.toLowerCase().includes(s))
         return false;
       return true;
     });
-  }, [itemCodes, search, groupId, status]);
+  }, [itemCodes, search, groupId, status, goods]);
 
   const { page, pageSize, setPage, setPageSize, pageRows, total } = usePaginated(filtered);
 
@@ -112,6 +129,7 @@ export default function ItemMaster() {
 
   const clearAll = () => {
     setGroupId('');
+    setGoods('');
     setStatus('');
     setSearch('');
   };
@@ -138,12 +156,13 @@ export default function ItemMaster() {
   };
 
   const exportCSV = () => {
-    const header = ['Item Code', 'Item Name', 'Item Group', 'Size', 'HSN Code', 'Unit', 'Unit Price', 'Status'];
+    const header = ['Item Code', 'Item Name', 'Item Group', 'Size', 'Goods Type', 'HSN Code', 'Unit', 'Unit Price', 'Status'];
     const rows = filtered.map((it) => [
       it.code,
       it.name,
       groupName(it.itemGroupId),
       it.size,
+      it.goodsType === 'finished' ? 'Finished' : 'Semi-finished',
       it.hsnCode,
       it.unit,
       it.unitPrice,
@@ -180,7 +199,8 @@ export default function ItemMaster() {
       ),
     },
     { key: 'group', header: 'Item Group', width: '160px', truncate: true, title: (r) => groupName(r.itemGroupId), sortValue: (r) => groupName(r.itemGroupId), render: (r) => <span className="chip">{groupName(r.itemGroupId)}</span> },
-    { key: 'size', header: 'Size', width: '92px', sortValue: (r) => r.size, render: (r) => <span className="text-surface-700">{r.size}</span> },
+    { key: 'size', header: 'Size', width: '120px', sortValue: (r) => r.size, title: (r) => describeSize(r.size), render: (r) => <span className="text-surface-700">{describeSize(r.size)}</span> },
+    { key: 'goods', header: 'Goods', width: '116px', sortValue: (r) => r.goodsType, render: (r) => r.goodsType === 'finished' ? <StatusBadge tone="green" label="Finished" /> : <StatusBadge tone="amber" label="Semi-finished" /> },
     { key: 'hsn', header: 'HSN', width: '76px', render: (r) => <span className="text-surface-500">{r.hsnCode}</span> },
     { key: 'unit', header: 'Unit', width: '68px', render: (r) => r.unit },
     {
@@ -238,6 +258,13 @@ export default function ItemMaster() {
                 Export CSV
               </Button>
             )}
+            <Button
+              variant="secondary"
+              leftIcon={<Search className="h-4 w-4" />}
+              onClick={() => setLookupOpen((v) => !v)}
+            >
+              Find code
+            </Button>
             {can('item_master', 'create') && (
               <Button variant="secondary" leftIcon={<Sparkles className="h-4 w-4" />} onClick={() => setWizard(true)}>
                 New Product Family
@@ -252,6 +279,44 @@ export default function ItemMaster() {
         }
       />
 
+      {lookupOpen && (
+        <div className="card mb-4 p-4">
+          <div className="mb-2 text-sm font-medium text-surface-800">
+            Find the finished-good code for a product and size
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <TextField
+              label="Product / family as written in the enquiry"
+              value={lookupFamily}
+              placeholder="e.g. orifice plate"
+              onChange={(e) => setLookupFamily(e.target.value)}
+            />
+            <TextField
+              label="Size"
+              value={lookupSize}
+              placeholder="e.g. 100 NB or DN100"
+              onChange={(e) => setLookupSize(e.target.value)}
+            />
+            <div className="flex items-end pb-1">
+              {lookup && (
+                <div className="text-sm">
+                  {lookup.code ? (
+                    <span className="font-medium text-emerald-700">
+                      {lookup.code.code} — {lookup.code.name}
+                    </span>
+                  ) : (
+                    <span className="text-amber-700">{lookup.reason}</span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+          {lookup?.code && (
+            <p className="mt-2 text-xs text-surface-500">{lookup.reason}</p>
+          )}
+        </div>
+      )}
+
       <div className="card">
         <div className="border-b border-surface-100 p-4">
           <FilterBar chips={chips} onClearAll={clearAll}>
@@ -261,6 +326,15 @@ export default function ItemMaster() {
               onChange={setGroupId}
               placeholder="All groups"
               options={itemGroups.map((g) => ({ value: g.id, label: g.name }))}
+            />
+            <FilterSelect
+              value={goods}
+              onChange={setGoods}
+              placeholder="Finished or semi"
+              options={[
+                { value: 'finished', label: 'Finished goods' },
+                { value: 'semi_finished', label: 'Semi-finished' },
+              ]}
             />
             <FilterSelect
               value={status}
@@ -421,6 +495,7 @@ function ItemFormModal({
         ? {
             itemGroupId: editing.itemGroupId,
             size: editing.size,
+            goodsType: editing.goodsType,
             name: editing.name,
             hsnCode: editing.hsnCode,
             unit: editing.unit,
@@ -470,6 +545,7 @@ function ItemFormModal({
           itemGroupId: form.itemGroupId,
           decodificationMasterId: selectedGroup.decodificationMasterId,
           size: form.size.trim(),
+          goodsType: form.goodsType,
           name: form.name.trim(),
           hsnCode: form.hsnCode,
           unit: form.unit,
@@ -484,6 +560,7 @@ function ItemFormModal({
     const updated: ItemCode = {
       ...editing,
       size: form.size.trim(),
+      goodsType: form.goodsType,
       name: form.name.trim(),
       hsnCode: form.hsnCode,
       unit: form.unit,
@@ -561,6 +638,16 @@ function ItemFormModal({
             error={errors.size}
             onChange={(e) => set('size', e.target.value)}
             placeholder="e.g. DN50"
+          />
+          <SelectField
+            label="Goods type"
+            required
+            value={form.goodsType}
+            options={[
+              { value: 'finished', label: 'Finished good — sellable on a quotation' },
+              { value: 'semi_finished', label: 'Semi-finished — an input, not quoted' },
+            ]}
+            onChange={(e) => set('goodsType', e.target.value as GoodsType)}
           />
           <SelectField
             label="Unit"

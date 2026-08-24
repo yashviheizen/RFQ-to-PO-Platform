@@ -224,12 +224,24 @@ export interface DecodificationMaster {
   active: boolean;
 }
 
+/** How a size label is written. Only DN, NB and THREAD measure a bore. */
+export type SizeStandard = 'DN' | 'NB' | 'THREAD' | 'LENGTH' | 'OTHER';
+
+/**
+ * Whether a code is sellable on its own. Quotations select finished goods;
+ * semi-finished codes are inputs to them. The review flagged small orifice
+ * plates as wrongly semi-finished in the ERP, so this has to be recordable
+ * and correctable rather than implied.
+ */
+export type GoodsType = 'finished' | 'semi_finished';
+
 export interface ItemCode {
   id: string;
   itemGroupId: string;
   decodificationMasterId: string;
   code: string; // 'VTFM-0014' — system-generated, immutable
-  size: string; // 'DN50'
+  size: string; // display label as the family writes it — 'DN50', '100 NB'
+  goodsType: GoodsType;
   name: string;
   hsnCode: string;
   unit: string;

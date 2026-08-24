@@ -76,8 +76,11 @@ SIZES_BY_CATEGORY = {
     "Rotameters": ["DN15", "DN25", "DN50"],
     "Level indicator": ["500 mm", "1000 mm", "1500 mm"],
     "Switches": ["1/2\" NPT", "3/4\" NPT", "1\" NPT"],
-    "Level transmitter": ["0-5 m", "0-10 m", "0-20 m"],
-    "Pressure transmitter": ["0-6 bar", "0-16 bar", "0-40 bar"],
+    # Process connection sizes. Measuring range is NOT a size -- it already
+    # lives in each master as SENSOR RANGE / PRESSURE RANGE TYPE, and the
+    # review was explicit that range must not drive item-code selection.
+    "Level transmitter": ["1 1/2\" NPT", "DN80", "DN100"],
+    "Pressure transmitter": ["1/2\" NPT", "3/4\" NPT", "DN25"],
     "Sight glass": ["DN25", "DN50", "DN80"],
 }
 
@@ -410,6 +413,7 @@ def main():
                         "id": f"itc-{spec['slug']}-{n}",
                         "itemGroupId": gid, "decodificationMasterId": mid,
                         "code": f"{spec['prefix']}-{n:04d}", "size": size,
+                        "goodsType": "finished",
                         "name": f"{spec['name']} {size}",
                         "hsnCode": "9026", "unit": "Nos",
                         "unitPrice": 4200 + n * 1850, "active": True,
@@ -448,6 +452,7 @@ def main():
                 "id": f"itc-{slug(fam)}-{n}",
                 "itemGroupId": gid, "decodificationMasterId": master_id,
                 "code": f"{abbr}-{n:04d}", "size": size,
+                "goodsType": "finished",
                 "name": f"{fam} {size}",
                 "hsnCode": HSN_BY_CATEGORY.get(cat_name, "9026"),
                 "unit": "Nos",
