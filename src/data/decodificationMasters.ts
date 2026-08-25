@@ -569,20 +569,17 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FP",
                 "label": "FRP Panel",
-                "isDefault": false,
-                "itemCodeId": "itc-enclosures-1"
+                "isDefault": false
               },
               {
                 "code": "MF",
                 "label": "Matching Flanges",
-                "isDefault": false,
-                "itemCodeId": "itc-flanges-2"
+                "isDefault": false
               },
               {
                 "code": "GN",
                 "label": "Gasket & Nut Bolts",
-                "isDefault": false,
-                "itemCodeId": "itc-gaskets-fasteners-2"
+                "isDefault": false
               },
               {
                 "code": "NA",
@@ -592,8 +589,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "WI",
                 "label": "Extra Wire",
-                "isDefault": false,
-                "itemCodeId": "itc-cable-wiring-1"
+                "isDefault": false
               }
             ]
           },
@@ -1117,14 +1113,12 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "CON",
                 "label": "Controller",
-                "isDefault": false,
-                "itemCodeId": "itc-switches-sensors-4"
+                "isDefault": false
               },
               {
                 "code": "MF",
                 "label": "Mating Flanges",
-                "isDefault": false,
-                "itemCodeId": "itc-flanges-2"
+                "isDefault": false
               },
               {
                 "code": "ACC",
@@ -1937,14 +1931,12 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "GN",
                 "label": "Gasket & Nut Bolts",
-                "isDefault": false,
-                "itemCodeId": "itc-gaskets-fasteners-2"
+                "isDefault": false
               },
               {
                 "code": "WI",
                 "label": "Extra Wire",
-                "isDefault": false,
-                "itemCodeId": "itc-cable-wiring-1"
+                "isDefault": false
               },
               {
                 "code": "NA",
@@ -2316,8 +2308,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "CON",
                 "label": "Controller",
-                "isDefault": false,
-                "itemCodeId": "itc-switches-sensors-4"
+                "isDefault": false
               }
             ]
           }
@@ -2538,8 +2529,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "CON",
                 "label": "Controller",
-                "isDefault": false,
-                "itemCodeId": "itc-switches-sensors-4"
+                "isDefault": false
               }
             ]
           }
@@ -3056,14 +3046,12 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "MB",
                 "label": "Mounting Bracket",
-                "isDefault": false,
-                "itemCodeId": "itc-enclosures-4"
+                "isDefault": false
               },
               {
                 "code": "FP",
                 "label": "FRP Panel",
-                "isDefault": false,
-                "itemCodeId": "itc-enclosures-1"
+                "isDefault": false
               }
             ]
           }
@@ -3380,14 +3368,22 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": true,
                 "quantity": 1,
                 "unit": "Nos",
-                "itemCodeId": "itc-fittings-4",
                 "note": "1 No. with each flange"
               },
               {
                 "code": "GAS",
                 "label": "Gasket",
                 "isDefault": true,
-                "note": "SS 304 Spiral Wound Cut Gasket"
+                "rows": [
+                  {
+                    "kind": "field",
+                    "id": "orf-flange-assembly-r004-gas-0",
+                    "key": "moc",
+                    "label": "MOC",
+                    "control": "text",
+                    "defaultValue": "SS 304 Spiral Wound Cut Gasket"
+                  }
+                ]
               }
             ]
           },
@@ -5099,7 +5095,6 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "code": "VAL",
                 "label": "Valve",
                 "isDefault": true,
-                "itemCodeId": "itc-accessory-valves-7",
                 "note": "Needle Control Valve"
               }
             ]
@@ -7376,20 +7371,53 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "code": "DV",
                 "label": "Drain Valve",
                 "isDefault": false,
-                "itemCodeId": "itc-accessory-valves-3"
+                "rows": [
+                  {
+                    "kind": "field",
+                    "id": "tubular-level-indicator-r029-dv-0",
+                    "key": "size",
+                    "label": "Size",
+                    "control": "text",
+                    "defaultValue": "Not Applicable"
+                  },
+                  {
+                    "kind": "field",
+                    "id": "tubular-level-indicator-r029-dv-1",
+                    "key": "moc",
+                    "label": "MOC",
+                    "control": "text",
+                    "defaultValue": "Not Applicable"
+                  }
+                ]
               },
               {
                 "code": "AV",
                 "label": "Air Vent",
                 "isDefault": true,
-                "itemCodeId": "itc-accessory-valves-6",
                 "note": "3/4” BSP Stop Plug"
               },
               {
                 "code": "HN",
                 "label": "Hex Nipple",
                 "isDefault": false,
-                "itemCodeId": "itc-fittings-1"
+                "rows": [
+                  {
+                    "kind": "field",
+                    "id": "tubular-level-indicator-r029-hn-0",
+                    "key": "size",
+                    "label": "Size",
+                    "control": "text",
+                    "defaultValue": "Not Applicable"
+                  },
+                  {
+                    "kind": "field",
+                    "id": "tubular-level-indicator-r029-hn-1",
+                    "key": "moc",
+                    "label": "MOC",
+                    "control": "text",
+                    "defaultValue": "Not Applicable"
+                  }
+                ]
               }
             ]
           },
@@ -10586,20 +10614,27 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "code": "PS",
                 "label": "Proximity Switch",
                 "isDefault": true,
-                "itemCodeId": "itc-switches-sensors-1",
                 "note": "Required / Not Required"
               },
               {
                 "code": "SWI",
                 "label": "Switch",
                 "isDefault": true,
-                "note": "(NO/NC)"
+                "rows": [
+                  {
+                    "kind": "field",
+                    "id": "float-board-level-inidcator-r040-swi-0",
+                    "key": "type",
+                    "label": "Type",
+                    "control": "text",
+                    "defaultValue": "(NO/NC)"
+                  }
+                ]
               },
               {
                 "code": "JB",
                 "label": "Junction Box",
                 "isDefault": true,
-                "itemCodeId": "itc-enclosures-3",
                 "note": "ABS"
               }
             ]
@@ -12547,14 +12582,12 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FB",
                 "label": "FRP BOX",
-                "isDefault": false,
-                "itemCodeId": "itc-enclosures-2"
+                "isDefault": false
               },
               {
                 "code": "MB",
                 "label": "Mounting Bracket",
-                "isDefault": false,
-                "itemCodeId": "itc-enclosures-4"
+                "isDefault": false
               }
             ]
           }
@@ -13032,14 +13065,12 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FB",
                 "label": "FRP BOX",
-                "isDefault": false,
-                "itemCodeId": "itc-enclosures-2"
+                "isDefault": false
               },
               {
                 "code": "MB",
                 "label": "Mounting Bracket",
-                "isDefault": false,
-                "itemCodeId": "itc-enclosures-4"
+                "isDefault": false
               }
             ]
           }
@@ -13461,20 +13492,17 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FB",
                 "label": "FRP BOX",
-                "isDefault": false,
-                "itemCodeId": "itc-enclosures-2"
+                "isDefault": false
               },
               {
                 "code": "MB",
                 "label": "Mounting Bracket",
-                "isDefault": false,
-                "itemCodeId": "itc-enclosures-4"
+                "isDefault": false
               },
               {
                 "code": "CP",
                 "label": "Conduit Pipe",
-                "isDefault": false,
-                "itemCodeId": "itc-cable-wiring-3"
+                "isDefault": false
               }
             ]
           }
@@ -13955,14 +13983,12 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "code": "CG",
                 "label": "Cable Gland",
                 "isDefault": true,
-                "itemCodeId": "itc-cable-wiring-2",
                 "note": "1⁄2”NPT Double Compression"
               },
               {
                 "code": "ISO",
                 "label": "Isolation",
                 "isDefault": true,
-                "itemCodeId": "itc-accessory-valves-5",
                 "note": "5 Way 3 Valve Manifold"
               },
               {

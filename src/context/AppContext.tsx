@@ -36,12 +36,6 @@ import { ITEM_CODES } from '@/data/itemCodes';
 import { ITEM_CATEGORIES_SEED } from '@/data/itemCategories';
 import { ITEM_GROUPS } from '@/data/itemGroups';
 import { DECODIFICATION_MASTERS } from '@/data/decodificationMasters';
-import {
-  COMPONENT_CATEGORY,
-  COMPONENT_GROUPS,
-  COMPONENT_ITEM_CODES,
-  COMPONENT_MASTERS,
-} from '@/data/componentCatalogue';
 import { formatItemCode } from '@/lib/itemCoding';
 import { PRODUCT_LIMITATIONS } from '@/data/productLimitations';
 import { DECODIFICATION_RULES } from '@/data/decodificationRules';
@@ -160,24 +154,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [offices, setOffices] = useState<SalesOffice[]>(OFFICES);
   const [users, setUsers] = useState<User[]>(USERS);
   const [roles, setRoles] = useState<RoleDefinition[]>(ROLE_DEFINITIONS);
-  const [itemCategories] = useState<ItemCategory[]>([
-    ...ITEM_CATEGORIES_SEED,
-    COMPONENT_CATEGORY,
-  ]);
-  const [itemGroups, setItemGroups] = useState<ItemGroup[]>([
-    ...ITEM_GROUPS,
-    ...COMPONENT_GROUPS,
-  ]);
+  const [itemCategories] = useState<ItemCategory[]>(ITEM_CATEGORIES_SEED);
+  const [itemGroups, setItemGroups] = useState<ItemGroup[]>(ITEM_GROUPS);
   const [decodificationMasters, setDecodificationMasters] =
     useState<DecodificationMaster[]>(
-      [...DECODIFICATION_MASTERS, ...COMPONENT_MASTERS].map((m) =>
+      DECODIFICATION_MASTERS.map((m) =>
         DECODIFICATION_RULES[m.id] ? { ...m, rules: DECODIFICATION_RULES[m.id] } : m
       )
     );
-  const [itemCodes, setItemCodes] = useState<ItemCode[]>([
-    ...ITEM_CODES,
-    ...COMPONENT_ITEM_CODES,
-  ]);
+  const [itemCodes, setItemCodes] = useState<ItemCode[]>(ITEM_CODES);
   const [productLimitations, setProductLimitations] =
     useState<ProductLimitation[]>(PRODUCT_LIMITATIONS);
   const [parties, setParties] = useState<Party[]>(PARTIES);

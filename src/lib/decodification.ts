@@ -7,6 +7,7 @@ import type {
   ItemTechnical,
   LineComponent,
   LineDecodification,
+  SpecRow,
   SpecRule,
   SoKeyValue,
   SpecValue,
@@ -35,7 +36,12 @@ export function defaultComponents(master: DecodificationMaster): LineComponent[]
     for (const row of block.rows) {
       if (row.kind !== 'components') continue;
       for (const opt of row.options) {
-        if (opt.isDefault) out.push({ code: opt.code, quantity: opt.quantity ?? 1, values: {} });
+        if (opt.isDefault)
+          out.push({
+            code: opt.code,
+            quantity: opt.quantity ?? 1,
+            values: componentDefaults(opt),
+          });
       }
     }
   }
@@ -57,23 +63,22 @@ export function componentByCode(
   return null;
 }
 
-/**
- * A component's own attributes come from the master of the item it links to —
- * a Drain Valve's Size and MOC are defined once, on the Drain Valve, not copied
- * into every instrument that offers one. Falls back to inline rows.
- */
-export function componentMaster(
-  opt: ComponentOption,
-  codes: ItemCode[],
-  masters: DecodificationMaster[]
-): DecodificationMaster | null {
-  if (!opt.itemCodeId) return null;
-  const item = codes.find((c) => c.id === opt.itemCodeId);
-  return item ? masters.find((m) => m.id === item.decodificationMasterId) ?? null : null;
+/** A component's own attributes, as the datasheet spells them out. */
+export function componentRows(opt: ComponentOption): SpecRow[] {
+  return opt.rows ?? [];
 }
 
-export function componentItem(opt: ComponentOption, codes: ItemCode[]): ItemCode | null {
-  return opt.itemCodeId ? codes.find((c) => c.id === opt.itemCodeId) ?? null : null;
+/** Default values for a component's attribute rows. */
+export function componentDefaults(opt: ComponentOption): Record<string, SpecValue> {
+  const values: Record<string, SpecValue> = {};
+  for (const row of componentRows(opt)) {
+    if (row.kind === 'field' && row.defaultValue) values[row.key] = { text: row.defaultValue };
+    else if (row.kind === 'select') {
+      const def = row.options.find((o) => o.isDefault);
+      if (def) values[row.key] = { optionCode: def.code };
+    }
+  }
+  return values;
 }
 
 /**
@@ -183,10 +188,19 @@ export function toItemTechnical(
         for (const opt of row.options) {
           const picked = line.components.find((c) => c.code === opt.code);
           if (!picked) continue;
-          // "Matching Flanges — 2 Nos, SS 316" reads as scope of supply, which
-          // is what the datasheet and the SO document need.
-          const attrs = Object.values(picked.values)
-            .map((v) => v.text?.trim() || v.optionCode)
+          // "Matching Flanges — 2 Nos, MOC: SS 316" reads as scope of supply,
+          // which is what the datasheet and the SO document need.
+          const attrs = componentRows(opt)
+            .map((sub) => {
+              if (sub.kind !== 'field' && sub.kind !== 'select') return '';
+              const v = picked.values[sub.key];
+              if (!v) return '';
+              const text =
+                sub.kind === 'select'
+                  ? sub.options.find((so) => so.code === v.optionCode)?.label ?? v.text ?? ''
+                  : v.text ?? '';
+              return text.trim() ? `${sub.label}: ${text.trim()}` : '';
+            })
             .filter(Boolean);
           const qty = `${picked.quantity} ${opt.unit ?? 'Nos'}`;
           accessories.push({

@@ -9,8 +9,8 @@ import type {
 import {
   activeRules,
   applyRulesOnChange,
-  componentItem,
-  componentMaster,
+  componentDefaults,
+  componentRows,
   initLineDecodification,
   isStale,
   recompose,
@@ -30,17 +30,12 @@ export function DecodificationPanel({
   value,
   onChange,
   readOnly,
-  catalog = [],
-  masters = [],
 }: {
   group: ItemGroup;
   master: DecodificationMaster;
   value: LineDecodification;
   onChange: (next: LineDecodification) => void;
   readOnly?: boolean;
-  // Used to resolve a component's own attributes through its item code.
-  catalog?: ItemCode[];
-  masters?: DecodificationMaster[];
 }) {
   const setValue = (key: string, patch: SpecValue) => {
     const merged = { ...value.values, [key]: { ...value.values[key], ...patch } };
@@ -58,7 +53,11 @@ export function DecodificationPanel({
         ? value.components.filter((c) => c.code !== opt.code)
         : [
             ...value.components,
-            { code: opt.code, quantity: opt.quantity ?? 1, values: {} },
+            {
+              code: opt.code,
+              quantity: opt.quantity ?? 1,
+              values: componentDefaults(opt),
+            },
           ]
     );
 
@@ -138,8 +137,7 @@ export function DecodificationPanel({
                   <div className="space-y-1.5">
                     {row.options.map((o) => {
                       const picked = value.components.find((c) => c.code === o.code);
-                      const item = componentItem(o, catalog);
-                      const sub = componentMaster(o, catalog, masters);
+                      const subRows = componentRows(o);
                       return (
                         <div
                           key={o.code}
@@ -157,11 +155,6 @@ export function DecodificationPanel({
                               className="h-3.5 w-3.5"
                             />
                             <span className="flex-1 text-sm text-surface-800">{o.label}</span>
-                            {item && (
-                              <span className="chip text-[11px]" title={item.name}>
-                                {item.code}
-                              </span>
-                            )}
                             {picked && (
                               <input
                                 type="number"
@@ -176,44 +169,52 @@ export function DecodificationPanel({
                             )}
                             {picked && (
                               <span className="text-[11px] text-surface-500">
-                                {o.unit ?? item?.unit ?? 'Nos'}
+                                {o.unit ?? 'Nos'}
                               </span>
                             )}
                           </div>
 
-                          {/* The component's own attributes, from its item's master. */}
-                          {picked && sub && (
+                          {/* The component's own attributes, as the datasheet states them. */}
+                          {picked && subRows.length > 0 && (
                             <div className="mt-2 grid grid-cols-2 gap-2 border-t border-surface-200 pt-2">
-                              {sub.blocks.flatMap((sb) =>
-                                sb.rows
-                                  .filter((sr) => sr.kind === 'select')
-                                  .map((sr) =>
-                                    sr.kind === 'select' ? (
-                                      <label key={sr.id} className="block">
-                                        <span className="mb-0.5 block text-[11px] text-surface-500">
-                                          {sr.label}
-                                        </span>
-                                        <select
-                                          disabled={readOnly}
-                                          className="input h-7 text-sm"
-                                          value={picked.values[sr.key]?.optionCode ?? ''}
-                                          onChange={(e) =>
-                                            setComponentValue(o.code, sr.key, {
-                                              optionCode: e.target.value,
-                                            })
-                                          }
-                                        >
-                                          <option value="">Select…</option>
-                                          {sr.options.map((so) => (
-                                            <option key={so.code} value={so.code}>
-                                              {so.label}
-                                            </option>
-                                          ))}
-                                        </select>
-                                      </label>
-                                    ) : null
-                                  )
-                              )}
+                              {subRows.map((sr) => {
+                                if (sr.kind !== 'field' && sr.kind !== 'select') return null;
+                                return (
+                                  <label key={sr.id} className="block">
+                                    <span className="mb-0.5 block text-[11px] text-surface-500">
+                                      {sr.label}
+                                    </span>
+                                    {sr.kind === 'select' ? (
+                                      <select
+                                        disabled={readOnly}
+                                        className="input h-7 text-sm"
+                                        value={picked.values[sr.key]?.optionCode ?? ''}
+                                        onChange={(e) =>
+                                          setComponentValue(o.code, sr.key, {
+                                            optionCode: e.target.value,
+                                          })
+                                        }
+                                      >
+                                        <option value="">Select…</option>
+                                        {sr.options.map((so) => (
+                                          <option key={so.code} value={so.code}>
+                                            {so.label}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    ) : (
+                                      <input
+                                        disabled={readOnly}
+                                        className="input h-7 text-sm"
+                                        value={picked.values[sr.key]?.text ?? ''}
+                                        onChange={(e) =>
+                                          setComponentValue(o.code, sr.key, { text: e.target.value })
+                                        }
+                                      />
+                                    )}
+                                  </label>
+                                );
+                              })}
                             </div>
                           )}
                           {o.note && (

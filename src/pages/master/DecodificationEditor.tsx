@@ -4,7 +4,6 @@ import { Button, Modal, TextField } from '@/components/ui';
 import type {
   ComponentOption,
   DecodificationMaster,
-  ItemCode,
   SpecBlock,
   SpecOption,
   SpecRow,
@@ -45,13 +44,11 @@ function newRow(kind: SpecRow['kind']): SpecRow {
 export function DecodificationEditor({
   open,
   master,
-  itemCodes,
   onPublish,
   onClose,
 }: {
   open: boolean;
   master: DecodificationMaster | null;
-  itemCodes: ItemCode[];
   onPublish: (m: DecodificationMaster) => void;
   onClose: () => void;
 }) {
@@ -205,7 +202,6 @@ export function DecodificationEditor({
                 <RowEditor
                   key={row.id}
                   row={row}
-                  itemCodes={itemCodes}
                   onLabel={(v) => setLabel(b.id, row.id, v)}
                   onPatchRow={(patch) => edit((d) => Object.assign(rowOf(d, b.id, row.id), patch))}
                   onAddOption={() => addOption(b.id, row.id)}
@@ -243,7 +239,6 @@ export function DecodificationEditor({
 
 function RowEditor({
   row,
-  itemCodes,
   onLabel,
   onPatchRow,
   onAddOption,
@@ -253,7 +248,6 @@ function RowEditor({
   onMove,
 }: {
   row: SpecRow;
-  itemCodes: ItemCode[];
   onLabel: (v: string) => void;
   onPatchRow: (patch: Record<string, unknown>) => void;
   onAddOption: () => void;
@@ -348,18 +342,12 @@ function RowEditor({
                     value={(o as ComponentOption).quantity ?? 1}
                     onChange={(e) => onPatchOption(i, { quantity: Math.max(1, Number(e.target.value)) })}
                   />
-                  <select
-                    className="input h-7 w-44 text-sm"
-                    value={(o as ComponentOption).itemCodeId ?? ''}
-                    onChange={(e) => onPatchOption(i, { itemCodeId: e.target.value || undefined })}
-                  >
-                    <option value="">No catalogue link</option>
-                    {itemCodes.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.code} — {c.name}
-                      </option>
-                    ))}
-                  </select>
+                  <input
+                    className="input h-7 w-24 text-sm"
+                    placeholder="Unit"
+                    value={(o as ComponentOption).unit ?? ''}
+                    onChange={(e) => onPatchOption(i, { unit: e.target.value || undefined })}
+                  />
                 </>
               )}
               {row.kind === 'select' && (

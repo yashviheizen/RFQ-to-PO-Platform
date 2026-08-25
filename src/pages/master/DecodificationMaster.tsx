@@ -446,7 +446,6 @@ export default function DecodificationMasterPage() {
       <DecodificationEditor
         open={!!editing}
         master={editing}
-        itemCodes={itemCodes}
         onPublish={publish}
         onClose={() => setEditing(null)}
       />

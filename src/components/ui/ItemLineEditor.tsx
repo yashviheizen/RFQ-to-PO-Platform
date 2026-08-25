@@ -475,8 +475,6 @@ function ItemDetailPanel({
             group={group}
             master={master}
             value={line.decodification}
-            catalog={catalog}
-            masters={masters}
             onChange={(next) =>
               onPatch({ decodification: next, technical: toItemTechnical(master, next) })
             }

@@ -96,22 +96,6 @@ BASE_PRICE = {
     "Pressure transmitter": 12400, "Sight glass": 7600,
 }
 
-# Mirrors COMPONENT_BY_LABEL in src/data/componentCatalogue.ts — keep in sync.
-COMPONENT_BY_LABEL = {
-    "matching flanges": "itc-flanges-2", "mating flanges": "itc-flanges-2",
-    "gasket & nut bolts": "itc-gaskets-fasteners-2", "frp panel": "itc-enclosures-1",
-    "frp box": "itc-enclosures-2", "junction box": "itc-enclosures-3",
-    "mounting bracket": "itc-enclosures-4", "extra wire": "itc-cable-wiring-1",
-    "cable gland": "itc-cable-wiring-2", "conduit pipe": "itc-cable-wiring-3",
-    "proximity switch": "itc-switches-sensors-1", "controller": "itc-switches-sensors-4",
-    "drain valve": "itc-accessory-valves-3", "needle control valve": "itc-accessory-valves-7",
-    "needle valve": "itc-accessory-valves-1", "globe valve": "itc-accessory-valves-2",
-    "manifold valve": "itc-accessory-valves-4", "isolation": "itc-accessory-valves-5",
-    "air vent": "itc-accessory-valves-6", "hex nipple": "itc-fittings-1",
-    "nipple": "itc-fittings-1", "tee": "itc-fittings-2", "union": "itc-fittings-3",
-    "plug": "itc-fittings-4", "npt plug": "itc-fittings-4", "connector": "itc-fittings-5",
-    "seamless tube": "itc-fittings-6", "condense pot": "itc-fittings-7",
-}
 CODE_STYLE_RE = re.compile(r"^[A-Z]{1,4}\d?$")
 STOPWORDS = {"of", "and", "with", "the", "for", "no", "nos", "type"}
 
@@ -129,19 +113,13 @@ def component_code(label, taken):
     taken.add(code)
     return code
 
-# 'Drain Valve Size' + 'Drain Valve MOC' describe ONE component; its attributes
-# resolve from that component's own master, so the suffix rows collapse away.
+# 'Drain Valve Size' + 'Drain Valve MOC' describe ONE component, and the sheet
+# spells its attributes out as free text; the suffix rows collapse into that
+# component's own rows rather than standing as two separate components.
 ATTR_SUFFIX_RE = re.compile(r"^(.*?)\s+(size|moc|material|type)$", re.I)
+ATTR_LABELS = {"size": "Size", "moc": "MOC", "material": "Material", "type": "Type"}
 QTY_RE = re.compile(r"(\d+)\s*(Nos?|Sets?|MTR|Mtrs?|Pcs?)\b", re.I)
-
-
-def link_component(label, value):
-    """Resolve a workbook accessory row to a catalogue component."""
-    hay = f"{label} {value}".lower()
-    for key, item in COMPONENT_BY_LABEL.items():
-        if key in hay:
-            return item
-    return None
+NOT_SUPPLIED = {"", "NA", "N/A", "NOT APPLICABLE", "-"}
 
 
 def parse_qty(value):
@@ -269,9 +247,6 @@ def parse_block(ws, off, block_name):
                 if qty:
                     opt["quantity"] = qty
                     opt["unit"] = unit
-                linked = link_component(label, value)
-                if linked:
-                    opt["itemCodeId"] = linked
             if CUSTOM_RE.match(label) or re.search(r"\bmention\b", value, re.I):
                 opt["requiresText"] = True
                 opt["label"] = "Custom"
@@ -281,23 +256,40 @@ def parse_block(ws, off, block_name):
             pending["options"].append(opt)
             continue
 
-        # Inside a component section a descriptive label IS the component.
+        # Inside a component section a descriptive label IS the component, and a
+        # 'Size'/'MOC' suffix marks an attribute of the component named before it.
         if pending is not None and pending["kind"] == "components" and label and value:
+            m = ATTR_SUFFIX_RE.match(label)
+            stem = m.group(1).strip() if m else label
+            supplied = value.strip().upper() not in NOT_SUPPLIED
+
+            opt = next((o for o in pending["options"] if o["label"] == stem), None)
+            if opt is None:
+                opt = {
+                    "code": component_code(stem, comp_codes),
+                    "label": stem,
+                    "isDefault": False,
+                }
+                pending["options"].append(opt)
+
             qty, unit = parse_qty(value)
-            opt = {
-                "code": component_code(label, comp_codes),
-                "label": label,
-                "isDefault": value.strip().upper() not in ("NA", "NOT APPLICABLE"),
-            }
             if qty:
                 opt["quantity"] = qty
                 opt["unit"] = unit
-            linked = link_component(label, value)
-            if linked:
-                opt["itemCodeId"] = linked
-            if value and value.strip().upper() not in ("NA", "NOT APPLICABLE"):
+            if supplied:
+                opt["isDefault"] = True
+
+            if m:
+                attr = m.group(2).lower()
+                sub = {
+                    "kind": "field", "id": "", "key": attr,
+                    "label": ATTR_LABELS[attr], "control": "text",
+                }
+                if value:
+                    sub["defaultValue"] = value
+                opt.setdefault("rows", []).append(sub)
+            elif supplied:
                 opt["note"] = value
-            pending["options"].append(opt)
             continue
 
         flush()
@@ -314,31 +306,15 @@ def parse_block(ws, off, block_name):
 
     flush()
 
-    for r in rows:
-        if r["kind"] != "components":
-            continue
-        merged, seen = [], {}
-        for o in r["options"]:
-            m = ATTR_SUFFIX_RE.match(o["label"])
-            stem = m.group(1).strip() if m else o["label"]
-            if stem in seen:
-                # Keep the richer record; the attribute itself comes from the
-                # component's own decodification master.
-                prev = seen[stem]
-                for k in ("itemCodeId", "quantity", "unit"):
-                    if k in o and k not in prev:
-                        prev[k] = o[k]
-                continue
-            if m:
-                o = {**o, "label": stem, "code": component_code(stem, set())}
-            seen[stem] = o
-            merged.append(o)
-        r["options"] = merged
-
     # Drop select rows that ended up with no options.
     rows = [r for r in rows if r["kind"] not in ("select", "components") or r["options"]]
     for n, r in enumerate(rows):
         r["id"] = f"{block_name}-r{n:03d}"
+        if r["kind"] != "components":
+            continue
+        for o in r["options"]:
+            for k, sub in enumerate(o.get("rows", [])):
+                sub["id"] = f"{r['id']}-{o['code'].lower()}-{k}"
     return rows, model_prefix
 
 
@@ -480,8 +456,8 @@ def main():
                 for r in b["rows"] if r["kind"] in ("select", "components"))
     n_comp = sum(len(r["options"]) for m in masters for b in m["blocks"]
                  for r in b["rows"] if r["kind"] == "components")
-    n_linked = sum(1 for m in masters for b in m["blocks"] for r in b["rows"]
-                   if r["kind"] == "components" for o in r["options"] if o.get("itemCodeId"))
+    n_attr = sum(len(o.get("rows", [])) for m in masters for b in m["blocks"]
+                 for r in b["rows"] if r["kind"] == "components" for o in r["options"])
     n_req = sum(1 for m in masters for b in m["blocks"] for r in b["rows"]
                 if r["kind"] in ("select", "components")
                 for o in r["options"] if o.get("requiresText"))
@@ -494,7 +470,7 @@ def main():
     print(f"options total         : {n_opt}")
     print(f"custom(mention) opts  : {n_req}")
     print(f"component options     : {n_comp}")
-    print(f"  linked to item code : {n_linked}")
+    print(f"  attribute rows      : {n_attr}")
     print(f"defaults marked       : {sum(1 for m in masters for b in m['blocks'] for r in b['rows'] if r['kind'] in ('select','components') for o in r['options'] if o['isDefault'])}")
 
 

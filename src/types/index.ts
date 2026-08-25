@@ -158,18 +158,14 @@ export interface SpecOption {
 
 // A physical thing supplied WITH the item — a flange set, a gasket kit, a
 // junction box. Unlike a SpecOption (which describes the item itself) a
-// component has a quantity and an identity of its own. When itemCodeId is set
-// its attributes come from that item's own decodification master, so a Drain
-// Valve's Size and MOC are defined once, on the Drain Valve, and not copied
-// into every master that offers one. `rows` is the fallback for components
-// with no catalogue entry.
+// component has a quantity, and `rows` carries the attributes the datasheet
+// spells out for it ('Drain Valve Size', 'Drain Valve MOC').
 export interface ComponentOption {
   code: string;
   label: string;
   isDefault: boolean;
   quantity?: number;
   unit?: string;
-  itemCodeId?: string;
   rows?: SpecRow[];
   note?: string;
   priceDelta?: number;
