@@ -3,10 +3,24 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { ChevronRight, X } from 'lucide-react';
 import type { ModuleKey } from '@/types';
 import { useApp, useOfficeScope } from '@/context/AppContext';
-import { NAV, CHILD_SECTION } from './nav';
+import { NAV, CHILD_SECTION, type NavChild } from './nav';
 import { classNames } from '@/lib/format';
 import { FlowtechLogo, FlowtechMonogram } from '@/components/Brand';
 import { APP_SUBTITLE } from '@/lib/brand';
+
+/**
+ * Pair each visible child with the sub-heading to print above it, if any. Read
+ * off the already-filtered list, so a section whose screens are all hidden by
+ * permissions disappears along with them rather than leaving a bare heading.
+ */
+function withHeadings(children: NavChild[]): { child: NavChild; heading?: string }[] {
+  let last: string | undefined;
+  return children.map((child) => {
+    const heading = child.section && child.section !== last ? child.section : undefined;
+    last = child.section;
+    return { child, heading };
+  });
+}
 
 function visibleModule(can: (m: ModuleKey, a: 'view') => boolean, module: ModuleKey | ModuleKey[]) {
   if (Array.isArray(module)) return module.some((m) => can(m, 'view'));
@@ -199,22 +213,28 @@ export function Sidebar({
                 </button>
                 {/* flyout */}
                 <div className="pointer-events-none absolute left-full top-0 z-30 ml-2 hidden w-56 rounded-xl border border-surface-200 bg-white p-2 shadow-pop group-hover:pointer-events-auto group-hover:block">
-                  <p className="px-2 py-1 text-xs font-semibold text-surface-400">{item.label}</p>
-                  {children.map((c) => (
-                    <NavLink
-                      key={c.to}
-                      to={c.to}
-                      end={c.to === '/quotations' || c.to === '/sales-orders'}
-                      onClick={onCloseMobile}
-                      className={({ isActive }) =>
-                        classNames(
-                          'block rounded-lg px-3 py-1.5 text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50',
-                          isActive ? 'bg-brand-50 font-medium text-brand-700' : 'text-surface-600 hover:bg-surface-100 hover:text-surface-900'
-                        )
-                      }
-                    >
-                      {c.label}
-                    </NavLink>
+                  <p className="px-2 py-1 text-xs font-semibold text-surface-700">{item.label}</p>
+                  {withHeadings(children).map(({ child: c, heading }) => (
+                    <div key={c.to}>
+                      {heading && (
+                        <p className="px-2 pb-0.5 pt-1.5 text-[10px] font-semibold uppercase tracking-wide text-surface-400">
+                          {heading}
+                        </p>
+                      )}
+                      <NavLink
+                        to={c.to}
+                        end={c.to === '/quotations' || c.to === '/sales-orders'}
+                        onClick={onCloseMobile}
+                        className={({ isActive }) =>
+                          classNames(
+                            'block rounded-lg px-3 py-1.5 text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50',
+                            isActive ? 'bg-brand-50 font-medium text-brand-700' : 'text-surface-600 hover:bg-surface-100 hover:text-surface-900'
+                          )
+                        }
+                      >
+                        {c.label}
+                      </NavLink>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -247,25 +267,31 @@ export function Sidebar({
               </button>
               {isOpen && (
                 <div className="mt-1 space-y-0.5 pl-4">
-                  {children.map((c) => (
-                    <NavLink
-                      key={c.to}
-                      to={c.to}
-                      end={c.to === '/quotations' || c.to === '/sales-orders'}
-                      onClick={onCloseMobile}
-                      title={c.label}
-                      className={({ isActive }) =>
-                        classNames(
-                          'flex items-start gap-2.5 rounded-lg px-3 py-1.5 text-[12px] leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50',
-                          isActive
-                            ? 'relative bg-brand-50 font-medium text-brand-700 before:absolute before:left-0 before:top-1/2 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-r before:bg-brand-600'
-                            : 'text-surface-600 hover:bg-surface-100 hover:text-surface-900'
-                        )
-                      }
-                    >
-                      <span className="mt-[5px] h-1.5 w-1.5 flex-none rounded-full bg-current opacity-40" />
-                      <span>{c.label}</span>
-                    </NavLink>
+                  {withHeadings(children).map(({ child: c, heading }) => (
+                    <div key={c.to}>
+                      {heading && (
+                        <p className="px-3 pb-0.5 pt-2 text-[10px] font-semibold uppercase tracking-wide text-surface-400">
+                          {heading}
+                        </p>
+                      )}
+                      <NavLink
+                        to={c.to}
+                        end={c.to === '/quotations' || c.to === '/sales-orders'}
+                        onClick={onCloseMobile}
+                        title={c.label}
+                        className={({ isActive }) =>
+                          classNames(
+                            'flex items-start gap-2.5 rounded-lg px-3 py-1.5 text-[12px] leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50',
+                            isActive
+                              ? 'relative bg-brand-50 font-medium text-brand-700 before:absolute before:left-0 before:top-1/2 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-r before:bg-brand-600'
+                              : 'text-surface-600 hover:bg-surface-100 hover:text-surface-900'
+                          )
+                        }
+                      >
+                        <span className="mt-[5px] h-1.5 w-1.5 flex-none rounded-full bg-current opacity-40" />
+                        <span>{c.label}</span>
+                      </NavLink>
+                    </div>
                   ))}
                 </div>
               )}

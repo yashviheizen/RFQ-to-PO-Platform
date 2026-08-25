@@ -17,6 +17,13 @@ import {
 export interface NavChild {
   label: string;
   to: string;
+  /**
+   * Sub-heading this entry sits under. Master carries nine screens, which reads
+   * as an undifferentiated list; the heading separates the product spine from
+   * the commercial and organisational records without adding a second level of
+   * collapsing to click through.
+   */
+  section?: string;
 }
 
 export interface NavItem {
@@ -51,15 +58,15 @@ export const NAV: NavItem[] = [
     icon: Landmark,
     module: ['item_group_master', 'item_master', 'decodification_master', 'product_limitations', 'party_master', 'employee_master', 'office_master', 'hsn_master', 'tc_master'],
     children: [
-      { label: 'Item Group Master', to: '/master/item-groups' },
-      { label: 'Item Master', to: '/master/items' },
-      { label: 'Decodification Master', to: '/master/decodification' },
-      { label: 'Product Limitations', to: '/master/limitations' },
-      { label: 'Party Master', to: '/master/parties' },
-      { label: 'Employee Master', to: '/master/employees' },
-      { label: 'Sales Office Master', to: '/master/offices' },
-      { label: 'HSN Master', to: '/master/hsn' },
-      { label: 'T&C Master', to: '/master/terms' },
+      { section: 'Products', label: 'Item Group Master', to: '/master/item-groups' },
+      { section: 'Products', label: 'Item Master', to: '/master/items' },
+      { section: 'Products', label: 'Decodification Master', to: '/master/decodification' },
+      { section: 'Products', label: 'Product Limitations', to: '/master/limitations' },
+      { section: 'Commercial', label: 'Party Master', to: '/master/parties' },
+      { section: 'Commercial', label: 'HSN Master', to: '/master/hsn' },
+      { section: 'Commercial', label: 'T&C Master', to: '/master/terms' },
+      { section: 'Organisation', label: 'Employee Master', to: '/master/employees' },
+      { section: 'Organisation', label: 'Sales Office Master', to: '/master/offices' },
     ],
   },
   {
