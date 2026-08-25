@@ -3,6 +3,7 @@ import type {
   DecodificationMaster,
   ItemCode,
   ItemGroup,
+  SpecOption,
   LineComponent,
   SpecValue,
 } from '@/types';
@@ -55,16 +56,57 @@ export function canReleaseItemCode(
   return { ok: true };
 }
 
-/** Invariant R5: one item code per released size within a group. */
-export function isSizeTaken(
+/** Invariant R5: one item code per position on the group's axis. */
+export function isVariantTaken(
   groupId: string,
-  size: string,
+  variantValue: string,
   codes: ItemCode[],
   ignoreId?: string
 ): boolean {
-  const s = size.trim().toLowerCase();
+  const v = variantValue.trim().toLowerCase();
   return codes.some(
-    (c) => c.itemGroupId === groupId && c.id !== ignoreId && c.size.trim().toLowerCase() === s
+    (c) =>
+      c.itemGroupId === groupId &&
+      c.id !== ignoreId &&
+      c.variantValue.trim().toLowerCase() === v
+  );
+}
+
+/** 'Vortex flowmeter' + 'DN50' -> 'Vortex flowmeter DN50'. */
+export function composeItemName(group: ItemGroup, variantValue: string): string {
+  return [group.name.trim(), variantValue.trim()].filter(Boolean).join(' ');
+}
+
+/**
+ * The datasheet options this group catalogues its variants on, when its axis
+ * is bound to a coded option group. Null means the axis is free text.
+ */
+export function variantOptions(
+  group: ItemGroup,
+  master: DecodificationMaster | null
+): SpecOption[] | null {
+  const key = group.variantAxis.masterKey;
+  if (!key || !master) return null;
+  for (const block of master.blocks)
+    for (const row of block.rows)
+      if (row.kind === 'select' && row.key === key)
+        return row.options.filter((o) => !o.requiresText);
+  return null;
+}
+
+/** The option a released code sits on, matched on the value it was named for. */
+export function variantOptionFor(
+  group: ItemGroup,
+  master: DecodificationMaster | null,
+  variantValue: string
+): SpecOption | null {
+  const opts = variantOptions(group, master);
+  if (!opts) return null;
+  const v = variantValue.trim().toLowerCase();
+  return (
+    opts.find((o) => o.label.trim().toLowerCase() === v) ??
+    opts.find((o) => o.label.toLowerCase().startsWith(v)) ??
+    null
   );
 }
 
@@ -80,9 +122,10 @@ export function groupHasItemCodes(groupId: string, codes: ItemCode[]): boolean {
 }
 
 /**
- * Resolve a detected product family and size to a finished-good item code —
- * the item-master half of enquiry mapping. Size is compared by nominal bore, so
- * an enquiry saying "100 NB" matches a code catalogued as DN100.
+ * Resolve a detected product family and variant to a finished-good item code —
+ * the item-master half of enquiry mapping. When the family is catalogued on
+ * size the comparison is by nominal bore, so an enquiry saying "100 NB" matches
+ * a code catalogued as DN100; on any other axis the value is matched literally.
  */
 export function resolveItemCode(
   groups: ItemGroup[],
@@ -115,18 +158,28 @@ export function resolveItemCode(
   if (!inGroup.length)
     return { code: null, group, reason: `${group.name} has no finished-good codes released yet.` };
 
+  const axis = group.variantAxis;
   if (!query.size)
-    return { code: null, group, reason: `${group.name} matched, but no size was given.` };
+    return {
+      code: null,
+      group,
+      reason: `${group.name} matched, but no ${axis.label.toLowerCase()} was given.`,
+    };
 
-  const hit = inGroup.find((c) => sameNominalSize(c.size, query.size as string));
+  const wanted = query.size.trim().toLowerCase();
+  const hit = inGroup.find((c) =>
+    axis.kind === 'size'
+      ? sameNominalSize(c.variantValue, query.size as string)
+      : c.variantValue.trim().toLowerCase() === wanted
+  );
   if (!hit)
     return {
       code: null,
       group,
-      reason: `${group.name} has no code for size ${query.size}. Released: ${inGroup
-        .map((c) => c.size)
+      reason: `${group.name} has no code for ${axis.label.toLowerCase()} ${query.size}. Released: ${inGroup
+        .map((c) => c.variantValue)
         .join(', ')}.`,
     };
 
-  return { code: hit, group, reason: `Matched on ${group.name} + ${hit.size}.` };
+  return { code: hit, group, reason: `Matched on ${group.name} + ${hit.variantValue}.` };
 }

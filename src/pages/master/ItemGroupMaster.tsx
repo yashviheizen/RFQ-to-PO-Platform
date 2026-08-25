@@ -18,13 +18,14 @@ import {
   type FilterChip,
 } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
-import type { ItemGroup } from '@/types';
+import type { DecodificationMaster, ItemGroup } from '@/types';
 import { groupHasItemCodes, isPrefixTaken, nextItemCode } from '@/lib/itemCoding';
 import { downloadCSV } from '@/lib/format';
 import { NewProductFamily } from './NewProductFamily';
 import { FamilyOverview } from './FamilyOverview';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import { IconBtn } from './ItemMaster';
+import { VariantAxisFields } from './VariantAxisFields';
 
 const emptyGroup = (): ItemGroup => ({
   id: '',
@@ -34,6 +35,7 @@ const emptyGroup = (): ItemGroup => ({
   modelPrefix: '',
   nextSequence: 1,
   decodificationMasterId: null,
+  variantAxis: { label: 'Line Size', kind: 'size', sizeStandard: 'DN' },
   active: true,
 });
 
@@ -325,6 +327,7 @@ export default function ItemGroupMaster() {
         isNew={isNew}
         categories={itemCategories.map((c) => ({ value: c.id, label: c.name }))}
         groups={itemGroups}
+        masters={decodificationMasters}
         locked={editing ? groupHasItemCodes(editing.id, itemCodes) : false}
         onClose={() => setEditing(null)}
         onSave={(g) => {
@@ -346,6 +349,7 @@ function GroupFormModal({
   isNew,
   categories,
   groups,
+  masters,
   locked,
   onClose,
   onSave,
@@ -354,6 +358,7 @@ function GroupFormModal({
   isNew: boolean;
   categories: { value: string; label: string }[];
   groups: ItemGroup[];
+  masters: DecodificationMaster[];
   locked: boolean;
   onClose: () => void;
   onSave: (g: ItemGroup) => void;
@@ -463,6 +468,22 @@ function GroupFormModal({
             Head of the decodification number built on a quotation line.
           </p>
         </div>
+        <div className="sm:col-span-2">
+          <h4 className="mb-1 text-sm font-semibold text-surface-800">Item code variants</h4>
+          <p className="mb-3 text-xs text-surface-500">
+            What makes one item code in this family different from another. Every code
+            released here is stamped on this factor, and its name is built from it.
+          </p>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <VariantAxisFields
+              value={form.variantAxis}
+              master={masters.find((m) => m.id === form.decodificationMasterId) ?? null}
+              locked={!isNew && locked}
+              onChange={(v) => set('variantAxis', v)}
+            />
+          </div>
+        </div>
+
         <div className="flex items-end pb-1">
           <Toggle
             checked={form.active}

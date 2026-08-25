@@ -21,9 +21,16 @@ import {
 } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { UNITS } from '@/lib/labels';
-import type { GoodsType, ItemCode, ItemGroup } from '@/types';
-import { describeSize } from '@/lib/size';
-import { canReleaseItemCode, isSizeTaken, nextItemCode, resolveItemCode } from '@/lib/itemCoding';
+import type { DecodificationMaster, GoodsType, ItemCode, ItemGroup } from '@/types';
+import { describeVariant } from '@/lib/size';
+import {
+  canReleaseItemCode,
+  composeItemName,
+  isVariantTaken,
+  nextItemCode,
+  resolveItemCode,
+  variantOptions,
+} from '@/lib/itemCoding';
 import { classNames, downloadCSV, formatINR } from '@/lib/format';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import { NewProductFamily } from './NewProductFamily';
@@ -33,7 +40,7 @@ import { FamilyOverview } from './FamilyOverview';
 // assigns them from the group's prefix and sequence (invariant R3).
 interface ItemCodeDraft {
   itemGroupId: string;
-  size: string;
+  variantValue: string;
   goodsType: GoodsType;
   name: string;
   hsnCode: string;
@@ -44,7 +51,7 @@ interface ItemCodeDraft {
 
 const emptyDraft = (): ItemCodeDraft => ({
   itemGroupId: '',
-  size: '',
+  variantValue: '',
   goodsType: 'finished',
   name: '',
   hsnCode: '',
@@ -133,7 +140,7 @@ export default function ItemMaster() {
       if (goods && it.goodsType !== goods) return false;
       if (status === 'active' && !it.active) return false;
       if (status === 'inactive' && it.active) return false;
-      if (s && !`${it.code} ${it.name} ${it.hsnCode} ${it.size}`.toLowerCase().includes(s))
+      if (s && !`${it.code} ${it.name} ${it.hsnCode} ${it.variantValue}`.toLowerCase().includes(s))
         return false;
       return true;
     });
@@ -175,12 +182,13 @@ export default function ItemMaster() {
   };
 
   const exportCSV = () => {
-    const header = ['Item Code', 'Item Name', 'Item Group', 'Size', 'Goods Type', 'HSN Code', 'Unit', 'Unit Price', 'Status'];
+    const header = ['Item Code', 'Item Name', 'Item Group', 'Variant', 'Axis', 'Goods Type', 'HSN Code', 'Unit', 'Unit Price', 'Status'];
     const rows = filtered.map((it) => [
       it.code,
       it.name,
       groupName(it.itemGroupId),
-      it.size,
+      it.variantValue,
+      groupById.get(it.itemGroupId)?.variantAxis.label ?? '',
       it.goodsType === 'finished' ? 'Finished' : 'Semi-finished',
       it.hsnCode,
       it.unit,
@@ -230,7 +238,18 @@ export default function ItemMaster() {
         {groupName(r.itemGroupId)}
       </button>
     ) },
-    { key: 'size', header: 'Size', width: '120px', sortValue: (r) => r.size, title: (r) => describeSize(r.size), render: (r) => <span className="text-surface-700">{describeSize(r.size)}</span> },
+    { key: 'variant', header: 'Variant', width: '150px', sortValue: (r) => r.variantValue, title: (r) => {
+      const g = groupById.get(r.itemGroupId);
+      return g ? `${g.variantAxis.label}: ${describeVariant(g, r.variantValue)}` : r.variantValue;
+    }, render: (r) => {
+      const g = groupById.get(r.itemGroupId);
+      return (
+        <div className="leading-tight">
+          <div className="text-surface-700">{g ? describeVariant(g, r.variantValue) : r.variantValue}</div>
+          {g && <div className="text-[11px] text-surface-400">{g.variantAxis.label}</div>}
+        </div>
+      );
+    } },
     { key: 'goods', header: 'Goods', width: '116px', sortValue: (r) => r.goodsType, render: (r) => r.goodsType === 'finished' ? <StatusBadge tone="green" label="Finished" /> : <StatusBadge tone="amber" label="Semi-finished" /> },
     { key: 'hsn', header: 'HSN', width: '76px', render: (r) => <span className="text-surface-500">{r.hsnCode}</span> },
     { key: 'unit', header: 'Unit', width: '68px', render: (r) => r.unit },
@@ -407,7 +426,10 @@ export default function ItemMaster() {
             items={[
               { label: 'Item Code', value: viewing.code },
               { label: 'Item Group', value: groupName(viewing.itemGroupId) },
-              { label: 'Size', value: viewing.size },
+              {
+                label: groupById.get(viewing.itemGroupId)?.variantAxis.label ?? 'Variant',
+                value: viewing.variantValue,
+              },
               { label: 'HSN Code', value: viewing.hsnCode },
               { label: 'Unit', value: viewing.unit },
               { label: 'Unit Price', value: formatINR(viewing.unitPrice) },
@@ -441,6 +463,7 @@ export default function ItemMaster() {
         groups={releasableGroups}
         allGroups={itemGroups}
         masterNameOf={(id) => masterById.get(id ?? '')?.name ?? '—'}
+        masters={decodificationMasters}
         itemCodes={itemCodes}
         hsnOptions={hsn.filter((h) => h.active).map((h) => ({ value: h.code, label: `${h.code} — ${h.description.slice(0, 30)}…` }))}
         onClose={() => {
@@ -505,6 +528,7 @@ function ItemFormModal({
   groups,
   allGroups,
   masterNameOf,
+  masters,
   itemCodes,
   hsnOptions,
   onClose,
@@ -518,6 +542,7 @@ function ItemFormModal({
   groups: ItemGroup[];
   allGroups: ItemGroup[];
   masterNameOf: (id: string | null) => string;
+  masters: DecodificationMaster[];
   itemCodes: ItemCode[];
   hsnOptions: { value: string; label: string }[];
   onClose: () => void;
@@ -527,15 +552,18 @@ function ItemFormModal({
 }) {
   const [form, setForm] = useState<ItemCodeDraft>(emptyDraft());
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // The name follows the group and the variant until someone edits it.
+  const [nameEdited, setNameEdited] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setErrors({});
+    setNameEdited(!!editing);
     setForm(
       editing
         ? {
             itemGroupId: editing.itemGroupId,
-            size: editing.size,
+            variantValue: editing.variantValue,
             goodsType: editing.goodsType,
             name: editing.name,
             hsnCode: editing.hsnCode,
@@ -563,12 +591,41 @@ function ItemFormModal({
       : '—'
     : editing?.code ?? '—';
 
+  const axis = selectedGroup?.variantAxis ?? null;
+  // A group bound to a coded option group releases codes from the datasheet's
+  // own values; an unbound axis is typed.
+  const axisOptions = selectedGroup
+    ? variantOptions(
+        selectedGroup,
+        masters.find((m) => m.id === selectedGroup.decodificationMasterId) ?? null
+      )
+    : null;
+
+  const setVariant = (v: string) =>
+    setForm((f) => ({
+      ...f,
+      variantValue: v,
+      name: nameEdited || !selectedGroup ? f.name : composeItemName(selectedGroup, v),
+    }));
+
+  const setGroup = (id: string) =>
+    setForm((f) => {
+      const g = (isNew ? groups : allGroups).find((x) => x.id === id) ?? null;
+      return {
+        ...f,
+        itemGroupId: id,
+        variantValue: '',
+        name: nameEdited || !g ? f.name : '',
+      };
+    });
+
   const validate = () => {
     const e: Record<string, string> = {};
     if (!form.itemGroupId) e.itemGroupId = 'Item group is required';
-    if (!form.size.trim()) e.size = 'Size is required';
-    else if (isSizeTaken(form.itemGroupId, form.size, itemCodes, editing?.id))
-      e.size = 'This size already has an item code in this group';
+    const axisLabel = axis?.label ?? 'Variant';
+    if (!form.variantValue.trim()) e.variantValue = `${axisLabel} is required`;
+    else if (isVariantTaken(form.itemGroupId, form.variantValue, itemCodes, editing?.id))
+      e.variantValue = `This ${axisLabel.toLowerCase()} already has an item code in this group`;
     if (!form.name.trim()) e.name = 'Item name is required';
     if (!form.hsnCode.trim()) e.hsnCode = 'HSN code is required';
     if (form.unitPrice <= 0) e.unitPrice = 'Unit price must be greater than 0';
@@ -585,7 +642,7 @@ function ItemFormModal({
         onRelease({
           itemGroupId: form.itemGroupId,
           decodificationMasterId: selectedGroup.decodificationMasterId,
-          size: form.size.trim(),
+          variantValue: form.variantValue.trim(),
           goodsType: form.goodsType,
           name: form.name.trim(),
           hsnCode: form.hsnCode,
@@ -600,7 +657,7 @@ function ItemFormModal({
     // id, code, itemGroupId and decodificationMasterId are immutable on edit.
     const updated: ItemCode = {
       ...editing,
-      size: form.size.trim(),
+      variantValue: form.variantValue.trim(),
       goodsType: form.goodsType,
       name: form.name.trim(),
       hsnCode: form.hsnCode,
@@ -649,7 +706,7 @@ function ItemFormModal({
               label: `${g.name} (${g.prefix})`,
             }))}
             placeholder="Select a product family…"
-            onChange={(e) => set('itemGroupId', e.target.value)}
+            onChange={(e) => setGroup(e.target.value)}
           />
 
           {selectedGroup && (
@@ -672,14 +729,27 @@ function ItemFormModal({
             </div>
           )}
 
-          <TextField
-            label="Size"
-            required
-            value={form.size}
-            error={errors.size}
-            onChange={(e) => set('size', e.target.value)}
-            placeholder="e.g. DN50"
-          />
+          {axisOptions ? (
+            <SelectField
+              label={axis?.label ?? 'Variant'}
+              required
+              value={form.variantValue}
+              error={errors.variantValue}
+              onChange={(e) => setVariant(e.target.value)}
+              options={axisOptions.map((o) => ({ value: o.label, label: `${o.code} — ${o.label}` }))}
+              placeholder={`Select ${(axis?.label ?? 'variant').toLowerCase()}…`}
+              hint="From this family's datasheet"
+            />
+          ) : (
+            <TextField
+              label={axis?.label ?? 'Variant'}
+              required
+              value={form.variantValue}
+              error={errors.variantValue}
+              onChange={(e) => setVariant(e.target.value)}
+              placeholder={axis?.kind === 'size' ? 'e.g. DN50' : 'e.g. 0 to 50 Bar'}
+            />
+          )}
           <SelectField
             label="Goods type"
             required
@@ -703,8 +773,18 @@ function ItemFormModal({
             required
             value={form.name}
             error={errors.name}
-            onChange={(e) => set('name', e.target.value)}
-            placeholder="Full item description"
+            onChange={(e) => {
+              setNameEdited(true);
+              set('name', e.target.value);
+            }}
+            placeholder={
+              selectedGroup ? composeItemName(selectedGroup, form.variantValue || '…') : 'Full item description'
+            }
+            hint={
+              nameEdited
+                ? 'Edited by hand — no longer follows the group and variant.'
+                : `Composed from the group name and ${(axis?.label ?? 'variant').toLowerCase()}.`
+            }
           />
           <SelectField
             label="HSN Code"

@@ -71,18 +71,75 @@ ORIFICE_SPLIT = [
 ORIFICE_SIZES = ["15 NB", "25 NB", "40 NB", "50 NB", "80 NB", "100 NB", "150 NB",
                  "200 NB", "250 NB", "300 NB", "400 NB", "500 NB", "600 NB"]
 
+# The axis each family catalogues its variants on, named exactly as the sheet
+# names it. Where the sheet enumerates the axis as a CODED option group, item
+# codes are released from those options and the group binds to that row.
+#
+# A free-text operating condition is never an axis. 'Flow Range (Min./Max.)'
+# and 'Measuring Range' state the customer's duty, and the review was explicit
+# that a duty must not pick an item code; PRESSURE RANGE TYPE and SENSOR RANGE
+# are different things -- coded, stocked product variants.
+VARIANT_AXIS = {
+    "Ultrasonic flwometer - Clamp on type": ("SENSOR SIZE", "size"),
+    "Metal tube rotameter": ("F/F LENGTH", "length"),
+    "Reflex level gauge": ("MAIN CHAMBER SIZE", "size"),
+    "Transparent level gauge": ("MAIN CHAMBER SIZE", "size"),
+    "Float & board level inidcator": ("PROCESS CONNECTION SIZE", "size"),
+    "Displacer type level switch": ("NO. OF SET POINTS", "count"),
+    "Top mounted level switch": ("FLOAT SIZES", "size"),
+    "Side mounted level switch": ("FLOAT SIZES", "size"),
+    "Ultrasonic level transmitter": ("SENSOR RANGE", "range"),
+    "Radar level transmitter": ("SENSOR RANGE", "range"),
+    "Hydrostatic level transmitter": ("SENSOR RANGE", "range"),
+    "Differential pressure transmitter": ("PRESSURE RANGE SELECTION", "range"),
+    "Smart pressure transmitter": ("PRESSURE RANGE TYPE", "range"),
+    "Miniature pressure transmitter": ("PRESSURE RANGE TYPE", "range"),
+}
+
+# Families whose sheet does not enumerate an axis are catalogued on line size,
+# which the sheet leaves as free text. These released sizes are prototype seed,
+# not workbook data.
 SIZES_BY_CATEGORY = {
     "Flow Meters": ["DN25", "DN50", "DN80", "DN100"],
     "Rotameters": ["DN15", "DN25", "DN50"],
     "Level indicator": ["500 mm", "1000 mm", "1500 mm"],
     "Switches": ["1/2\" NPT", "3/4\" NPT", "1\" NPT"],
-    # Process connection sizes. Measuring range is NOT a size -- it already
-    # lives in each master as SENSOR RANGE / PRESSURE RANGE TYPE, and the
-    # review was explicit that range must not drive item-code selection.
     "Level transmitter": ["1 1/2\" NPT", "DN80", "DN100"],
     "Pressure transmitter": ["1/2\" NPT", "3/4\" NPT", "DN25"],
     "Sight glass": ["DN25", "DN50", "DN80"],
 }
+
+SIZE_STD_RE = [
+    (re.compile(r"^DN", re.I), "DN"),
+    (re.compile(r"\bNB\b", re.I), "NB"),
+    (re.compile(r"NPT|BSP|\"", re.I), "THREAD"),
+    (re.compile(r"\bmm\b|\bMTR", re.I), "LENGTH"),
+]
+
+
+def size_standard(values):
+    """How this family writes its sizes, from the values themselves."""
+    for rx, std in SIZE_STD_RE:
+        if any(rx.search(v) for v in values):
+            return std
+    return "OTHER"
+
+
+# The catalogued value, with the sheet's qualifying prose trimmed off:
+# 'Small: 15NB to 100NB' -> 'Small', '40 X 40 only PP' -> '40 X 40'. A hyphen
+# ends the value only when prose follows it — '0.6 KPA - 6 Kpa' is one range,
+# not a value plus a caveat.
+RANGE_TAIL_RE = re.compile(r"^[\d.]+\s*[A-Za-z]{0,4}\.?$")
+HYPHEN_SPLIT_RE = re.compile(r"^(.+?)\s+-\s+(.+)$")
+
+
+def variant_value(label):
+    s = re.split(r"\s+only\s+", label, maxsplit=1, flags=re.I)[0].strip()
+    s = s.split(":", 1)[0].strip()
+    m = HYPHEN_SPLIT_RE.match(s)
+    if m and not RANGE_TAIL_RE.match(m.group(2).strip()):
+        s = m.group(1).strip()
+    return s or label
 
 HSN_BY_CATEGORY = {
     "Flow Meters": "9026", "Rotameters": "9026", "Level indicator": "9026",
@@ -166,10 +223,19 @@ def is_header(label, value):
     return bool(label) and label == label.upper() and not value and len(label) > 3
 
 
+# Most option codes are alphanumeric ('WP3', 'FS1'), but the size groups are
+# coded by the size itself — MAIN CHAMBER SIZE runs 38 / 45, PROCESS CONNECTION
+# SIZE runs 1 / 1.5 / 2.
+NUMERIC_CODE_RE = re.compile(r"^\d+(\.\d+)?$")
+
+
 def is_code_token(label):
-    return bool(label) and len(label) <= 10 and bool(
+    if not label or len(label) > 10 or label.endswith("."):
+        return False
+    return bool(
         re.match(r"^[A-Za-z][A-Za-z0-9 ()/.\-]{0,9}$", label)
-    ) and not label.endswith(".")
+        or NUMERIC_CODE_RE.match(label)
+    )
 
 
 def read_rows(ws, off):
@@ -379,6 +445,8 @@ def main():
                     "prefix": spec["prefix"], "modelPrefix": f"FMIPL-{spec['prefix']}-",
                     "nextSequence": len(ORIFICE_SIZES) + 1,
                     "decodificationMasterId": mid,
+                    "variantAxis": {"label": "Line Size", "kind": "size",
+                                    "sizeStandard": "NB"},
                     "companionGroupId": spec["companion"],
                     "companionLabel": spec["label"],
                     "matchSizeWithCompanion": True,
@@ -389,7 +457,7 @@ def main():
                     codes.append({
                         "id": f"itc-{spec['slug']}-{n}",
                         "itemGroupId": gid, "decodificationMasterId": mid,
-                        "code": f"{spec['prefix']}-{n:04d}", "size": size,
+                        "code": f"{spec['prefix']}-{n:04d}", "variantValue": size,
                         "goodsType": "finished",
                         "name": f"{spec['name']} {size}",
                         "hsnCode": "9026", "unit": "Nos",
@@ -412,25 +480,45 @@ def main():
             })
 
         abbr = PREFIXES.get(fam, "".join(w[0] for w in fam.split())[:4].upper())
-        sizes = SIZES_BY_CATEGORY.get(cat_name, ["Standard"]) if master_id else []
+
+        # Prefer the axis the sheet itself enumerates; fall back to line size.
+        axis_label, axis_kind = VARIANT_AXIS.get(fam, ("Line Size", "size"))
+        axis = {"label": axis_label.title() if axis_label.isupper() else axis_label,
+                "kind": axis_kind}
+        variants = []
+        if master_id:
+            row = next(
+                (r for b in masters[-1]["blocks"] for r in b["rows"]
+                 if r["kind"] == "select" and r["label"].upper() == axis_label.upper()),
+                None,
+            )
+            if row:
+                axis["masterKey"] = row["key"]
+                variants = [variant_value(o["label"]) for o in row["options"]
+                            if not o.get("requiresText")]
+            else:
+                variants = SIZES_BY_CATEGORY.get(cat_name, ["Standard"])
+        if axis_kind == "size" and variants:
+            axis["sizeStandard"] = size_standard(variants)
 
         groups.append({
             "id": gid, "categoryId": cat_ids[cat_name], "name": fam,
             "prefix": abbr,
             "modelPrefix": authored or f"FMIPL-{abbr}-",
-            "nextSequence": len(sizes) + 1,
+            "nextSequence": len(variants) + 1,
             "decodificationMasterId": master_id,
+            "variantAxis": axis,
             "active": True,
         })
 
-        for n, size in enumerate(sizes, start=1):
+        for n, variant in enumerate(variants, start=1):
             seq_counter += 1
             codes.append({
                 "id": f"itc-{slug(fam)}-{n}",
                 "itemGroupId": gid, "decodificationMasterId": master_id,
-                "code": f"{abbr}-{n:04d}", "size": size,
+                "code": f"{abbr}-{n:04d}", "variantValue": variant,
                 "goodsType": "finished",
-                "name": f"{fam} {size}",
+                "name": f"{fam} {variant}",
                 "hsnCode": HSN_BY_CATEGORY.get(cat_name, "9026"),
                 "unit": "Nos",
                 "unitPrice": BASE_PRICE.get(cat_name, 20000) + n * 4300,
@@ -471,6 +559,8 @@ def main():
     print(f"custom(mention) opts  : {n_req}")
     print(f"component options     : {n_comp}")
     print(f"  attribute rows      : {n_attr}")
+    print(f"axis from datasheet   : {sum(1 for g in groups if g['variantAxis'].get('masterKey'))}"
+          f"  (rest catalogue on line size)")
     print(f"defaults marked       : {sum(1 for m in masters for b in m['blocks'] for r in b['rows'] if r['kind'] in ('select','components') for o in r['options'] if o['isDefault'])}")
 
 

@@ -1,4 +1,4 @@
-import { composeModelNo } from '@/lib/itemCoding';
+import { composeModelNo, variantOptionFor } from '@/lib/itemCoding';
 import type {
   ComponentOption,
   DecodificationMaster,
@@ -119,7 +119,8 @@ export function activeRules(
 
 export function initLineDecodification(
   group: ItemGroup,
-  master: DecodificationMaster
+  master: DecodificationMaster,
+  item?: ItemCode | null
 ): LineDecodification {
   let values = applyDefaults(master);
   // Seed defaults must satisfy the conditional rules too, or a line would open
@@ -128,6 +129,11 @@ export function initLineDecodification(
     const res = applyRulesOnChange(master, values, rule.whenKey);
     values = res.values;
   }
+  // The item code already fixes its group's axis — a code for 0 to 50 Bar must
+  // not open showing the master's default range.
+  const pinned = item ? variantOptionFor(group, master, item.variantValue) : null;
+  if (pinned && group.variantAxis.masterKey)
+    values = { ...values, [group.variantAxis.masterKey]: { optionCode: pinned.code } };
   const components = defaultComponents(master);
   return {
     masterId: master.id,

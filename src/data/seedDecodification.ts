@@ -24,7 +24,7 @@ export function seedDecodification(item: ItemCode): {
   const group = groupById.get(item.itemGroupId);
   const master = masterById.get(item.decodificationMasterId);
   if (!group || !master) return {};
-  const decodification = initLineDecodification(group, master);
+  const decodification = initLineDecodification(group, master, item);
   return { decodification, technical: toItemTechnical(master, decodification) };
 }
 

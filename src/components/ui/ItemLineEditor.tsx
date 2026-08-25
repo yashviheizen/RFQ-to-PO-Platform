@@ -90,7 +90,7 @@ export function ItemLineEditor({
       (c) =>
         c.itemGroupId === g.companionGroupId &&
         (c.active || c.id === line.companionItemId) &&
-        (!g.matchSizeWithCompanion || !cat || sameNominalSize(c.size, cat.size))
+        (!g.matchSizeWithCompanion || !cat || sameNominalSize(c.variantValue, cat.variantValue))
     );
   };
 
@@ -132,7 +132,7 @@ export function ItemLineEditor({
     patch.companionItemCode = undefined;
     patch.companionName = undefined;
     if (group && master) {
-      const dec = initLineDecodification(group, master);
+      const dec = initLineDecodification(group, master, cat);
       patch.decodification = dec;
       patch.technical = toItemTechnical(master, dec);
     } else if (line && !line.technical) {
@@ -475,6 +475,7 @@ function ItemDetailPanel({
             group={group}
             master={master}
             value={line.decodification}
+            item={catalog.find((c) => c.id === line.itemId) ?? null}
             onChange={(next) =>
               onPatch({ decodification: next, technical: toItemTechnical(master, next) })
             }

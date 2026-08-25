@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, Plus, Trash2 } from 'lucide-react';
 import { Button, Modal, SelectField, TextField } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
-import type { DecodificationMaster, ItemCode } from '@/types';
+import type { DecodificationMaster, ItemCode, VariantAxis } from '@/types';
 import {
   blankMaster,
   cloneMasterForGroup,
@@ -11,17 +11,20 @@ import {
   templateCandidates,
 } from '@/lib/masterTemplates';
 import { formatItemCode } from '@/lib/itemCoding';
+import { VariantAxisFields } from './VariantAxisFields';
 import { classNames, formatINR } from '@/lib/format';
 import { UNITS } from '@/lib/labels';
 
-interface SizeRow {
+interface VariantRow {
   id: string;
-  size: string;
+  variantValue: string;
   name: string;
   unitPrice: number;
 }
 
-const STEPS = ['Family', 'Datasheet', 'Sizes'] as const;
+const STEPS = ['Family', 'Datasheet', 'Variants'] as const;
+
+const DEFAULT_AXIS: VariantAxis = { label: 'Line Size', kind: 'size', sizeStandard: 'DN' };
 
 /**
  * Register a family, its datasheet and its first finished-good sizes in one
@@ -55,7 +58,8 @@ export function NewProductFamily({
   const [templateId, setTemplateId] = useState('');
   const [hsnCode, setHsnCode] = useState('9026');
   const [unit, setUnit] = useState('Nos');
-  const [rows, setRows] = useState<SizeRow[]>([]);
+  const [axis, setAxis] = useState<VariantAxis>(DEFAULT_AXIS);
+  const [rows, setRows] = useState<VariantRow[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const templates = useMemo(
@@ -74,7 +78,8 @@ export function NewProductFamily({
     setTemplateId('');
     setHsnCode('9026');
     setUnit('Nos');
-    setRows([{ id: 'sz-1', size: '', name: '', unitPrice: 0 }]);
+    setAxis(DEFAULT_AXIS);
+    setRows([{ id: 'var-1', variantValue: '', name: '', unitPrice: 0 }]);
     setErrors({});
   }, [open, itemCategories]);
 
@@ -97,14 +102,16 @@ export function NewProductFamily({
     return !Object.keys(e).length;
   };
 
-  const validateSizes = () => {
+  const validateVariants = () => {
     const e: Record<string, string> = {};
-    const filled = rows.filter((r) => r.size.trim());
-    if (!filled.length) e.sizes = 'Add at least one size';
+    const low = axis.label.toLowerCase();
+    const filled = rows.filter((r) => r.variantValue.trim());
+    if (!axis.label.trim()) e.variants = 'Name the factor this family is catalogued by';
+    else if (!filled.length) e.variants = `Add at least one ${low}`;
     const seen = new Set<string>();
     for (const r of filled) {
-      const k = r.size.trim().toLowerCase();
-      if (seen.has(k)) e.sizes = `Duplicate size: ${r.size}`;
+      const k = r.variantValue.trim().toLowerCase();
+      if (seen.has(k)) e.variants = `Duplicate ${low}: ${r.variantValue}`;
       seen.add(k);
     }
     setErrors(e);
@@ -117,18 +124,18 @@ export function NewProductFamily({
   };
 
   const submit = () => {
-    if (!validateSizes()) return;
+    if (!validateVariants()) return;
     const groupId = newGroupId(cleanPrefix);
     const master: DecodificationMaster = template
       ? cloneMasterForGroup(template.master, groupId, `${name.trim()} — Datasheet`)
       : blankMaster(groupId, `${name.trim()} — Datasheet`);
 
-    const sizes = rows
-      .filter((r) => r.size.trim())
+    const variants = rows
+      .filter((r) => r.variantValue.trim())
       .map((r) => ({
-        size: r.size.trim(),
+        variantValue: r.variantValue.trim(),
         goodsType: 'finished' as const,
-        name: r.name.trim() || `${name.trim()} ${r.size.trim()}`,
+        name: r.name.trim() || `${name.trim()} ${r.variantValue.trim()}`,
         hsnCode,
         unit,
         unitPrice: r.unitPrice,
@@ -141,10 +148,11 @@ export function NewProductFamily({
         name: name.trim(),
         prefix: cleanPrefix,
         modelPrefix: effectiveModelPrefix,
+        variantAxis: { ...axis, label: axis.label.trim() },
         active: true,
       },
       master,
-      sizes,
+      variants,
     });
 
     addToast({
@@ -157,12 +165,38 @@ export function NewProductFamily({
   };
 
   const addRow = () =>
-    setRows((r) => [...r, { id: `sz-${r.length + 1}-${Date.now()}`, size: '', name: '', unitPrice: 0 }]);
-  const patchRow = (id: string, patch: Partial<SizeRow>) =>
+    setRows((r) => [
+      ...r,
+      { id: `var-${r.length + 1}-${Date.now()}`, variantValue: '', name: '', unitPrice: 0 },
+    ]);
+  const patchRow = (id: string, patch: Partial<VariantRow>) =>
     setRows((r) => r.map((x) => (x.id === id ? { ...x, ...patch } : x)));
   const removeRow = (id: string) => setRows((r) => (r.length > 1 ? r.filter((x) => x.id !== id) : r));
 
-  const filledCount = rows.filter((r) => r.size.trim()).length;
+  const filledCount = rows.filter((r) => r.variantValue.trim()).length;
+
+  // When the axis is bound to a coded option group, the datasheet already lists
+  // every value this family is made in — release one code per option.
+  const boundOptions = (() => {
+    if (!axis.masterKey || !template) return null;
+    for (const b of template.master.blocks)
+      for (const row of b.rows)
+        if (row.kind === 'select' && row.key === axis.masterKey)
+          return row.options.filter((o) => !o.requiresText);
+    return null;
+  })();
+
+  const fillFromDatasheet = () => {
+    if (!boundOptions) return;
+    setRows(
+      boundOptions.map((o, i) => ({
+        id: `var-ds-${i}`,
+        variantValue: o.label,
+        name: '',
+        unitPrice: 0,
+      }))
+    );
+  };
 
   return (
     <Modal
@@ -322,15 +356,41 @@ export function NewProductFamily({
             />
           </div>
           <p className="text-xs text-surface-500">
-            Shared by every size below. Each row becomes its own finished-good item code.
+            Shared by every row below. Each row becomes its own finished-good item code.
           </p>
+
+          <div className="rounded-lg border border-surface-200 bg-surface-50 p-3">
+            <h4 className="mb-1 text-sm font-semibold text-surface-800">Catalogued by</h4>
+            <p className="mb-3 text-xs text-surface-500">
+              What separates one code in this family from another. Most families release
+              one code per line size, but a pressure transmitter is catalogued by pressure
+              range and a displacer switch by its number of set points.
+            </p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <VariantAxisFields
+                value={axis}
+                master={template?.master ?? null}
+                onChange={setAxis}
+              />
+            </div>
+            {boundOptions && (
+              <div className="mt-3 flex items-center justify-between gap-3 border-t border-surface-200 pt-3">
+                <span className="text-xs text-surface-600">
+                  The datasheet lists {boundOptions.length} values on this axis.
+                </span>
+                <Button size="sm" variant="secondary" onClick={fillFromDatasheet}>
+                  Release all {boundOptions.length} from datasheet
+                </Button>
+              </div>
+            )}
+          </div>
 
           <div className="overflow-hidden rounded-lg border border-surface-200">
             <table className="w-full text-sm">
               <thead className="bg-surface-50 text-xs uppercase tracking-wide text-surface-500">
                 <tr>
                   <th className="w-28 px-2 py-2 text-left">Code</th>
-                  <th className="w-32 px-2 py-2 text-left">Size</th>
+                  <th className="w-40 px-2 py-2 text-left">{axis.label || 'Variant'}</th>
                   <th className="px-2 py-2 text-left">Name (optional)</th>
                   <th className="w-32 px-2 py-2 text-right">Unit Price</th>
                   <th className="w-8" />
@@ -343,17 +403,36 @@ export function NewProductFamily({
                       {cleanPrefix ? formatItemCode(cleanPrefix, i + 1) : '—'}
                     </td>
                     <td className="px-2 py-1.5">
-                      <input
-                        className="input h-8"
-                        placeholder="DN50"
-                        value={r.size}
-                        onChange={(e) => patchRow(r.id, { size: e.target.value })}
-                      />
+                      {boundOptions ? (
+                        <select
+                          className="input h-8"
+                          value={r.variantValue}
+                          onChange={(e) => patchRow(r.id, { variantValue: e.target.value })}
+                        >
+                          <option value="">Select…</option>
+                          {boundOptions.map((o) => (
+                            <option key={o.code} value={o.label}>
+                              {o.code} — {o.label}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          className="input h-8"
+                          placeholder={axis.kind === 'size' ? 'DN50' : '0 to 50 Bar'}
+                          value={r.variantValue}
+                          onChange={(e) => patchRow(r.id, { variantValue: e.target.value })}
+                        />
+                      )}
                     </td>
                     <td className="px-2 py-1.5">
                       <input
                         className="input h-8"
-                        placeholder={r.size ? `${name || 'Family'} ${r.size}` : 'Auto from family + size'}
+                        placeholder={
+                          r.variantValue
+                            ? `${name || 'Family'} ${r.variantValue}`
+                            : `Auto from family + ${(axis.label || 'variant').toLowerCase()}`
+                        }
                         value={r.name}
                         onChange={(e) => patchRow(r.id, { name: e.target.value })}
                       />
@@ -382,15 +461,16 @@ export function NewProductFamily({
             </table>
           </div>
 
-          {errors.sizes && <p className="text-sm text-red-600">{errors.sizes}</p>}
+          {errors.variants && <p className="text-sm text-red-600">{errors.variants}</p>}
 
           <div className="flex items-center justify-between">
             <Button size="sm" variant="secondary" onClick={addRow}>
-              <Plus className="mr-1 h-3 w-3" /> Add size
+              <Plus className="mr-1 h-3 w-3" /> Add {(axis.label || 'variant').toLowerCase()}
             </Button>
             <span className="text-xs text-surface-500">
-              {filledCount} size{filledCount === 1 ? '' : 's'} ·{' '}
-              {formatINR(rows.reduce((n, r) => n + (r.size.trim() ? r.unitPrice : 0), 0))} total list
+              {filledCount} code{filledCount === 1 ? '' : 's'} ·{' '}
+              {formatINR(rows.reduce((n, r) => n + (r.variantValue.trim() ? r.unitPrice : 0), 0))} total
+              list
             </span>
           </div>
         </div>

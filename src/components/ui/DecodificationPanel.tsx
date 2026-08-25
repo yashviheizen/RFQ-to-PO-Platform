@@ -6,6 +6,7 @@ import type {
   LineDecodification,
   SpecValue,
 } from '@/types';
+import { Lock } from 'lucide-react';
 import {
   activeRules,
   applyRulesOnChange,
@@ -30,13 +31,19 @@ export function DecodificationPanel({
   value,
   onChange,
   readOnly,
+  item,
 }: {
   group: ItemGroup;
   master: DecodificationMaster;
   value: LineDecodification;
   onChange: (next: LineDecodification) => void;
   readOnly?: boolean;
+  /** The item code this line was picked from; it pins the group's axis. */
+  item?: ItemCode | null;
 }) {
+  // The axis is settled by the item code — a code for 0 to 50 Bar cannot carry
+  // a line that says 400 Bar. Changing it means picking a different code.
+  const pinnedKey = item ? group.variantAxis.masterKey : undefined;
   const setValue = (key: string, patch: SpecValue) => {
     const merged = { ...value.values, [key]: { ...value.values[key], ...patch } };
     // A change can drive another field's default (cage MOC decides scale MOC).
@@ -91,7 +98,7 @@ export function DecodificationPanel({
             <Button
               size="sm"
               variant="secondary"
-              onClick={() => onChange(initLineDecodification(group, master))}
+              onClick={() => onChange(initLineDecodification(group, master, item))}
             >
               Refresh from master
             </Button>
@@ -256,12 +263,21 @@ export function DecodificationPanel({
             const selected = row.options.find(
               (o) => o.code === value.values[row.key]?.optionCode
             );
+            const pinned = row.key === pinnedKey;
             return (
               <div key={row.id} className="mb-2">
                 <label className="block">
-                  <span className="mb-0.5 block text-xs text-surface-600">{row.label}</span>
+                  <span className="mb-0.5 flex items-center gap-1 text-xs text-surface-600">
+                    {row.label}
+                    {pinned && (
+                      <span className="inline-flex items-center gap-0.5 text-[11px] text-surface-400">
+                        <Lock className="h-3 w-3" />
+                        set by {item?.code}
+                      </span>
+                    )}
+                  </span>
                   <select
-                    disabled={readOnly}
+                    disabled={readOnly || pinned}
                     className="input h-8 text-sm"
                     value={value.values[row.key]?.optionCode ?? ''}
                     onChange={(e) => setValue(row.key, { optionCode: e.target.value, text: '' })}
@@ -274,6 +290,12 @@ export function DecodificationPanel({
                     ))}
                   </select>
                 </label>
+                {pinned && (
+                  <p className="mt-1 text-[11px] text-surface-500">
+                    {group.variantAxis.label} is fixed by the item code. Pick a different
+                    code in this family to change it.
+                  </p>
+                )}
                 {selected?.requiresText && (
                   <input
                     disabled={readOnly}

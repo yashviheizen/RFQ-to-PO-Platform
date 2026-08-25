@@ -10,6 +10,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-EMFM-",
     "nextSequence": 5,
     "decodificationMasterId": "idec-electromagnetic-flowmeter",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "DN"
+    },
     "active": true
   },
   {
@@ -20,6 +25,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-VTFM-",
     "nextSequence": 5,
     "decodificationMasterId": "idec-vortex-flowmeter",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "DN"
+    },
     "active": true
   },
   {
@@ -30,6 +40,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-DOGM-",
     "nextSequence": 5,
     "decodificationMasterId": "idec-digital-oval-gear-flow-meter",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "DN"
+    },
     "active": true
   },
   {
@@ -40,6 +55,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-TBFM-",
     "nextSequence": 5,
     "decodificationMasterId": "idec-turbine-flowmeter",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "DN"
+    },
     "active": true
   },
   {
@@ -48,8 +68,14 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "name": "Ultrasonic flwometer - Clamp on type",
     "prefix": "USFC",
     "modelPrefix": "FMIPL-USFC-",
-    "nextSequence": 5,
+    "nextSequence": 4,
     "decodificationMasterId": "idec-ultrasonic-flwometer-clamp-on-type",
+    "variantAxis": {
+      "label": "Sensor Size",
+      "kind": "size",
+      "masterKey": "sensor-size",
+      "sizeStandard": "OTHER"
+    },
     "active": true
   },
   {
@@ -60,6 +86,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-USFP-",
     "nextSequence": 5,
     "decodificationMasterId": "idec-ultrasonic-flwometer-portable-type",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "DN"
+    },
     "active": true
   },
   {
@@ -70,6 +101,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-USFI-",
     "nextSequence": 5,
     "decodificationMasterId": "idec-ultrasonic-flwometer-insertion-type",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "DN"
+    },
     "active": true
   },
   {
@@ -80,6 +116,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-OCFM-",
     "nextSequence": 5,
     "decodificationMasterId": "idec-open-channel-flowmeter",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "DN"
+    },
     "active": true
   },
   {
@@ -90,6 +131,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-ORFP-",
     "nextSequence": 14,
     "decodificationMasterId": "idec-orifice-plate",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "NB"
+    },
     "companionGroupId": "igrp-orf-flange-assembly",
     "companionLabel": "Flange assembly",
     "matchSizeWithCompanion": true,
@@ -104,6 +150,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-ORFA-",
     "nextSequence": 14,
     "decodificationMasterId": "idec-orf-flange-assembly",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "NB"
+    },
     "companionGroupId": "igrp-orifice-plate",
     "companionLabel": "Orifice plate",
     "matchSizeWithCompanion": true,
@@ -118,6 +169,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-GTRM-",
     "nextSequence": 4,
     "decodificationMasterId": "idec-glass-tube-rotameter",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "DN"
+    },
     "active": true
   },
   {
@@ -126,8 +182,13 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "name": "Metal tube rotameter",
     "prefix": "MTRM",
     "modelPrefix": "FMIPL-MTRM-",
-    "nextSequence": 4,
+    "nextSequence": 3,
     "decodificationMasterId": "idec-metal-tube-rotameter",
+    "variantAxis": {
+      "label": "F/F Length",
+      "kind": "length",
+      "masterKey": "f-f-length"
+    },
     "active": true
   },
   {
@@ -138,6 +199,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-ABRM-",
     "nextSequence": 4,
     "decodificationMasterId": "idec-acrylic-body-rotameter",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "DN"
+    },
     "active": true
   },
   {
@@ -148,6 +214,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-BGRM-",
     "nextSequence": 4,
     "decodificationMasterId": "idec-by-pass-glass-tube-rotameter",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "DN"
+    },
     "active": true
   },
   {
@@ -158,6 +229,10 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-TGRM-",
     "nextSequence": 1,
     "decodificationMasterId": null,
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size"
+    },
     "active": true
   },
   {
@@ -168,6 +243,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-BMRM-",
     "nextSequence": 4,
     "decodificationMasterId": "idec-by-pass-metal-tube-rotameter",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "DN"
+    },
     "active": true
   },
   {
@@ -178,6 +258,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-TBLI-",
     "nextSequence": 4,
     "decodificationMasterId": "idec-tubular-level-indicator",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "LENGTH"
+    },
     "active": true
   },
   {
@@ -188,6 +273,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-SMLI-",
     "nextSequence": 4,
     "decodificationMasterId": "idec-side-mounted-magnetic-level-indicator",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "LENGTH"
+    },
     "active": true
   },
   {
@@ -198,6 +288,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-TMLI-",
     "nextSequence": 4,
     "decodificationMasterId": "idec-top-mounted-magnetic-level-indicator",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "LENGTH"
+    },
     "active": true
   },
   {
@@ -208,6 +303,12 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-RXLG-",
     "nextSequence": 4,
     "decodificationMasterId": "idec-reflex-level-gauge",
+    "variantAxis": {
+      "label": "Main Chamber Size",
+      "kind": "size",
+      "masterKey": "main-chamber-size",
+      "sizeStandard": "OTHER"
+    },
     "active": true
   },
   {
@@ -216,8 +317,14 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "name": "Transparent level gauge",
     "prefix": "TPLG",
     "modelPrefix": "FMIPL-TPLG-",
-    "nextSequence": 4,
+    "nextSequence": 3,
     "decodificationMasterId": "idec-transparent-level-gauge",
+    "variantAxis": {
+      "label": "Main Chamber Size",
+      "kind": "size",
+      "masterKey": "main-chamber-size",
+      "sizeStandard": "OTHER"
+    },
     "active": true
   },
   {
@@ -228,6 +335,12 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-FBLI-",
     "nextSequence": 4,
     "decodificationMasterId": "idec-float-board-level-inidcator",
+    "variantAxis": {
+      "label": "Process Connection Size",
+      "kind": "size",
+      "masterKey": "process-connection-size",
+      "sizeStandard": "THREAD"
+    },
     "active": true
   },
   {
@@ -236,8 +349,13 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "name": "Displacer type level switch",
     "prefix": "DPLS",
     "modelPrefix": "FMIPL-DPLS-",
-    "nextSequence": 4,
+    "nextSequence": 5,
     "decodificationMasterId": "idec-displacer-type-level-switch",
+    "variantAxis": {
+      "label": "No. Of Set Points",
+      "kind": "count",
+      "masterKey": "no-of-set-points"
+    },
     "active": true
   },
   {
@@ -246,8 +364,14 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "name": "Top mounted level switch",
     "prefix": "TMLS",
     "modelPrefix": "FMIPL-TMLS-",
-    "nextSequence": 4,
+    "nextSequence": 3,
     "decodificationMasterId": "idec-top-mounted-level-switch",
+    "variantAxis": {
+      "label": "Float Sizes",
+      "kind": "size",
+      "masterKey": "float-sizes",
+      "sizeStandard": "OTHER"
+    },
     "active": true
   },
   {
@@ -256,8 +380,14 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "name": "Side mounted level switch",
     "prefix": "SMLS",
     "modelPrefix": "FMIPL-SMLS-",
-    "nextSequence": 4,
+    "nextSequence": 3,
     "decodificationMasterId": "idec-side-mounted-level-switch",
+    "variantAxis": {
+      "label": "Float Sizes",
+      "kind": "size",
+      "masterKey": "float-sizes",
+      "sizeStandard": "OTHER"
+    },
     "active": true
   },
   {
@@ -268,6 +398,10 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-CFLS-",
     "nextSequence": 1,
     "decodificationMasterId": null,
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size"
+    },
     "active": true
   },
   {
@@ -278,6 +412,10 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-CDLS-",
     "nextSequence": 1,
     "decodificationMasterId": null,
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size"
+    },
     "active": true
   },
   {
@@ -286,8 +424,13 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "name": "Ultrasonic level transmitter",
     "prefix": "ULT",
     "modelPrefix": "FMIPL-ULT-",
-    "nextSequence": 4,
+    "nextSequence": 5,
     "decodificationMasterId": "idec-ultrasonic-level-transmitter",
+    "variantAxis": {
+      "label": "Sensor Range",
+      "kind": "range",
+      "masterKey": "sensor-range"
+    },
     "active": true
   },
   {
@@ -296,8 +439,13 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "name": "Radar level transmitter",
     "prefix": "RLT",
     "modelPrefix": "FMIPL-RLT",
-    "nextSequence": 4,
+    "nextSequence": 5,
     "decodificationMasterId": "idec-radar-level-transmitter",
+    "variantAxis": {
+      "label": "Sensor Range",
+      "kind": "range",
+      "masterKey": "sensor-range"
+    },
     "active": true
   },
   {
@@ -306,8 +454,13 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "name": "Hydrostatic level transmitter",
     "prefix": "HLT",
     "modelPrefix": "FMIPL-HLT-",
-    "nextSequence": 4,
+    "nextSequence": 5,
     "decodificationMasterId": "idec-hydrostatic-level-transmitter",
+    "variantAxis": {
+      "label": "Sensor Range",
+      "kind": "range",
+      "masterKey": "sensor-range"
+    },
     "active": true
   },
   {
@@ -316,8 +469,13 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "name": "Differential pressure transmitter",
     "prefix": "DPT",
     "modelPrefix": "FMIPL-DPT-",
-    "nextSequence": 4,
+    "nextSequence": 6,
     "decodificationMasterId": "idec-differential-pressure-transmitter",
+    "variantAxis": {
+      "label": "Pressure Range Selection",
+      "kind": "range",
+      "masterKey": "pressure-range-selection"
+    },
     "active": true
   },
   {
@@ -326,8 +484,13 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "name": "Smart pressure transmitter",
     "prefix": "SPT",
     "modelPrefix": "FMIPL-SPT-",
-    "nextSequence": 4,
+    "nextSequence": 7,
     "decodificationMasterId": "idec-smart-pressure-transmitter",
+    "variantAxis": {
+      "label": "Pressure Range Type",
+      "kind": "range",
+      "masterKey": "pressure-range-type"
+    },
     "active": true
   },
   {
@@ -336,8 +499,13 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "name": "Miniature pressure transmitter",
     "prefix": "MPT",
     "modelPrefix": "FMIPL-MPT-",
-    "nextSequence": 4,
+    "nextSequence": 5,
     "decodificationMasterId": "idec-miniature-pressure-transmitter",
+    "variantAxis": {
+      "label": "Pressure Range Type",
+      "kind": "range",
+      "masterKey": "pressure-range-type"
+    },
     "active": true
   },
   {
@@ -348,6 +516,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-DWSG-",
     "nextSequence": 4,
     "decodificationMasterId": "idec-double-window-side-glass",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "DN"
+    },
     "active": true
   },
   {
@@ -358,6 +531,11 @@ export const ITEM_GROUPS: ItemGroup[] = [
     "modelPrefix": "FMIPL-FVSG-",
     "nextSequence": 4,
     "decodificationMasterId": "idec-full-view-side-glass",
+    "variantAxis": {
+      "label": "Line Size",
+      "kind": "size",
+      "sizeStandard": "DN"
+    },
     "active": true
   }
 ];

@@ -108,12 +108,12 @@ interface AppState {
   upsertItemCode: (c: ItemCode) => void;
   upsertProductLimitation: (l: ProductLimitation) => void;
   releaseItemCode: (draft: Omit<ItemCode, 'id' | 'code'>) => ItemCode;
-  // Registers a family, its datasheet and its first sizes in one action, so
+  // Registers a family, its datasheet and its first item codes in one action, so
   // onboarding is one task rather than three ordered visits to three pages.
   createProductFamily: (input: {
     group: Omit<ItemGroup, 'id' | 'nextSequence' | 'decodificationMasterId'>;
     master: DecodificationMaster;
-    sizes: Omit<ItemCode, 'id' | 'code' | 'itemGroupId' | 'decodificationMasterId'>[];
+    variants: Omit<ItemCode, 'id' | 'code' | 'itemGroupId' | 'decodificationMasterId'>[];
   }) => { group: ItemGroup; codes: ItemCode[] };
   upsertParty: (p: Party) => void;
   upsertHsn: (h: Hsn) => void;
@@ -326,7 +326,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (input: {
       group: Omit<ItemGroup, 'id' | 'nextSequence' | 'decodificationMasterId'>;
       master: DecodificationMaster;
-      sizes: Omit<ItemCode, 'id' | 'code' | 'itemGroupId' | 'decodificationMasterId'>[];
+      variants: Omit<ItemCode, 'id' | 'code' | 'itemGroupId' | 'decodificationMasterId'>[];
     }) => {
       const groupId = `igrp-${input.group.prefix.toLowerCase()}`;
       const master = { ...input.master, itemGroupId: groupId };
@@ -334,9 +334,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ...input.group,
         id: groupId,
         decodificationMasterId: master.id,
-        nextSequence: input.sizes.length + 1,
+        nextSequence: input.variants.length + 1,
       };
-      const codes: ItemCode[] = input.sizes.map((s, i) => ({
+      const codes: ItemCode[] = input.variants.map((s, i) => ({
         ...s,
         id: `itc-${input.group.prefix.toLowerCase()}-${i + 1}`,
         itemGroupId: groupId,

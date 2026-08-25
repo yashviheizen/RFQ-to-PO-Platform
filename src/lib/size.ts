@@ -1,4 +1,4 @@
-import type { ItemCode, SizeStandard } from '@/types';
+import type { ItemCode, ItemGroup, SizeStandard } from '@/types';
 
 // Sizes arrive in five conventions across the catalogue — DN50, 50 NB, 500 mm,
 // 1/2" NPT — and two of them measure different things. A bore and a tube length
@@ -81,5 +81,13 @@ export function codesMatchingSize(
   groupId: string,
   size: string
 ): ItemCode[] {
-  return codes.filter((c) => c.itemGroupId === groupId && sameNominalSize(c.size, size));
+  return codes.filter((c) => c.itemGroupId === groupId && sameNominalSize(c.variantValue, size));
+}
+
+/**
+ * How to show a variant. Nominal-bore expansion only makes sense on a size
+ * axis — '0 to 50 Bar' and '3 Nos.' are shown exactly as catalogued.
+ */
+export function describeVariant(group: ItemGroup, variantValue: string): string {
+  return group.variantAxis.kind === 'size' ? describeSize(variantValue) : variantValue;
 }

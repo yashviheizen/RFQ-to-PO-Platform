@@ -4,7 +4,7 @@ import { Button, Modal, StatusBadge } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import type { ItemGroup, SpecOption } from '@/types';
 import { nextItemCode } from '@/lib/itemCoding';
-import { describeSize } from '@/lib/size';
+import { describeVariant } from '@/lib/size';
 import { classNames, formatINR } from '@/lib/format';
 
 type Tab = 'items' | 'datasheet' | 'rules';
@@ -143,7 +143,7 @@ export function FamilyOverview({
                 <thead className="bg-surface-50 text-xs uppercase tracking-wide text-surface-500">
                   <tr>
                     <th className="px-3 py-2 text-left">Code</th>
-                    <th className="px-3 py-2 text-left">Size</th>
+                    <th className="px-3 py-2 text-left">{group.variantAxis.label}</th>
                     <th className="px-3 py-2 text-left">Name</th>
                     <th className="px-3 py-2 text-left">Goods</th>
                     <th className="px-3 py-2 text-right">Unit Price</th>
@@ -154,7 +154,7 @@ export function FamilyOverview({
                   {codes.map((c) => (
                     <tr key={c.id}>
                       <td className="px-3 py-1.5 font-medium text-surface-800">{c.code}</td>
-                      <td className="px-3 py-1.5 text-surface-700">{describeSize(c.size)}</td>
+                      <td className="px-3 py-1.5 text-surface-700">{describeVariant(group, c.variantValue)}</td>
                       <td className="px-3 py-1.5 text-surface-600">{c.name}</td>
                       <td className="px-3 py-1.5">
                         <StatusBadge

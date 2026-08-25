@@ -124,6 +124,31 @@ export interface ItemCategory {
   sortOrder: number;
 }
 
+/**
+ * What distinguishes one finished-good code from another inside a family.
+ * Usually line size — but the workbook catalogues a pressure transmitter by
+ * PRESSURE RANGE TYPE, a metal tube rotameter by F/F LENGTH and a displacer
+ * switch by NO. OF SET POINTS. Only DN, NB and THREAD measure a bore, so
+ * nominal-bore comparison applies to 'size' and nothing else.
+ */
+export type VariantKind = 'size' | 'length' | 'range' | 'count' | 'other';
+
+export interface VariantAxis {
+  /** Named as the family names it — 'Line Size', 'Sensor Range'. */
+  label: string;
+  kind: VariantKind;
+  /**
+   * Key of the select row in this group's master that enumerates the axis.
+   * Binding to one means codes are released from the datasheet's own options
+   * and the line's selection is pinned by the code. Only a coded option group
+   * qualifies: a free-text operating condition states the customer's duty and
+   * must never pick an item code.
+   */
+  masterKey?: string;
+  /** Only meaningful when kind is 'size'. */
+  sizeStandard?: SizeStandard;
+}
+
 export interface ItemGroup {
   id: string;
   categoryId: string;
@@ -132,6 +157,8 @@ export interface ItemGroup {
   modelPrefix: string; // 'FMIPL-VTFM-' — head of the decodification number
   nextSequence: number;
   decodificationMasterId: string | null; // null = master not yet authored
+  /** Chosen when the group is created; every code under it is stamped on it. */
+  variantAxis: VariantAxis;
   description?: string;
   // Some products are quoted as a pair on one customer line — an orifice plate
   // with its matching flange assembly. The companion is master data, not a
@@ -241,8 +268,10 @@ export interface ItemCode {
   itemGroupId: string;
   decodificationMasterId: string;
   code: string; // 'VTFM-0014' — system-generated, immutable
-  size: string; // display label as the family writes it — 'DN50', '100 NB'
+  /** This code's position on its group's axis — 'DN50', '0 to 50 Bar', '3 Nos.'. */
+  variantValue: string;
   goodsType: GoodsType;
+  /** Composed from the group name and the variant; overridable. */
   name: string;
   hsnCode: string;
   unit: string;

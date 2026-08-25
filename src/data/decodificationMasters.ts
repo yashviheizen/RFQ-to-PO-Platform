@@ -8858,40 +8858,37 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "section",
+            "kind": "select",
             "id": "reflex-level-gauge-r012",
-            "label": "MAIN CHAMBER SIZE"
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r013",
-            "key": "38",
-            "label": "38",
-            "control": "text",
-            "defaultValue": "38 X 38: For Pressure Upto 50 Bar"
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r014",
-            "key": "45",
-            "label": "45",
-            "control": "text",
-            "defaultValue": "45 X 45: For Pressure Above 50 Bar"
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r015",
-            "key": "42",
-            "label": "42",
-            "control": "text",
-            "defaultValue": "40 X 40 only PP"
+            "key": "main-chamber-size",
+            "label": "MAIN CHAMBER SIZE",
+            "codePosition": 2,
+            "options": [
+              {
+                "code": "38",
+                "label": "38 X 38: For Pressure",
+                "isDefault": false,
+                "note": "Upto 50 Bar"
+              },
+              {
+                "code": "45",
+                "label": "45 X 45: For Pressure",
+                "isDefault": false,
+                "note": "Above 50 Bar"
+              },
+              {
+                "code": "42",
+                "label": "40 X 40 only PP",
+                "isDefault": false
+              }
+            ]
           },
           {
             "kind": "select",
-            "id": "reflex-level-gauge-r016",
+            "id": "reflex-level-gauge-r013",
             "key": "cover-plate-moc",
             "label": "COVER PLATE MOC",
-            "codePosition": 2,
+            "codePosition": 3,
             "options": [
               {
                 "code": "CP1",
@@ -8929,10 +8926,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "reflex-level-gauge-r017",
+            "id": "reflex-level-gauge-r014",
             "key": "process-connection-type",
             "label": "PROCESS CONNECTION TYPE",
-            "codePosition": 3,
+            "codePosition": 4,
             "options": [
               {
                 "code": "F",
@@ -8955,10 +8952,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "reflex-level-gauge-r018",
+            "id": "reflex-level-gauge-r015",
             "key": "process-connection-moc",
             "label": "PROCESS CONNECTION MOC",
-            "codePosition": 4,
+            "codePosition": 5,
             "options": [
               {
                 "code": "C",
@@ -8990,10 +8987,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "reflex-level-gauge-r019",
+            "id": "reflex-level-gauge-r016",
             "key": "process-connection-std",
             "label": "PROCESS CONNECTION STD",
-            "codePosition": 5,
+            "codePosition": 6,
             "options": [
               {
                 "code": "F1",
@@ -9030,7 +9027,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r020",
+            "id": "reflex-level-gauge-r017",
             "key": "isolation-valve",
             "label": "ISOLATION VALVE",
             "control": "text",
@@ -9038,7 +9035,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r021",
+            "id": "reflex-level-gauge-r018",
             "key": "w",
             "label": "W",
             "control": "text",
@@ -9046,7 +9043,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r022",
+            "id": "reflex-level-gauge-r019",
             "key": "wo",
             "label": "WO",
             "control": "text",
@@ -9054,7 +9051,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r023",
+            "id": "reflex-level-gauge-r020",
             "key": "valve-details",
             "label": "VALVE DETAILS",
             "control": "text",
@@ -9062,7 +9059,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r024",
+            "id": "reflex-level-gauge-r021",
             "key": "vt1",
             "label": "VT1",
             "control": "text",
@@ -9070,7 +9067,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r025",
+            "id": "reflex-level-gauge-r022",
             "key": "vt2",
             "label": "VT2",
             "control": "text",
@@ -9078,7 +9075,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r026",
+            "id": "reflex-level-gauge-r023",
             "key": "valve-moc",
             "label": "VALVE MOC",
             "control": "text",
@@ -9086,7 +9083,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r027",
+            "id": "reflex-level-gauge-r024",
             "key": "vm1",
             "label": "VM1",
             "control": "text",
@@ -9094,7 +9091,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r028",
+            "id": "reflex-level-gauge-r025",
             "key": "vm2",
             "label": "VM2",
             "control": "text",
@@ -9102,7 +9099,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r029",
+            "id": "reflex-level-gauge-r026",
             "key": "vm3",
             "label": "VM3",
             "control": "text",
@@ -9110,7 +9107,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r030",
+            "id": "reflex-level-gauge-r027",
             "key": "vm4",
             "label": "VM4",
             "control": "text",
@@ -9118,7 +9115,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r031",
+            "id": "reflex-level-gauge-r028",
             "key": "cu",
             "label": "CU",
             "control": "text",
@@ -9126,7 +9123,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r032",
+            "id": "reflex-level-gauge-r029",
             "key": "valve-trim-moc",
             "label": "VALVE TRIM MOC",
             "control": "text",
@@ -9134,7 +9131,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r033",
+            "id": "reflex-level-gauge-r030",
             "key": "vt1",
             "label": "VT1",
             "control": "text",
@@ -9142,7 +9139,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r034",
+            "id": "reflex-level-gauge-r031",
             "key": "vt2",
             "label": "VT2",
             "control": "text",
@@ -9150,7 +9147,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r035",
+            "id": "reflex-level-gauge-r032",
             "key": "vt3",
             "label": "VT3",
             "control": "text",
@@ -9158,7 +9155,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r036",
+            "id": "reflex-level-gauge-r033",
             "key": "vt4",
             "label": "VT4",
             "control": "text",
@@ -9166,7 +9163,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r037",
+            "id": "reflex-level-gauge-r034",
             "key": "cu",
             "label": "CU",
             "control": "text",
@@ -9174,7 +9171,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r038",
+            "id": "reflex-level-gauge-r035",
             "key": "handle-details",
             "label": "Handle Details",
             "control": "text",
@@ -9182,10 +9179,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "reflex-level-gauge-r039",
+            "id": "reflex-level-gauge-r036",
             "key": "u-bolts-nuts-moc",
             "label": "U-BOLTS & NUTS MOC",
-            "codePosition": 6,
+            "codePosition": 7,
             "options": [
               {
                 "code": "UN1",
@@ -9237,10 +9234,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "reflex-level-gauge-r040",
+            "id": "reflex-level-gauge-r037",
             "key": "glass-details",
             "label": "GLASS DETAILS",
-            "codePosition": 7,
+            "codePosition": 8,
             "options": [
               {
                 "code": "GD1",
@@ -9261,12 +9258,12 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "section",
-            "id": "reflex-level-gauge-r041",
+            "id": "reflex-level-gauge-r038",
             "label": "OTHER DETAILS"
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r042",
+            "id": "reflex-level-gauge-r039",
             "key": "u-bolts-nuts-standard",
             "label": "U Bolts & Nuts Standard",
             "control": "text",
@@ -9274,7 +9271,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r043",
+            "id": "reflex-level-gauge-r040",
             "key": "sealing-gasket-moc",
             "label": "Sealing Gasket MOC",
             "control": "text",
@@ -9282,7 +9279,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r044",
+            "id": "reflex-level-gauge-r041",
             "key": "cushion-gasket-moc",
             "label": "Cushion Gasket MOC",
             "control": "text",
@@ -9290,7 +9287,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r045",
+            "id": "reflex-level-gauge-r042",
             "key": "hydro-test-max",
             "label": "Hydro Test (Max.)",
             "control": "text",
@@ -9298,7 +9295,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r046",
+            "id": "reflex-level-gauge-r043",
             "key": "max-temp",
             "label": "Max Temp",
             "control": "text",
@@ -9306,7 +9303,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r047",
+            "id": "reflex-level-gauge-r044",
             "key": "air-vent",
             "label": "Air Vent",
             "control": "text",
@@ -9314,7 +9311,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r048",
+            "id": "reflex-level-gauge-r045",
             "key": "drain",
             "label": "Drain",
             "control": "text",
@@ -9322,7 +9319,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r049",
+            "id": "reflex-level-gauge-r046",
             "key": "branding",
             "label": "Branding",
             "control": "text",
@@ -9330,7 +9327,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r050",
+            "id": "reflex-level-gauge-r047",
             "key": "packing",
             "label": "Packing",
             "control": "text",
@@ -9463,32 +9460,30 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "section",
+            "kind": "select",
             "id": "transparent-level-gauge-r012",
-            "label": "MAIN CHAMBER SIZE"
-          },
-          {
-            "kind": "field",
-            "id": "transparent-level-gauge-r013",
-            "key": "38",
-            "label": "38",
-            "control": "text",
-            "defaultValue": "38 X 38"
-          },
-          {
-            "kind": "field",
-            "id": "transparent-level-gauge-r014",
-            "key": "45",
-            "label": "45",
-            "control": "text",
-            "defaultValue": "45 X 45"
+            "key": "main-chamber-size",
+            "label": "MAIN CHAMBER SIZE",
+            "codePosition": 2,
+            "options": [
+              {
+                "code": "38",
+                "label": "38 X 38",
+                "isDefault": false
+              },
+              {
+                "code": "45",
+                "label": "45 X 45",
+                "isDefault": false
+              }
+            ]
           },
           {
             "kind": "select",
-            "id": "transparent-level-gauge-r015",
+            "id": "transparent-level-gauge-r013",
             "key": "cover-plate-moc",
             "label": "COVER PLATE MOC",
-            "codePosition": 2,
+            "codePosition": 3,
             "options": [
               {
                 "code": "CP1",
@@ -9520,7 +9515,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "transparent-level-gauge-r016",
+            "id": "transparent-level-gauge-r014",
             "key": "cover-plate-thickness",
             "label": "Cover Plate Thickness",
             "control": "text",
@@ -9528,10 +9523,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "transparent-level-gauge-r017",
+            "id": "transparent-level-gauge-r015",
             "key": "process-connection-type",
             "label": "PROCESS CONNECTION TYPE",
-            "codePosition": 3,
+            "codePosition": 4,
             "options": [
               {
                 "code": "F",
@@ -9553,10 +9548,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "transparent-level-gauge-r018",
+            "id": "transparent-level-gauge-r016",
             "key": "process-connection-moc",
             "label": "PROCESS CONNECTION MOC",
-            "codePosition": 4,
+            "codePosition": 5,
             "options": [
               {
                 "code": "C",
@@ -9588,10 +9583,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "transparent-level-gauge-r019",
+            "id": "transparent-level-gauge-r017",
             "key": "process-connection-std",
             "label": "PROCESS CONNECTION STD",
-            "codePosition": 5,
+            "codePosition": 6,
             "options": [
               {
                 "code": "F1",
@@ -9628,10 +9623,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "transparent-level-gauge-r020",
+            "id": "transparent-level-gauge-r018",
             "key": "isolation-valve",
             "label": "ISOLATION VALVE",
-            "codePosition": 6,
+            "codePosition": 7,
             "options": [
               {
                 "code": "W",
@@ -9647,10 +9642,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "transparent-level-gauge-r021",
+            "id": "transparent-level-gauge-r019",
             "key": "valve-details",
             "label": "VALVE DETAILS",
-            "codePosition": 7,
+            "codePosition": 8,
             "options": [
               {
                 "code": "VT1",
@@ -9666,10 +9661,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "transparent-level-gauge-r022",
+            "id": "transparent-level-gauge-r020",
             "key": "valve-moc",
             "label": "VALVE MOC",
-            "codePosition": 8,
+            "codePosition": 9,
             "options": [
               {
                 "code": "VM1",
@@ -9701,10 +9696,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "transparent-level-gauge-r023",
+            "id": "transparent-level-gauge-r021",
             "key": "valve-trim-moc",
             "label": "VALVE TRIM MOC",
-            "codePosition": 9,
+            "codePosition": 10,
             "options": [
               {
                 "code": "VT1",
@@ -9736,7 +9731,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "transparent-level-gauge-r024",
+            "id": "transparent-level-gauge-r022",
             "key": "handle-details",
             "label": "Handle Details",
             "control": "text",
@@ -9744,10 +9739,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "transparent-level-gauge-r025",
+            "id": "transparent-level-gauge-r023",
             "key": "u-bolts-nuts-moc",
             "label": "U-BOLTS & NUTS MOC",
-            "codePosition": 10,
+            "codePosition": 11,
             "options": [
               {
                 "code": "UN1",
@@ -9779,10 +9774,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "transparent-level-gauge-r026",
+            "id": "transparent-level-gauge-r024",
             "key": "scale-moc",
             "label": "SCALE MOC",
-            "codePosition": 11,
+            "codePosition": 12,
             "options": [
               {
                 "code": "AL",
@@ -9803,10 +9798,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "transparent-level-gauge-r027",
+            "id": "transparent-level-gauge-r025",
             "key": "glass-details",
             "label": "GLASS DETAILS",
-            "codePosition": 12,
+            "codePosition": 13,
             "options": [
               {
                 "code": "GD1",
@@ -9822,12 +9817,12 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "section",
-            "id": "transparent-level-gauge-r028",
+            "id": "transparent-level-gauge-r026",
             "label": "OTHER DETAILS"
           },
           {
             "kind": "field",
-            "id": "transparent-level-gauge-r029",
+            "id": "transparent-level-gauge-r027",
             "key": "u-bolts-nuts-standard",
             "label": "U Bolts & Nuts Standard",
             "control": "text",
@@ -9835,7 +9830,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "transparent-level-gauge-r030",
+            "id": "transparent-level-gauge-r028",
             "key": "sealing-gasket-moc",
             "label": "Sealing Gasket MOC",
             "control": "text",
@@ -9843,7 +9838,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "transparent-level-gauge-r031",
+            "id": "transparent-level-gauge-r029",
             "key": "cushion-gasket-moc",
             "label": "Cushion Gasket MOC",
             "control": "text",
@@ -9851,7 +9846,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "transparent-level-gauge-r032",
+            "id": "transparent-level-gauge-r030",
             "key": "hydro-test-max",
             "label": "Hydro Test (Max.)",
             "control": "text",
@@ -9859,7 +9854,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "transparent-level-gauge-r033",
+            "id": "transparent-level-gauge-r031",
             "key": "max-temp",
             "label": "Max Temp",
             "control": "text",
@@ -9867,7 +9862,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "transparent-level-gauge-r034",
+            "id": "transparent-level-gauge-r032",
             "key": "air-vent",
             "label": "Air Vent",
             "control": "text",
@@ -9875,7 +9870,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "transparent-level-gauge-r035",
+            "id": "transparent-level-gauge-r033",
             "key": "drain",
             "label": "Drain",
             "control": "text",
@@ -9883,7 +9878,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "transparent-level-gauge-r036",
+            "id": "transparent-level-gauge-r034",
             "key": "branding",
             "label": "Branding",
             "control": "text",
@@ -9891,7 +9886,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "transparent-level-gauge-r037",
+            "id": "transparent-level-gauge-r035",
             "key": "packing",
             "label": "Packing",
             "control": "text",
@@ -10042,48 +10037,41 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "section",
+            "kind": "select",
             "id": "float-board-level-inidcator-r013",
-            "label": "PROCESS CONNECTION SIZE"
-          },
-          {
-            "kind": "field",
-            "id": "float-board-level-inidcator-r014",
-            "key": "1",
-            "label": "1",
-            "control": "text",
-            "defaultValue": "1\" - Default"
-          },
-          {
-            "kind": "field",
-            "id": "float-board-level-inidcator-r015",
-            "key": "1-5",
-            "label": "1.5",
-            "control": "text",
-            "defaultValue": "1.5\""
-          },
-          {
-            "kind": "field",
-            "id": "float-board-level-inidcator-r016",
-            "key": "2",
-            "label": "2",
-            "control": "text",
-            "defaultValue": "2\""
-          },
-          {
-            "kind": "field",
-            "id": "float-board-level-inidcator-r017",
-            "key": "cu",
-            "label": "CU",
-            "control": "text",
-            "defaultValue": "Cust.(Mention)"
+            "key": "process-connection-size",
+            "label": "PROCESS CONNECTION SIZE",
+            "codePosition": 3,
+            "options": [
+              {
+                "code": "1",
+                "label": "1\"",
+                "isDefault": true
+              },
+              {
+                "code": "1.5",
+                "label": "1.5\"",
+                "isDefault": false
+              },
+              {
+                "code": "2",
+                "label": "2\"",
+                "isDefault": false
+              },
+              {
+                "code": "CU",
+                "label": "Custom",
+                "isDefault": false,
+                "requiresText": true
+              }
+            ]
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r018",
+            "id": "float-board-level-inidcator-r014",
             "key": "process-connection-moc",
             "label": "PROCESS CONNECTION MOC",
-            "codePosition": 3,
+            "codePosition": 4,
             "options": [
               {
                 "code": "CF",
@@ -10114,48 +10102,41 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "section",
-            "id": "float-board-level-inidcator-r019",
-            "label": "FLOAT SIZE"
-          },
-          {
-            "kind": "field",
-            "id": "float-board-level-inidcator-r020",
-            "key": "10",
-            "label": "10",
-            "control": "text",
-            "defaultValue": "10\" Dia: Only in PP MOC - Not possible in SS 304 & 316"
-          },
-          {
-            "kind": "field",
-            "id": "float-board-level-inidcator-r021",
-            "key": "12",
-            "label": "12",
-            "control": "text",
-            "defaultValue": "12\" Dia: Default for SS 304 & 316. Not Possible in PP."
-          },
-          {
-            "kind": "field",
-            "id": "float-board-level-inidcator-r022",
-            "key": "14",
-            "label": "14",
-            "control": "text",
-            "defaultValue": "14\" Dia - Not possible in PP."
-          },
-          {
-            "kind": "field",
-            "id": "float-board-level-inidcator-r023",
-            "key": "cu",
-            "label": "CU",
-            "control": "text",
-            "defaultValue": "Cust.(Mention)"
+            "kind": "select",
+            "id": "float-board-level-inidcator-r015",
+            "key": "float-size",
+            "label": "FLOAT SIZE",
+            "codePosition": 5,
+            "options": [
+              {
+                "code": "10",
+                "label": "10\" Dia: Only in PP MOC - Not possible in SS 304 & 316",
+                "isDefault": false
+              },
+              {
+                "code": "12",
+                "label": "12\" Dia",
+                "isDefault": true
+              },
+              {
+                "code": "14",
+                "label": "14\" Dia - Not possible in PP.",
+                "isDefault": false
+              },
+              {
+                "code": "CU",
+                "label": "Custom",
+                "isDefault": false,
+                "requiresText": true
+              }
+            ]
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r024",
+            "id": "float-board-level-inidcator-r016",
             "key": "float-moc",
             "label": "FLOAT MOC",
-            "codePosition": 4,
+            "codePosition": 6,
             "options": [
               {
                 "code": "S1",
@@ -10192,10 +10173,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r025",
+            "id": "float-board-level-inidcator-r017",
             "key": "inter-connecting-pipe-moc",
             "label": "INTER CONNECTING PIPE MOC",
-            "codePosition": 5,
+            "codePosition": 7,
             "options": [
               {
                 "code": "IC",
@@ -10227,10 +10208,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r026",
+            "id": "float-board-level-inidcator-r018",
             "key": "inter-connecting-pipe-size",
             "label": "INTER CONNECTING PIPE SIZE",
-            "codePosition": 6,
+            "codePosition": 8,
             "options": [
               {
                 "code": "Size",
@@ -10241,10 +10222,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r027",
+            "id": "float-board-level-inidcator-r019",
             "key": "pulley-polley-pin-moc",
             "label": "PULLEY & POLLEY PIN MOC",
-            "codePosition": 7,
+            "codePosition": 9,
             "options": [
               {
                 "code": "SC",
@@ -10272,10 +10253,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r028",
+            "id": "float-board-level-inidcator-r020",
             "key": "pulley-housing-moc",
             "label": "PULLEY HOUSING MOC",
-            "codePosition": 8,
+            "codePosition": 10,
             "options": [
               {
                 "code": "PH",
@@ -10302,10 +10283,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r029",
+            "id": "float-board-level-inidcator-r021",
             "key": "scale-moc",
             "label": "SCALE MOC",
-            "codePosition": 9,
+            "codePosition": 11,
             "options": [
               {
                 "code": "SA",
@@ -10332,10 +10313,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r030",
+            "id": "float-board-level-inidcator-r022",
             "key": "scale-marking",
             "label": "SCALE MARKING",
-            "codePosition": 10,
+            "codePosition": 12,
             "options": [
               {
                 "code": "C1",
@@ -10363,10 +10344,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r031",
+            "id": "float-board-level-inidcator-r023",
             "key": "pointer-moc",
             "label": "POINTER MOC",
-            "codePosition": 11,
+            "codePosition": 13,
             "options": [
               {
                 "code": "PC",
@@ -10388,10 +10369,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r032",
+            "id": "float-board-level-inidcator-r024",
             "key": "bracket-t-moc",
             "label": "BRACKET (T) MOC",
-            "codePosition": 12,
+            "codePosition": 14,
             "options": [
               {
                 "code": "BC",
@@ -10413,10 +10394,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r033",
+            "id": "float-board-level-inidcator-r025",
             "key": "fasteners-moc",
             "label": "FASTENERS MOC",
-            "codePosition": 13,
+            "codePosition": 15,
             "options": [
               {
                 "code": "FG",
@@ -10438,10 +10419,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r034",
+            "id": "float-board-level-inidcator-r026",
             "key": "anchor-assembly",
             "label": "ANCHOR ASSEMBLY",
-            "codePosition": 14,
+            "codePosition": 16,
             "options": [
               {
                 "code": "W",
@@ -10458,10 +10439,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r035",
+            "id": "float-board-level-inidcator-r027",
             "key": "anchor-type",
             "label": "ANCHOR TYPE",
-            "codePosition": 15,
+            "codePosition": 17,
             "options": [
               {
                 "code": "AT1",
@@ -10477,10 +10458,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r036",
+            "id": "float-board-level-inidcator-r028",
             "key": "anchor-plate",
             "label": "ANCHOR PLATE",
-            "codePosition": 16,
+            "codePosition": 18,
             "options": [
               {
                 "code": "AP",
@@ -10507,10 +10488,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r037",
+            "id": "float-board-level-inidcator-r029",
             "key": "anchor-housing",
             "label": "ANCHOR HOUSING",
-            "codePosition": 17,
+            "codePosition": 19,
             "options": [
               {
                 "code": "AH",
@@ -10542,10 +10523,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r038",
+            "id": "float-board-level-inidcator-r030",
             "key": "anchor-spring",
             "label": "ANCHOR SPRING",
-            "codePosition": 18,
+            "codePosition": 20,
             "options": [
               {
                 "code": "AS",
@@ -10572,10 +10553,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r039",
+            "id": "float-board-level-inidcator-r031",
             "key": "float-wire-moc",
             "label": "FLOAT WIRE MOC",
-            "codePosition": 19,
+            "codePosition": 21,
             "options": [
               {
                 "code": "FW1",
@@ -10607,7 +10588,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "components",
-            "id": "float-board-level-inidcator-r040",
+            "id": "float-board-level-inidcator-r032",
             "label": "ACCESSORIES",
             "options": [
               {
@@ -10623,7 +10604,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "rows": [
                   {
                     "kind": "field",
-                    "id": "float-board-level-inidcator-r040-swi-0",
+                    "id": "float-board-level-inidcator-r032-swi-0",
                     "key": "type",
                     "label": "Type",
                     "control": "text",
@@ -10641,10 +10622,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "float-board-level-inidcator-r041",
+            "id": "float-board-level-inidcator-r033",
             "key": "other-details",
             "label": "OTHER DETAILS",
-            "codePosition": 20,
+            "codePosition": 22,
             "options": [
               {
                 "code": "Branding",
