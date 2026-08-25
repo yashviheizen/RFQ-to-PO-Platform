@@ -42,7 +42,6 @@ import {
 } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { OFFICES, officeName } from '@/data/offices';
-import { ITEM_CODES } from '@/data/itemCodes';
 import { emailSignature } from '@/lib/brand';
 import { resolveSalesOrder, type ResolvedSalesOrder } from '@/lib/salesOrder';
 import { SalesOrderDocument } from '@/components/sales-order/SalesOrderDocument';
@@ -816,7 +815,7 @@ export function SoRevisionModal({
             : { packingPct: form.packingPct, payment: { ...form.payment }, creditDays: form.creditDays },
           kindAttention: form.kindAttentionName ? { name: form.kindAttentionName } : so.kindAttention,
         };
-        const resolved = resolveSalesOrder(soForDoc, { parties, catalog: ITEM_CODES });
+        const resolved = resolveSalesOrder(soForDoc, { parties, catalog });
         return (
           <SoRevisionPreviewModal
             open

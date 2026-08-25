@@ -1026,6 +1026,12 @@ export interface InboxEmail {
   // the ids of the lines a human has explicitly confirmed.
   requirementEdits?: Record<string, Record<string, string>>;
   requirementConfirmed?: string[];
+  // The item code a human picked for a line themselves, overruling the automatic
+  // Item Master match. Keyed by requirement-item id → ItemCode id.
+  requirementItemMatch?: Record<string, string>;
+  // Decodification options set by hand on a line, keyed by requirement-item id →
+  // the master's option-group key → the option code chosen.
+  requirementOptions?: Record<string, Record<string, string>>;
   validationFailed?: boolean; // commercial validation failed (e.g. PO vs quote mismatch)
   draft?: OutgoingDraft;
   draftSaved: boolean;

@@ -19,6 +19,7 @@ import { EmailActionPanel } from './EmailActionPanel';
 import { QuotationBuilderModal } from './QuotationBuilderModal';
 import { ComposePopup } from './ComposePopup';
 import { requirementExtraction } from '@/lib/requirementExtraction';
+import { useMasterCatalog } from '@/lib/useMasterCatalog';
 import { TODAY_ISO } from '@/lib/quotationWorkflow';
 import { InboxCenterPanel } from './InboxCenterPanel';
 import { InquiryHeader } from './InquiryHeader';
@@ -44,6 +45,7 @@ const RAIL_WIDTH = 40;
 
 export default function GlobalInbox() {
   const { emails, updateEmail, quotations, salesOrders, parties, addQuotation, addSalesOrder, addToast, currentUser, sidebarCollapsed, setSidebarCollapsed } = useApp();
+  const catalog = useMasterCatalog();
   // Office scope still applies in the background (a user only sees emails for
   // offices they may access) — but there is no office FILTER on this screen.
   const inScope = useOfficeScope();
@@ -193,8 +195,8 @@ export default function GlobalInbox() {
 
   // The confirmed reading of the enquiry — the lines the quotation starts from.
   const inquiryExtraction = useMemo(
-    () => (selected ? requirementExtraction(selected, quotations, salesOrders) : null),
-    [selected, quotations, salesOrders]
+    () => (selected ? requirementExtraction(selected, quotations, salesOrders, catalog) : null),
+    [selected, quotations, salesOrders, catalog]
   );
 
   // Restore saved progress. An enquiry whose lines are all confirmed AND whose

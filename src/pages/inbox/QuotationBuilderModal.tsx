@@ -2,14 +2,16 @@ import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Eye, FileText, Paperclip, Plus, Save, Trash2, X } from 'lucide-react';
 import type { InboxEmail, LineItem, OutgoingDraft, Quotation } from '@/types';
-import type { RequirementExtraction } from '@/lib/requirementExtraction';
+import type { MasterCatalog, RequirementExtraction, RequirementItem } from '@/lib/requirementExtraction';
 import { Button, Modal, SelectField, TextField } from '@/components/ui';
 import { DocumentLetterhead } from '@/components/DocumentLetterhead';
 import { useApp } from '@/context/AppContext';
-import { ITEM_CODES } from '@/data/itemCodes';
 import { officeName } from '@/data/offices';
 import { APP_NAME, emailSignature } from '@/lib/brand';
 import { classNames, computeTotals, formatINR, lineTotal } from '@/lib/format';
+import { useMasterCatalog } from '@/lib/useMasterCatalog';
+import { initLineDecodification, toItemTechnical } from '@/lib/decodification';
+import { ModelNo } from '@/components/ui/ModelNo';
 import { quoteSignature } from './helpers';
 
 // Deterministic prototype clock (pinned to 2026-08-13).
@@ -31,11 +33,13 @@ const clone = (it: LineItem): LineItem => ({ ...it });
  * so closing the modal returns to exactly the screen it was opened from.
  *
  * The lines are seeded from the CONFIRMED requirement extraction — one row per
- * distinct item with the tag quantities summed — and priced from the item
- * master, falling back to whatever the quotation already carries. Once the
- * quotation has been built here at least once (its lines carry `ln-req-` ids)
- * the saved quotation becomes the source of truth, so a manual price or
- * quantity is never silently re-seeded away.
+ * distinct item and build with the tag quantities summed — and priced from the
+ * item master, falling back to whatever the quotation already carries. Each
+ * line carries the decodification the enquiry was configured to, so the quote
+ * states the model number it is actually offering rather than the family's.
+ * Once the quotation has been built here at least once (its lines carry
+ * `ln-req-` ids) the saved quotation becomes the source of truth, so a manual
+ * price or quantity is never silently re-seeded away.
  *
  * Nothing is sent from here. "Add Quote to Email" persists the quotation,
  * attaches the generated PDF to the email and hands over to the compose popup,
@@ -56,12 +60,13 @@ export function QuotationBuilderModal({
   onClose: () => void;
 }) {
   const { updateQuotation, updateEmail, addToast, can, currentUser } = useApp();
+  const catalog = useMasterCatalog();
 
   const canEdit = can('quotations', 'edit');
 
   // Seeded ONCE per mount: re-deriving on every render would fight the edits
   // being made in the table above it.
-  const [items, setItems] = useState<LineItem[]>(() => seedLines(quotation, extraction));
+  const [items, setItems] = useState<LineItem[]>(() => seedLines(quotation, extraction, catalog));
   const [seededFromExtraction] = useState(() => usesExtraction(quotation, extraction));
   const [addId, setAddId] = useState('');
   const [taxPct, setTaxPct] = useState<number>(() => items[0]?.taxPct ?? 18);
@@ -82,7 +87,7 @@ export function QuotationBuilderModal({
   const removeLine = (id: string) => setItems((rows) => rows.filter((it) => it.id !== id));
 
   const addLine = () => {
-    const src = ITEM_CODES.find((it) => it.id === addId);
+    const src = catalog.codes.find((it) => it.id === addId);
     if (!src) return;
     setItems((rows) => [
       ...rows,
@@ -91,12 +96,16 @@ export function QuotationBuilderModal({
         itemId: src.id,
         itemCode: src.code,
         description: src.name,
+        itemName: src.name,
         hsnCode: src.hsnCode,
         quantity: 1,
         unit: src.unit,
         unitPrice: src.unitPrice,
         discountPct: 0,
         taxPct,
+        // Added by hand, but no less a configured product than a line the
+        // enquiry produced — it opens at its family's standard build.
+        ...catalogueDecodification(src.id, catalog),
       },
     ]);
     setAddId('');
@@ -233,12 +242,17 @@ export function QuotationBuilderModal({
                   <tbody className="divide-y divide-surface-100">
                     {items.map((it) => (
                       <tr key={it.id}>
-                        <td className="px-2.5 py-1.5 align-top">
+                        <td className="max-w-[340px] px-2.5 py-1.5 align-top">
                           <p className="font-medium text-surface-800">{it.description}</p>
                           <p className="text-[11px] text-surface-400">
                             {it.itemCode}
                             {it.hsnCode ? ` · HSN ${it.hsnCode}` : ''} · {it.unit}
                           </p>
+                          {/* The build being quoted, not just the item it is —
+                              two lines of the same code can differ here. */}
+                          {it.decodification && (
+                            <ModelNo value={it.decodification.composedModelNo} className="mt-0.5" />
+                          )}
                         </td>
                         <td className="px-1.5 py-1.5 text-right align-top">
                           <input
@@ -312,7 +326,7 @@ export function QuotationBuilderModal({
                     aria-label="Select catalogue item to add"
                   >
                     <option value="">Add catalogue item…</option>
-                    {ITEM_CODES.filter((it) => it.active).map((it) => (
+                    {catalog.codes.map((it) => (
                       <option key={it.id} value={it.id}>
                         {it.code} · {it.name}
                       </option>
@@ -514,6 +528,24 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
+/**
+ * A catalogue item's decodification at its family's standard build — what an
+ * item code IS before anyone configures it. Empty when the family has no
+ * decodification master authored yet.
+ */
+export function catalogueDecodification(
+  itemId: string,
+  catalog: MasterCatalog
+): Pick<LineItem, 'decodification' | 'technical'> {
+  const item = catalog.codes.find((c) => c.id === itemId);
+  if (!item) return {};
+  const group = catalog.groups.find((g) => g.id === item.itemGroupId);
+  const master = catalog.masters.find((m) => m.id === item.decodificationMasterId);
+  if (!group || !master) return {};
+  const decodification = initLineDecodification(group, master, item);
+  return { decodification, technical: toItemTechnical(master, decodification) };
+}
+
 /** Lines produced by this builder carry an `ln-req-` id — see seedLines. */
 function alreadyBuilt(quotation: Quotation): boolean {
   return quotation.items.some((l) => l.id.startsWith('ln-req-'));
@@ -533,44 +565,73 @@ function usesExtraction(quotation: Quotation, extraction: RequirementExtraction 
  * Error lines are left out: a line whose stated values cannot be true has to be
  * fixed in the datasheet before it can carry a price.
  *
+ * Grouping is on the ITEM CODE the line was mapped to, not on its wording: two
+ * tags that resolved to the same released code are the same item however
+ * differently the enquiry spelled them. What separates them is the CONFIGURATION
+ * — two rotameters of the same code, one in SS 316 and one in SS 316L, are two
+ * quotation lines because they are two different builds at two different
+ * decodification numbers.
+ *
  * Prices come from the quotation's own matching line first (it may already have
  * been negotiated), then the item master, then zero — a zero rate is visible in
  * the table and in the grand total, which is the honest place for a gap.
  */
-function seedLines(quotation: Quotation, extraction: RequirementExtraction | null): LineItem[] {
+function seedLines(
+  quotation: Quotation,
+  extraction: RequirementExtraction | null,
+  catalog: MasterCatalog
+): LineItem[] {
   if (!usesExtraction(quotation, extraction) || !extraction) return quotation.items.map(clone);
 
-  const groups = new Map<string, { name: string; code: string; qty: number; unit: string }>();
+  interface Group {
+    name: string;
+    code: string;
+    qty: number;
+    unit: string;
+    item: RequirementItem;
+  }
+  const groups = new Map<string, Group>();
   for (const it of extraction.items) {
     if (it.status === 'error') continue;
-    const key = it.code || it.name;
+    const key = `${it.itemId || it.name}#${it.modelNo}`;
     const qty = it.quantity ?? 1;
     const g = groups.get(key);
     if (g) g.qty += qty;
-    else groups.set(key, { name: it.name, code: it.code, qty, unit: it.unit || 'Nos' });
+    else groups.set(key, { name: it.name, code: it.code, qty, unit: it.unit || 'Nos', item: it });
   }
   if (groups.size === 0) return quotation.items.map(clone);
 
   const used = new Set<string>();
   return Array.from(groups.values()).map((g, i) => {
-    const match =
+    const prior =
       quotation.items.find((l) => !used.has(l.id) && g.code && l.itemCode === g.code) ??
       quotation.items.find((l) => !used.has(l.id) && l.description === g.name);
-    if (match) used.add(match.id);
-    const master =
-      (g.code ? ITEM_CODES.find((m) => m.code === g.code) : undefined) ??
-      (match ? ITEM_CODES.find((m) => m.id === match.itemId) : undefined);
+    if (prior) used.add(prior.id);
+    const source =
+      catalog.codes.find((m) => m.id === g.item.itemId) ??
+      (prior ? catalog.codes.find((m) => m.id === prior.itemId) : undefined);
+    const master = catalog.masters.find((m) => m.id === source?.decodificationMasterId);
     return {
       id: `ln-req-${quotation.id}-${i}`,
-      itemId: master?.id ?? match?.itemId ?? '',
-      itemCode: g.code || match?.itemCode || master?.code || '—',
+      itemId: source?.id ?? prior?.itemId ?? '',
+      itemCode: g.code || prior?.itemCode || source?.code || '—',
       description: g.name,
-      hsnCode: master?.hsnCode ?? match?.hsnCode ?? '',
+      itemName: source?.name,
+      hsnCode: source?.hsnCode ?? prior?.hsnCode ?? '',
       quantity: g.qty,
-      unit: g.unit || master?.unit || match?.unit || 'Nos',
-      unitPrice: match?.unitPrice ?? master?.unitPrice ?? 0,
-      discountPct: match?.discountPct ?? 0,
-      taxPct: match?.taxPct ?? 18,
+      unit: g.unit || source?.unit || prior?.unit || 'Nos',
+      unitPrice: prior?.unitPrice ?? source?.unitPrice ?? 0,
+      discountPct: prior?.discountPct ?? 0,
+      taxPct: prior?.taxPct ?? 18,
+      // The configuration agreed on the enquiry line IS what is being quoted.
+      // Dropping it here is what used to leave a quotation built from an enquiry
+      // with no model number, while every seeded one had one.
+      ...(g.item.decodification && master
+        ? {
+            decodification: g.item.decodification,
+            technical: toItemTechnical(master, g.item.decodification),
+          }
+        : {}),
     };
   });
 }

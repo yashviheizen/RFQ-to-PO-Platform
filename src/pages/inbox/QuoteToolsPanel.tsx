@@ -4,7 +4,8 @@ import type { InboxEmail, LineItem, OutgoingDraft, Quotation } from '@/types';
 import { Button, IconButton, Modal, StatusBadge } from '@/components/ui';
 import { DocumentLetterhead } from '@/components/DocumentLetterhead';
 import { useApp } from '@/context/AppContext';
-import { ITEM_CODES } from '@/data/itemCodes';
+import { useMasterCatalog } from '@/lib/useMasterCatalog';
+import { catalogueDecodification } from '@/pages/inbox/QuotationBuilderModal';
 import { classNames, computeTotals, formatINR, lineTotal } from '@/lib/format';
 import { APP_NAME, emailSignature } from '@/lib/brand';
 import { officeName } from '@/data/offices';
@@ -34,6 +35,7 @@ export function QuoteToolsPanel({
   onPrepared?: () => void;
 }) {
   const { updateQuotation, updateEmail, addToast, can, currentUser } = useApp();
+  const catalog = useMasterCatalog();
 
   const canEdit = can('quotations', 'edit');
 
@@ -69,7 +71,7 @@ export function QuoteToolsPanel({
   const removeLine = (id: string) => setItems((rows) => rows.filter((it) => it.id !== id));
 
   const addLine = () => {
-    const src = ITEM_CODES.find((it) => it.id === addId);
+    const src = catalog.codes.find((it) => it.id === addId);
     if (!src) return;
     setItems((rows) => [
       ...rows,
@@ -84,6 +86,9 @@ export function QuoteToolsPanel({
         unitPrice: src.unitPrice,
         discountPct: 0,
         taxPct: 18,
+        // A line added by hand carries the same configured build as one the
+        // enquiry produced — its family's standard, at a real model number.
+        ...catalogueDecodification(src.id, catalog),
       },
     ]);
     setAddId('');
@@ -293,7 +298,7 @@ export function QuoteToolsPanel({
                   aria-label="Select catalogue item to add"
                 >
                   <option value="">Add catalogue item…</option>
-                  {ITEM_CODES.filter((it) => it.active).map((it) => (
+                  {catalog.codes.map((it) => (
                     <option key={it.id} value={it.id}>{it.code} · {it.name}</option>
                   ))}
                 </select>
