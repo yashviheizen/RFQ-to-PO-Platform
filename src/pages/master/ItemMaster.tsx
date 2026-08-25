@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Plus, Pencil, Eye, Download, Power, Sparkles, Search } from 'lucide-react';
+import { Plus, Pencil, Eye, Download, Power, Sparkles, ScanSearch, Search } from 'lucide-react';
 import { PageHeader } from '@/layout/PageHeader';
 import {
   Button,
@@ -16,6 +16,8 @@ import {
   Toggle,
   ConfirmDialog,
   DescList,
+  DecodeModal,
+  ModelNo,
   type Column,
   type FilterChip,
 } from '@/components/ui';
@@ -31,6 +33,7 @@ import {
   resolveItemCode,
   variantOptions,
 } from '@/lib/itemCoding';
+import { itemModelNo, varyingSegments } from '@/lib/decodification';
 import { classNames, downloadCSV, formatINR } from '@/lib/format';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import { NewProductFamily } from './NewProductFamily';
@@ -83,6 +86,27 @@ export default function ItemMaster() {
   );
   const groupName = (id: string) => groupById.get(id)?.name ?? '—';
 
+  /**
+   * The decodification number every released code carries at its datasheet
+   * defaults, plus which segments its own family varies on. Computed once for
+   * the whole catalogue rather than per row.
+   */
+  const decoded = useMemo(() => {
+    const byItem = new Map<string, string>();
+    const byGroup = new Map<string, string[]>();
+    for (const c of itemCodes) {
+      const g = groupById.get(c.itemGroupId);
+      const m = masterById.get(c.decodificationMasterId);
+      if (!g || !m) continue;
+      const no = itemModelNo(g, m, c);
+      byItem.set(c.id, no);
+      byGroup.set(c.itemGroupId, [...(byGroup.get(c.itemGroupId) ?? []), no]);
+    }
+    const varying = new Map<string, Set<number>>();
+    for (const [gid, nos] of byGroup) varying.set(gid, varyingSegments(nos));
+    return { byItem, varying };
+  }, [itemCodes, groupById, masterById]);
+
   // Invariant R2: only groups with an active master can release a code.
   const releasableGroups = useMemo(
     () => itemGroups.filter((g) => canReleaseItemCode(g, decodificationMasters).ok),
@@ -97,6 +121,7 @@ export default function ItemMaster() {
 
   const [editing, setEditing] = useState<ItemCode | null>(null);
   const [viewing, setViewing] = useState<ItemCode | null>(null);
+  const [decoding, setDecoding] = useState<string | null>(null);
   const [confirmItem, setConfirmItem] = useState<ItemCode | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
@@ -140,11 +165,11 @@ export default function ItemMaster() {
       if (goods && it.goodsType !== goods) return false;
       if (status === 'active' && !it.active) return false;
       if (status === 'inactive' && it.active) return false;
-      if (s && !`${it.code} ${it.name} ${it.hsnCode} ${it.variantValue}`.toLowerCase().includes(s))
+      if (s && !`${it.code} ${it.name} ${it.hsnCode} ${it.variantValue} ${decoded.byItem.get(it.id) ?? ''}`.toLowerCase().includes(s))
         return false;
       return true;
     });
-  }, [itemCodes, search, groupId, status, goods]);
+  }, [itemCodes, search, groupId, status, goods, decoded]);
 
   const { page, pageSize, setPage, setPageSize, pageRows, total } = usePaginated(filtered);
 
@@ -182,13 +207,14 @@ export default function ItemMaster() {
   };
 
   const exportCSV = () => {
-    const header = ['Item Code', 'Item Name', 'Item Group', 'Variant', 'Axis', 'Goods Type', 'HSN Code', 'Unit', 'Unit Price', 'Status'];
+    const header = ['Item Code', 'Item Name', 'Item Group', 'Variant', 'Axis', 'Decodification No.', 'Goods Type', 'HSN Code', 'Unit', 'Unit Price', 'Status'];
     const rows = filtered.map((it) => [
       it.code,
       it.name,
       groupName(it.itemGroupId),
       it.variantValue,
       groupById.get(it.itemGroupId)?.variantAxis.label ?? '',
+      decoded.byItem.get(it.id) ?? '',
       it.goodsType === 'finished' ? 'Finished' : 'Semi-finished',
       it.hsnCode,
       it.unit,
@@ -250,6 +276,17 @@ export default function ItemMaster() {
         </div>
       );
     } },
+    {
+      key: 'decodification',
+      header: 'Decodification No.',
+      width: '260px',
+      sortValue: (r) => decoded.byItem.get(r.id) ?? '',
+      render: (r) => {
+        const no = decoded.byItem.get(r.id);
+        if (!no) return <span className="text-surface-300">—</span>;
+        return <ModelNo value={no} varying={decoded.varying.get(r.itemGroupId)} />;
+      },
+    },
     { key: 'goods', header: 'Goods', width: '116px', sortValue: (r) => r.goodsType, render: (r) => r.goodsType === 'finished' ? <StatusBadge tone="green" label="Finished" /> : <StatusBadge tone="amber" label="Semi-finished" /> },
     { key: 'hsn', header: 'HSN', width: '76px', render: (r) => <span className="text-surface-500">{r.hsnCode}</span> },
     { key: 'unit', header: 'Unit', width: '68px', render: (r) => r.unit },
@@ -272,13 +309,19 @@ export default function ItemMaster() {
     {
       key: 'actions',
       header: 'Actions',
-      width: '108px',
+      width: '134px',
       align: 'right',
       sticky: 'right',
       render: (r) => (
         <div className="flex items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
           <IconBtn title="View" onClick={() => setViewing(r)}>
             <Eye className="h-4 w-4" />
+          </IconBtn>
+          <IconBtn
+            title="Break down this decodification"
+            onClick={() => setDecoding(decoded.byItem.get(r.id) ?? '')}
+          >
+            <ScanSearch className="h-4 w-4" />
           </IconBtn>
           {can('item_master', 'edit') && (
             <IconBtn title="Edit" onClick={() => openEdit(r)}>
@@ -419,6 +462,12 @@ export default function ItemMaster() {
         )}
       </div>
 
+      <DecodeModal
+        open={decoding !== null}
+        initial={decoding ?? ''}
+        onClose={() => setDecoding(null)}
+      />
+
       {/* View modal */}
       <Modal open={!!viewing} onClose={() => setViewing(null)} title={viewing?.name} subtitle={viewing?.code} size="lg">
         {viewing && (
@@ -429,6 +478,17 @@ export default function ItemMaster() {
               {
                 label: groupById.get(viewing.itemGroupId)?.variantAxis.label ?? 'Variant',
                 value: viewing.variantValue,
+              },
+              {
+                label: 'Decodification No.',
+                value: decoded.byItem.get(viewing.id) ? (
+                  <ModelNo
+                    value={decoded.byItem.get(viewing.id) as string}
+                    varying={decoded.varying.get(viewing.itemGroupId)}
+                  />
+                ) : (
+                  '—'
+                ),
               },
               { label: 'HSN Code', value: viewing.hsnCode },
               { label: 'Unit', value: viewing.unit },

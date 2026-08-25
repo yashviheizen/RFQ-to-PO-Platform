@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Pencil, Plus } from 'lucide-react';
-import { Button, Modal, StatusBadge } from '@/components/ui';
+import { Button, Modal, ModelNo, StatusBadge } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import type { ItemGroup, SpecOption } from '@/types';
 import { nextItemCode } from '@/lib/itemCoding';
 import { describeVariant } from '@/lib/size';
+import { itemModelNo, varyingSegments } from '@/lib/decodification';
 import { classNames, formatINR } from '@/lib/format';
 
 type Tab = 'items' | 'datasheet' | 'rules';
@@ -42,6 +43,15 @@ export function FamilyOverview({
   const codes = useMemo(
     () => (group ? itemCodes.filter((c) => c.itemGroupId === group.id) : []),
     [group, itemCodes]
+  );
+
+  /** Which segment separates one released code from another in this family. */
+  const varying = useMemo(
+    () =>
+      group && master
+        ? varyingSegments(codes.map((c) => itemModelNo(group, master, c)))
+        : new Set<number>(),
+    [group, master, codes]
   );
 
   const rules = useMemo(
@@ -152,7 +162,7 @@ export function FamilyOverview({
                   <tr>
                     <th className="px-3 py-2 text-left">Code</th>
                     <th className="px-3 py-2 text-left">{group.variantAxis.label}</th>
-                    <th className="px-3 py-2 text-left">Name</th>
+                    <th className="px-3 py-2 text-left">Decodification No.</th>
                     <th className="px-3 py-2 text-left">Goods</th>
                     <th className="px-3 py-2 text-right">Unit Price</th>
                     <th className="px-3 py-2 text-left">Status</th>
@@ -163,7 +173,13 @@ export function FamilyOverview({
                     <tr key={c.id}>
                       <td className="px-3 py-1.5 font-medium text-surface-800">{c.code}</td>
                       <td className="px-3 py-1.5 text-surface-700">{describeVariant(group, c.variantValue)}</td>
-                      <td className="px-3 py-1.5 text-surface-600">{c.name}</td>
+                      <td className="px-3 py-1.5">
+                        {master ? (
+                          <ModelNo value={itemModelNo(group, master, c)} varying={varying} />
+                        ) : (
+                          <span className="text-surface-300">—</span>
+                        )}
+                      </td>
                       <td className="px-3 py-1.5">
                         <StatusBadge
                           tone={c.goodsType === 'finished' ? 'green' : 'amber'}

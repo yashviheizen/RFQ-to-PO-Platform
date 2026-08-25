@@ -177,6 +177,7 @@ ATTR_SUFFIX_RE = re.compile(r"^(.*?)\s+(size|moc|material|type)$", re.I)
 ATTR_LABELS = {"size": "Size", "moc": "MOC", "material": "Material", "type": "Type"}
 QTY_RE = re.compile(r"(\d+)\s*(Nos?|Sets?|MTR|Mtrs?|Pcs?)\b", re.I)
 NOT_SUPPLIED = {"", "NA", "N/A", "NOT APPLICABLE", "-"}
+ABSENCE_RE = re.compile(r"^(not applicable|n/?a|none|nil)$", re.I)
 
 
 def parse_qty(value):
@@ -399,6 +400,12 @@ def parse_block(ws, off, block_name):
                 "isDefault": bool(re.search(r"\bDefault\b", value, re.I)),
             }
             if pending["kind"] == "components":
+                # 'NA | Not Applicable' is the sheet saying no accessory is
+                # supplied. Carrying it as a component put a part called "Not
+                # Applicable" in the scope of supply and an -NA segment in the
+                # decodification number.
+                if ABSENCE_RE.match(opt["label"]):
+                    continue
                 qty, unit = parse_qty(value)
                 if qty:
                     opt["quantity"] = qty

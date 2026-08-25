@@ -156,6 +156,37 @@ export function recompose(
   };
 }
 
+/**
+ * The decodification number a finished good carries at its datasheet defaults,
+ * with its own axis pinned. Every code in a family shares most of it — the
+ * segment driven by the axis is what separates one released code from another,
+ * which is the thing worth seeing side by side in the catalogue.
+ */
+export function itemModelNo(
+  group: ItemGroup,
+  master: DecodificationMaster,
+  item: ItemCode
+): string {
+  return initLineDecodification(group, master, item).composedModelNo;
+}
+
+/**
+ * Positions that differ across a set of numbers from the same family. Used to
+ * show what a variant actually changes rather than making someone diff two
+ * twenty-segment strings by eye.
+ */
+export function varyingSegments(numbers: string[]): Set<number> {
+  const out = new Set<number>();
+  if (numbers.length < 2) return out;
+  const split = numbers.map((n) => n.split('-'));
+  const width = Math.max(...split.map((s) => s.length));
+  for (let i = 0; i < width; i += 1) {
+    const first = split[0][i];
+    if (split.some((s) => s[i] !== first)) out.add(i);
+  }
+  return out;
+}
+
 export function masterForItemCode(
   code: ItemCode,
   masters: DecodificationMaster[]

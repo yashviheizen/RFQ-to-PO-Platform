@@ -626,11 +626,6 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               },
               {
-                "code": "NA",
-                "label": "Not Applicable",
-                "isDefault": true
-              },
-              {
                 "code": "WI",
                 "label": "Extra Wire",
                 "isDefault": false
@@ -2044,11 +2039,6 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "code": "WI",
                 "label": "Extra Wire",
                 "isDefault": false
-              },
-              {
-                "code": "NA",
-                "label": "Not Applicable",
-                "isDefault": true
               }
             ]
           },
@@ -15497,11 +15487,6 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Isolation",
                 "isDefault": true,
                 "note": "5 Way 3 Valve Manifold"
-              },
-              {
-                "code": "NA",
-                "label": "Not Applicable",
-                "isDefault": false
               }
             ]
           },
