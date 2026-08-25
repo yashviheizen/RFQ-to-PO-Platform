@@ -52,12 +52,99 @@ const KIND_LABEL: Record<SpecRow['kind'], string> = {
   components: 'components',
 };
 
+/** Short enough to sit on one line in the badge column. */
+const KIND_BADGE: Record<SpecRow['kind'], string> = {
+  section: 'Section',
+  field: 'Field',
+  select: 'Options',
+  components: 'Parts',
+};
+
 const KIND_TONE: Record<SpecRow['kind'], string> = {
   section: 'bg-surface-200 text-surface-600',
   field: 'bg-surface-100 text-surface-500',
   select: 'bg-brand-50 text-brand-700',
   components: 'bg-amber-50 text-amber-700',
 };
+
+/**
+ * One column template for every row kind, so kind / label / type / default /
+ * flags / tools line up straight down a 38-row datasheet. Rows that have no
+ * type or default span the label across those columns rather than shifting
+ * everything left, which is what made the sheet impossible to scan.
+ */
+const ROW_GRID = 'grid grid-cols-[92px_minmax(0,1fr)_136px_minmax(0,1fr)_88px_100px] items-center gap-1.5';
+const SELECT_OPT_GRID = 'grid grid-cols-[84px_minmax(0,1fr)_76px_76px_30px] items-center gap-1.5';
+const COMPONENT_OPT_GRID = 'grid grid-cols-[84px_minmax(0,1fr)_56px_72px_76px_30px] items-center gap-1.5';
+
+/** Two mutually exclusive values read better as a segment than a dropdown. */
+function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+}: {
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div
+      role="group"
+      className="flex h-8 items-center gap-0.5 rounded-lg border border-surface-200 bg-surface-100 p-0.5"
+    >
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          aria-pressed={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={classNames(
+            'flex-1 rounded-md px-1.5 py-1 text-[11px] font-medium transition-colors',
+            value === o.value
+              ? 'bg-white text-surface-800 shadow-sm'
+              : 'text-surface-500 hover:text-surface-800'
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * A toggle for a boolean attribute. A chip rather than a 13px checkbox beside
+ * 11px text: same information, a hit target you can actually land on, and the
+ * on/off state readable while scanning a column of forty rows.
+ */
+function FlagChip({
+  on,
+  label,
+  title,
+  onToggle,
+}: {
+  on: boolean;
+  label: string;
+  title: string;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-pressed={on}
+      onClick={onToggle}
+      className={classNames(
+        'h-7 w-full rounded-md border px-1.5 text-[11px] font-medium transition-colors',
+        on
+          ? 'border-brand-300 bg-brand-50 text-brand-700'
+          : 'border-surface-200 bg-white text-surface-400 hover:border-surface-300 hover:text-surface-600'
+      )}
+    >
+      {label}
+    </button>
+  );
+}
 
 /** A section heading plus the rows that follow it, so 40 flat rows read as 8 groups. */
 interface Section {
@@ -325,7 +412,9 @@ export function DecodificationEditor({
                   value={b.name}
                   onChange={(e) => edit((d) => { block(d, b.id).name = e.target.value; })}
                 />
-                <span className="text-xs text-surface-500">{b.rows.length} rows</span>
+                <span className="whitespace-nowrap text-xs text-surface-500">
+                  {b.rows.length} rows
+                </span>
                 {draft.blocks.length > 1 && (
                   <button
                     type="button"
@@ -336,6 +425,20 @@ export function DecodificationEditor({
                     <Trash2 className="h-4 w-4" />
                   </button>
                 )}
+              </div>
+
+              <div
+                className={classNames(
+                  ROW_GRID,
+                  'border-b border-surface-100 px-2 py-1 text-[10px] font-medium uppercase tracking-wide text-surface-400'
+                )}
+              >
+                <span>Kind</span>
+                <span>Label</span>
+                <span>Type</span>
+                <span>Default value</span>
+                <span />
+                <span className="text-right">Row</span>
               </div>
 
               {sections.map((sec, si) => {
@@ -511,26 +614,28 @@ function RowEditor({
   onMove: (dir: -1 | 1) => void;
   onInsert: (kind: SpecRow['kind']) => void;
 }) {
-  const defaults =
-    row.kind === 'select' || row.kind === 'components'
-      ? row.options.filter((o) => o.isDefault).length
-      : 0;
+  const hasOptions = row.kind === 'select' || row.kind === 'components';
+  const defaults = hasOptions ? row.options.filter((o) => o.isDefault).length : 0;
 
   return (
-    <div className="px-2 py-1.5 hover:bg-surface-50/50">
-      <div className="flex items-center gap-1.5">
+    <div className="px-2 py-1.5 hover:bg-surface-50/60">
+      <div className={ROW_GRID}>
         <span
           className={classNames(
-            'w-24 shrink-0 rounded px-1.5 py-0.5 text-center text-[10px] font-medium uppercase tracking-wide',
+            'rounded px-1.5 py-0.5 text-center text-[10px] font-medium uppercase tracking-wide',
             KIND_TONE[row.kind]
           )}
         >
-          {KIND_LABEL[row.kind]}
+          {KIND_BADGE[row.kind]}
         </span>
+
         <input
           className={classNames(
-            'input h-8 flex-1 text-sm',
-            row.kind === 'section' && 'font-semibold uppercase'
+            'input h-8',
+            row.kind === 'section' && 'font-semibold uppercase',
+            // A row with no type or default keeps the label in its own column
+            // and spans the empty ones, so the grid never shifts left.
+            row.kind !== 'field' && 'col-span-3'
           )}
           value={row.label}
           onChange={(e) => onLabel(e.target.value)}
@@ -538,110 +643,112 @@ function RowEditor({
 
         {row.kind === 'field' && (
           <>
-            <select
-              className="input h-8 w-24 text-sm"
+            <Segmented
               value={row.control}
-              onChange={(e) => onPatchRow({ control: e.target.value })}
-            >
-              <option value="text">Text</option>
-              <option value="boolean">Yes / No</option>
-            </select>
-            {row.control === 'text' && (
+              options={[
+                { value: 'text' as const, label: 'Text' },
+                { value: 'boolean' as const, label: 'Yes / No' },
+              ]}
+              onChange={(v) => onPatchRow({ control: v })}
+            />
+            {row.control === 'text' ? (
               <input
-                className="input h-8 w-56 text-sm"
-                placeholder="Default value"
+                className="input h-8 text-surface-600"
+                placeholder="No default"
                 value={row.defaultValue ?? ''}
                 onChange={(e) => onPatchRow({ defaultValue: e.target.value })}
               />
+            ) : (
+              <span className="px-1 text-[11px] text-surface-400">Answered on the line</span>
             )}
           </>
         )}
 
-        {row.kind === 'select' && (
-          <label
-            title="Include this group's code in the decodification number"
-            className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] text-surface-500"
-          >
-            <input
-              type="checkbox"
-              checked={row.codePosition !== undefined}
-              onChange={(e) => onPatchRow({ codePosition: e.target.checked ? 1 : undefined })}
-            />
-            in code
-          </label>
+        {row.kind === 'select' ? (
+          <FlagChip
+            on={row.codePosition !== undefined}
+            label="In code"
+            title="Include this group's chosen code in the decodification number"
+            onToggle={() =>
+              onPatchRow({ codePosition: row.codePosition === undefined ? 1 : undefined })
+            }
+          />
+        ) : (
+          <span />
         )}
 
         <RowTools onMove={onMove} onRemove={onRemove} onInsert={onInsert} />
       </div>
 
-      {(row.kind === 'select' || row.kind === 'components') && (
-        <div className="mt-1 space-y-1 pl-[6.5rem]">
+      {hasOptions && (
+        <div className="mt-1 space-y-1 pl-[98px]">
           {row.options.map((o, i) => (
-            <div key={i} className="flex items-center gap-1.5">
+            <div
+              key={i}
+              className={row.kind === 'components' ? COMPONENT_OPT_GRID : SELECT_OPT_GRID}
+            >
               <input
-                className="input h-7 w-20 shrink-0 text-sm font-medium"
+                className="input h-7 font-mono text-[11px] font-medium"
                 placeholder="Code"
                 value={o.code}
                 onChange={(e) => onPatchOption(i, { code: e.target.value })}
               />
               <input
-                className="input h-7 flex-1 text-sm"
+                className="input h-7"
                 placeholder="Description"
                 value={o.label}
                 onChange={(e) => onPatchOption(i, { label: e.target.value })}
               />
+
               {row.kind === 'components' && (
                 <>
                   <input
                     type="number"
                     min={1}
                     title="Quantity supplied"
-                    className="input h-7 w-14 shrink-0 text-sm"
+                    className="input h-7 text-right font-mono text-[11px]"
                     value={(o as ComponentOption).quantity ?? 1}
                     onChange={(e) => onPatchOption(i, { quantity: Math.max(1, Number(e.target.value)) })}
                   />
                   <input
-                    className="input h-7 w-20 shrink-0 text-sm"
+                    className="input h-7"
                     placeholder="Unit"
                     value={(o as ComponentOption).unit ?? ''}
                     onChange={(e) => onPatchOption(i, { unit: e.target.value || undefined })}
                   />
                 </>
               )}
+
               {row.kind === 'select' && (
-                <label
-                  title="User must type a value when this is chosen"
-                  className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] text-surface-500"
-                >
-                  <input
-                    type="checkbox"
-                    checked={(o as SpecOption).requiresText ?? false}
-                    onChange={(e) => onPatchOption(i, { requiresText: e.target.checked || undefined })}
-                  />
-                  custom
-                </label>
+                <FlagChip
+                  on={(o as SpecOption).requiresText ?? false}
+                  label="Custom"
+                  title="Choosing this option makes the user type a value"
+                  onToggle={() =>
+                    onPatchOption(i, {
+                      requiresText: (o as SpecOption).requiresText ? undefined : true,
+                    })
+                  }
+                />
               )}
+
               {/*
-                A checkbox, not a radio, even though a select holds only one
+                A toggle, not a radio, even though a select holds only one
                 default: an unnamed radio fires no change event when it is
                 already on, so the default could be set but never cleared.
                 Exclusivity is enforced in patchOption instead.
               */}
-              <label
+              <FlagChip
+                on={o.isDefault}
+                label={row.kind === 'components' ? 'Standard' : 'Default'}
                 title={
                   row.kind === 'components'
-                    ? 'Supplied as standard — untick to make it optional'
-                    : 'Pre-selected on a new line — untick to leave the group unset'
+                    ? 'Supplied as standard. Click again to make it optional.'
+                    : 'Pre-selected on a new line. Click again to leave the group unset.'
                 }
-                className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] text-surface-500"
-              >
-                <input
-                  type="checkbox"
-                  checked={o.isDefault}
-                  onChange={(e) => onPatchOption(i, { isDefault: e.target.checked })}
-                />
-                {row.kind === 'components' ? 'standard' : 'default'}
-              </label>
+                onToggle={() => onPatchOption(i, { isDefault: !o.isDefault })}
+              />
+
               <button
                 type="button"
                 title="Remove option"
@@ -652,17 +759,18 @@ function RowEditor({
               </button>
             </div>
           ))}
-          <div className="flex items-center gap-2">
+
+          <div className="flex items-center gap-2 pt-0.5">
             <Button size="sm" variant="secondary" onClick={onAddOption}>
               <Plus className="mr-1 h-3 w-3" />
               {row.kind === 'components' ? 'Add component' : 'Add option'}
             </Button>
             {row.kind === 'select' && row.options.length > 0 && defaults === 0 && (
-              <span className="text-[11px] text-surface-400">No default — opens unset.</span>
+              <span className="text-[11px] text-surface-400">No default. Opens unset.</span>
             )}
             {row.kind === 'select' && defaults > 1 && (
               <span className="text-[11px] text-amber-700">
-                {defaults} defaults — a line takes the first.
+                {defaults} defaults. A line takes the first.
               </span>
             )}
           </div>
