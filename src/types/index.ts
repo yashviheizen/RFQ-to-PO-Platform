@@ -174,12 +174,34 @@ export interface ItemGroup {
   active: boolean;
 }
 
+/**
+ * Whether the part an option group describes touches the process medium.
+ * A flowtube lining is wetted and a cable gland is not, and only the wetted
+ * ones decide whether a material survives the service.
+ */
+export type ContactType = 'wetted' | 'non_wetted';
+
+/**
+ * How a material behaves in service. Coarse on purpose — enough to warn a
+ * quotation user that mild steel is about to be quoted into an acid line,
+ * not to replace a materials engineer's judgement.
+ */
+export type MaterialTrait =
+  | 'corrosion_prone' // MS, CS — rusts in wet or aggressive service
+  | 'chloride_sensitive' // SS 304 — pits in chlorides and seawater
+  | 'corrosion_resistant' // SS 316 / 316L
+  | 'chemically_inert' // PTFE, PFA, PVDF, Hastelloy, Tantalum, lined
+  | 'temperature_limited' // PP, PVC, acrylic, ABS — soften early
+  | 'brittle'; // glass
+
 export interface SpecOption {
   code: string; // 'FT2', 'PC1', 'FLP(AT)'
   label: string; // 'SS 316'
   isDefault: boolean;
   requiresText?: boolean; // 'Custom (Mention)' — user must supply free text
   note?: string; // imported prose caveat, display-only
+  /** Service behaviour, used to flag an unsuitable pick on a quotation line. */
+  traits?: MaterialTrait[];
   priceDelta?: number; // unset on import
 }
 
@@ -216,6 +238,8 @@ export type SpecRow =
       label: string;
       codePosition?: number;
       options: SpecOption[];
+      /** Set on groups that describe a physical part, unset on electricals. */
+      contact?: ContactType;
       note?: string;
     }
   | {

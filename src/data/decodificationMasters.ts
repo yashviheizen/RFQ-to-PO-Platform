@@ -134,12 +134,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "TS1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "TS2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -147,7 +153,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -182,7 +189,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -194,17 +202,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "C",
                 "label": "Carbon Steel",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -212,7 +229,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -249,7 +267,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -262,17 +281,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "code": "CH1",
                 "label": "CS",
                 "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ],
                 "note": "Only upto 250NB, not above that"
               },
               {
                 "code": "CH2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CH3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -280,7 +308,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -292,17 +321,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "EL2",
                 "label": "SS 316L",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "EL3",
                 "label": "Hastalloy ‘C'",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "EL4",
                 "label": "Tantalam",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -311,6 +349,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
+            "contact": "wetted",
             "note": "4 Nos"
           },
           {
@@ -331,7 +370,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "In-Built Earthing Electrode",
                 "isDefault": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -343,17 +383,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "ER1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "ER2",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "ER3",
                 "label": "SS 316L",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -362,6 +411,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
+            "contact": "wetted",
             "note": "Same as Electrode MOC in case of NO Earthing Ring"
           },
           {
@@ -379,12 +429,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "PL",
                 "label": "PTFE",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "PA",
                 "label": "PFA",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -392,7 +448,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -404,7 +461,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "WP",
                 "label": "Weather Proof Aluminium Die Cast",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "FLP",
@@ -421,7 +481,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "ATEX Certified",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -466,7 +527,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "4-Wire",
                 "isDefault": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -585,12 +647,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "CG1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CG2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "Cu",
@@ -598,7 +666,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -641,7 +710,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Flameproof",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -792,7 +862,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "IBR Approved & Certified",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -811,7 +882,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Without Pressure & Temperature Compensation",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -823,17 +895,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FT1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "FT2",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "FT3",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "Cu",
@@ -841,7 +922,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -876,7 +958,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -888,17 +971,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "PCM1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "PCM2",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "PCM3",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "Cu",
@@ -906,7 +998,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -942,7 +1035,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -962,7 +1056,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "note": "In MTRs only"
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -974,19 +1069,29 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "EPT1",
                 "label": "Weather-Proof : Aluminium Die Cast",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "EPT2",
                 "label": "Flame-Proof : Aluminium Die Cast",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "EPT3",
                 "label": "ATEX Proof : Aluminium Die Cast",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -1055,7 +1160,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "3 Wire - With RS 485",
                 "isDefault": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -1085,7 +1191,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "components",
@@ -1617,12 +1724,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FT1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "FT2",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "Cu",
@@ -1630,7 +1743,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -1660,7 +1774,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -1672,12 +1787,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -1685,7 +1806,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -1705,7 +1827,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -1726,7 +1849,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": true,
                 "note": "Default MOC SS 410"
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -1777,7 +1901,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "4-Wire",
                 "isDefault": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "field",
@@ -1942,12 +2067,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "J1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "J2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -1955,7 +2086,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "section",
@@ -2193,7 +2325,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Large: 300NB to 6000NB",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -2280,7 +2413,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "ATEX Approved",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "components",
@@ -2400,9 +2534,14 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "SensorMOC",
                 "label": "ABS - Fibre",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "field",
@@ -2647,14 +2786,21 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "SM1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "SM2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -2797,7 +2943,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Flame-Proof",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -2809,22 +2956,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "CG1",
                 "label": "PVC",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CG2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CG3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CG4",
                 "label": "Brass Nickle Plated",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "Cu",
@@ -2832,7 +2992,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -3128,7 +3289,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "OM1",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "Cu",
@@ -3136,7 +3300,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -3155,7 +3320,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Square Edge",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -3185,7 +3351,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -3219,7 +3386,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "2500 Class",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "field",
@@ -3385,7 +3553,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -3397,17 +3566,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FM1",
                 "label": "CS 105",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "FM2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "FM3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "Cu",
@@ -3415,7 +3593,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -3445,7 +3624,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -3478,7 +3658,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "ASTM A193Gr.B7 & ASTM A194 Class 2H",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "components",
@@ -3703,42 +3884,67 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "WP",
                 "label": "MS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "WP1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "WP2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "WP3",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "WP4",
                 "label": "MS+PTFE",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "WP5",
                 "label": "SS 304+PTFE",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "WP6",
                 "label": "SS 316+PTFE",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "WP7",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -3746,7 +3952,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -3776,7 +3983,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -3788,27 +3996,43 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "C",
                 "label": "MS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "S3",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "P1",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -3816,7 +4040,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -3885,7 +4110,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -3897,17 +4123,27 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FS",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "FT",
                 "label": "Teflon",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "FP",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -3915,7 +4151,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -3927,17 +4164,27 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "RS",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "RT",
                 "label": "Teflon",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "RP",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -3945,7 +4192,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -3958,23 +4206,36 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "code": "SA",
                 "label": "Aluminium",
                 "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ],
                 "note": "In case of SS 304, 316 and PP"
               },
               {
                 "code": "SA1",
                 "label": "Acrylic",
                 "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ],
                 "note": "In case of MS"
               },
               {
                 "code": "SS",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "SS1",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -3982,7 +4243,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -3994,22 +4256,34 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "BS",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "BS1",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "BP",
                 "label": "MS+Powder",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "BF",
                 "label": "MS+FRP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "CU",
@@ -4017,7 +4291,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -4251,17 +4526,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "WP1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "WP2",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "WP3",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -4269,7 +4553,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -4281,17 +4566,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "TS1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "TS2",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "TS3",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -4299,7 +4593,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -4329,7 +4624,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -4341,17 +4637,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "S3",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -4359,7 +4664,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -4408,7 +4714,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -4420,12 +4727,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FS",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "FT",
                 "label": "Teflon",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -4433,7 +4746,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -4445,12 +4759,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "RS",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "RT",
                 "label": "Teflon",
                 "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ],
                 "note": "In case of PTFE Lining"
               },
               {
@@ -4459,7 +4779,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -4476,12 +4797,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "JC1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "JC2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -4489,7 +4816,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "field",
@@ -4523,17 +4851,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "SA",
                 "label": "Aluminium",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "SS",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "SS1",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -4541,7 +4878,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -4558,7 +4896,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "PL",
                 "label": "PTFE",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -4566,7 +4907,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -4578,14 +4920,21 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "EA",
                 "label": "Aluminium",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "ES",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -4614,7 +4963,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "ATEX Approved",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -4754,19 +5104,29 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "CG1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CG2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CG3",
                 "label": "Brass Nickel Plated",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "field",
@@ -4804,7 +5164,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -4823,7 +5184,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Flame-Proof",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "section",
@@ -5255,37 +5617,59 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "WP",
                 "label": "MS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "WP1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "WP2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "WP3",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "WP4",
                 "label": "MS+PTFE",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "WP5",
                 "label": "SS 304+PTFE",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "WP6",
                 "label": "SS 316+PTFE",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -5293,7 +5677,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -5323,7 +5708,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -5335,22 +5721,34 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "C",
                 "label": "MS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "S3",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -5358,7 +5756,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -5427,7 +5826,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -5439,17 +5839,27 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FS",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "FT",
                 "label": "Teflon",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "FP",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -5457,7 +5867,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -5469,17 +5880,27 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "RS",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "RT",
                 "label": "Teflon",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "RP",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -5487,7 +5908,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -5500,23 +5922,37 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "code": "SA",
                 "label": "Aluminium, 316 and PP",
                 "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ],
                 "note": "in case of SS 304, 316 and PP"
               },
               {
                 "code": "SA1",
                 "label": "Acrylic",
                 "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ],
                 "note": "in case of MS"
               },
               {
                 "code": "SS",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "SS1",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -5524,7 +5960,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -5536,22 +5973,34 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "BS",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "BS1",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "BP",
                 "label": "MS+Powder",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "BF",
                 "label": "MS+FRP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "CU",
@@ -5559,7 +6008,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "section",
@@ -5616,12 +6066,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "OP1",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "OP2",
                 "label": "Teflon",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "Cu",
@@ -5629,7 +6085,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -5641,27 +6098,43 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "CR1",
                 "label": "CS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "CR2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CR3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CR4",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CR5",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -5669,7 +6142,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -5734,7 +6208,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -5746,27 +6221,43 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "IP1",
                 "label": "CS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "IP2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "IP3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "IP4",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "IP5",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -5774,7 +6265,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -5786,27 +6278,43 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "VM1",
                 "label": "CS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "VM2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "VM3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "VM4",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "VM5",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -5814,7 +6322,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "section",
@@ -6056,38 +6565,60 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "WP",
                 "label": "MS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "WP1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "WP2",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "WP3",
                 "label": "PP",
                 "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ],
                 "note": "Only when MTRM is with PTFE Lining"
               },
               {
                 "code": "WP4",
                 "label": "MS+PTFE",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "WP5",
                 "label": "SS 304+PTFE",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "WP6",
                 "label": "SS 316+PTFE",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -6095,7 +6626,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -6125,7 +6657,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -6137,22 +6670,34 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "C",
                 "label": "MS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "S3",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -6160,7 +6705,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -6229,7 +6775,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -6241,12 +6788,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FS",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "FT",
                 "label": "SS 316 + PTFE Coating",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -6254,7 +6807,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -6266,12 +6820,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "RS",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "RT",
                 "label": "SS 316 + PTFE Coating",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -6279,7 +6839,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -6291,9 +6852,13 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "SA",
                 "label": "Aluminium",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "field",
@@ -6337,12 +6902,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "BS",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "BS1",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -6350,7 +6921,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "section",
@@ -6390,12 +6962,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "OP1",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "OP2",
                 "label": "Teflon",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "Cu",
@@ -6403,7 +6981,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -6415,27 +6994,43 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "CR1",
                 "label": "CS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "CR2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CR3",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CR4",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CR5",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -6443,7 +7038,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -6508,7 +7104,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -6520,27 +7117,43 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "IP1",
                 "label": "CS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "IP2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "IP3",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "IP4",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "IP5",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -6548,7 +7161,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -6560,27 +7174,43 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "VM1",
                 "label": "CS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "VM2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "VM3",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "VM4",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "VM5",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -6588,7 +7218,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "section",
@@ -6645,17 +7276,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "EM1",
                 "label": "Aluminium Die Cast",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "EM2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "EM3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "Cu",
@@ -6663,7 +7303,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -6682,7 +7323,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Flameproof- PESO Zone II",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -6701,7 +7343,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Digital - 4-20mA + HART",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "section",
@@ -6891,42 +7534,67 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "WP",
                 "label": "MS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "WP1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "WP2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "WP3",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "WP4",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "P2",
                 "label": "MS + PTFE Lining",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "WP6",
                 "label": "SS 304 + PTFE Lining",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "WP7",
                 "label": "SS 316 + PTFE Lining",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -6934,7 +7602,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -6964,7 +7633,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -6976,42 +7646,67 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "C",
                 "label": "MS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "S3",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "P",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "P1",
                 "label": "MS + PTFE Lining",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "P2",
                 "label": "SS 304 + PTFE Lining",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "P3",
                 "label": "SS 316 + PTFE Lining",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -7019,7 +7714,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -7073,7 +7769,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -7093,7 +7790,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": true,
                 "note": "Default"
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -7105,27 +7803,43 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "CM",
                 "label": "MS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "CS1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CS2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CS3",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CP",
                 "label": "PVC",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CF",
@@ -7138,7 +7852,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -7150,27 +7865,44 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "SA",
                 "label": "Aluminium",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "SA1",
                 "label": "Acrylic",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "SS",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "SS6",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "DR",
                 "label": "Direct Engraved on Channel, 316 & PP Channel",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -7178,7 +7910,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -7190,34 +7923,51 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "GM",
                 "label": "MS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "GS",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "GS1",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "GS2",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "GP",
                 "label": "PVC",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "GF",
                 "label": "FRP",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -7236,7 +7986,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Double",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -7248,14 +7999,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "SO",
                 "label": "Slip-on, SS 304, 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "W",
                 "label": "Welded",
                 "isDefault": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -7267,27 +8022,43 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "VM",
                 "label": "MS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "VS1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "VS2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "VS3",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "VP",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -7295,7 +8066,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -7307,22 +8079,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "VT1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "VT2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "VT3",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "VT4",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -7333,9 +8118,14 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "Protection",
                 "label": "Not Applicable / Acrylic Sheet on both sides",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "components",
@@ -7411,7 +8201,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "Fasteners",
                 "label": "GI Plated",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "Drain",
@@ -7443,12 +8236,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "JT1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "JT2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "JCu",
@@ -7456,7 +8255,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           }
         ]
       }
@@ -7590,7 +8390,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -7602,12 +8403,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "S3",
@@ -7617,12 +8424,19 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "P",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "P1",
                 "label": "PVDF",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -7630,7 +8444,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -7660,7 +8475,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -7672,17 +8488,27 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FC1",
                 "label": "SS 316 Schd. 10",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "FC2",
                 "label": "SS 316 Pipe + PTFE Lining",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "PC",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -7690,7 +8516,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -7702,17 +8529,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FS",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "FS1",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "FS2",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "FS3",
@@ -7723,12 +8559,19 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FP",
                 "label": "PP - Only when Float Chamber is PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "FP2",
                 "label": "PVDF",
                 "isDefault": true,
+                "traits": [
+                  "chemically_inert"
+                ],
                 "note": "Default For PTFE Lining"
               },
               {
@@ -7737,7 +8580,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -7756,7 +8600,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "1⁄2” Ball Valve",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -7778,9 +8623,13 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "AV",
                 "label": "50NB SS 316 Blind Flange - Only for PTFE Lining",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -7797,12 +8646,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "J1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "J2",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "Cu",
@@ -7811,6 +8666,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
+            "contact": "non_wetted",
             "note": "Only Possible in Flapper Design"
           },
           {
@@ -7857,7 +8713,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Roller Desing Indicator",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -7882,7 +8739,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -7912,7 +8770,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -7965,7 +8824,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "SS",
                 "label": "SS 304 - 12.7mm",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CU",
@@ -7973,7 +8835,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -8017,7 +8880,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -8050,7 +8914,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "L Type Switch",
                 "isDefault": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "field",
@@ -8070,14 +8935,21 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "WP",
                 "label": "Weather-Proof Aluminium Die Cast MOC",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "FLP",
                 "label": "Flameproof Aluminium Die Cast MOC",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -8270,12 +9142,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "GP1",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "GP2",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "Cu",
@@ -8283,7 +9161,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -8295,12 +9174,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FC1",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "FC2",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "Cu",
@@ -8308,7 +9193,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -8328,7 +9214,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -8340,17 +9227,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "C",
                 "label": "CS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -8358,7 +9254,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -8378,7 +9275,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -8390,12 +9288,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FS",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "FS1",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -8403,7 +9307,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -8428,7 +9333,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Roller Desing Indicator",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -8440,24 +9346,34 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "AL",
                 "label": "Aluminium",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "SS",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "SS1",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "DR",
                 "label": "Directly Engraved",
                 "isDefault": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -8509,7 +9425,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "SS",
                 "label": "SS 304 - 12.7mm",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CU",
@@ -8517,7 +9436,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -8561,7 +9481,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -8594,7 +9515,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "L Type Switch",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "field",
@@ -8614,14 +9536,21 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "WP",
                 "label": "Weather-Proof Aluminium Die Cast MOC",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "FLP",
                 "label": "Flameproof Aluminium Die Cast MOC",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -8793,27 +9722,43 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "MC",
                 "label": "CS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "MC1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "MC2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "MC3",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "MC4",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -8821,7 +9766,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -8845,9 +9791,14 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "42",
                 "label": "40 X 40 only PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -8859,22 +9810,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "CP1",
                 "label": "CS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "CP2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CP3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CP4",
                 "label": "PP",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CP5",
@@ -8888,7 +9852,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -8914,7 +9879,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -8926,22 +9892,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "C",
                 "label": "CS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "P",
                 "label": "PP",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -8949,7 +9928,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -8989,7 +9969,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -9009,6 +9990,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
+            "contact": "wetted",
             "note": "Remove in PP"
           },
           {
@@ -9032,27 +10014,44 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "code": "VALVEMOC",
                 "label": "(Remove in PP)",
                 "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ],
                 "note": "Remove in PP"
               },
               {
                 "code": "VM1",
                 "label": "CS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "VM2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "VM3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "VM4",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -9061,6 +10060,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
+            "contact": "wetted",
             "note": "Remove in PP"
           },
           {
@@ -9073,22 +10073,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "VT1",
                 "label": "CS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "VT2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "VT3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "VT4",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -9097,6 +10110,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
+            "contact": "wetted",
             "note": "Remove in PP"
           },
           {
@@ -9117,22 +10131,34 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "UN1",
                 "label": "CS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "UN2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "UN3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "UN4",
                 "label": "Aluminium",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "CU",
@@ -9148,19 +10174,29 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "AL",
                 "label": "Aluminium - If required, Aluminium is Default MOC",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "SS",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "SS1",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -9172,19 +10208,29 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "GD1",
                 "label": "Indian Make Borosilicate Toughened Glass",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "brittle"
+                ]
               },
               {
                 "code": "GD2",
                 "label": "Imported Toughened Glass",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "brittle"
+                ]
               },
               {
                 "code": "GD3",
                 "label": "Klinger Make Toughened Glass",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "brittle"
+                ]
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "section",
@@ -9359,27 +10405,43 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "MC",
                 "label": "CS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "MC1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "MC2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "MC3",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "MC4",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -9387,7 +10449,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -9406,7 +10469,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "45 X 45",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -9418,22 +10482,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "CP1",
                 "label": "CS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "CP2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CP3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CP4",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -9441,7 +10518,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "field",
@@ -9474,7 +10552,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -9486,22 +10565,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "C",
                 "label": "CS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "P",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -9509,7 +10601,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -9549,7 +10642,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -9568,7 +10662,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Without",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -9587,7 +10682,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Integral Auto Shut-Off Ball Check Valves",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -9599,22 +10695,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "VM1",
                 "label": "CS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "VM2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "VM3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "VM4",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -9622,7 +10731,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -9634,22 +10744,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "VT1",
                 "label": "CS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "VT2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "VT3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "VT4",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -9657,7 +10780,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "field",
@@ -9677,22 +10801,34 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "UN1",
                 "label": "CS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "UN2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "UN3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "UN4",
                 "label": "Aluminium",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "CU",
@@ -9700,7 +10836,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -9712,19 +10849,29 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "AL",
                 "label": "Aluminium",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "SS",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "SS1",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -9736,14 +10883,21 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "GD1",
                 "label": "Indian Make Borosilicate Toughened Glass",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "brittle"
+                ]
               },
               {
                 "code": "GD2",
                 "label": "Klinger Make - Imported Glass",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "brittle"
+                ]
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "section",
@@ -9935,7 +11089,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Vapor Seal With Guided Float",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -9964,7 +11119,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Over Head Tank",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -9994,7 +11150,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -10006,22 +11163,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "CF",
                 "label": "CS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "SF",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "SF1",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "PF",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -10029,7 +11199,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -10041,7 +11212,11 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "10",
                 "label": "10\" Dia: Only in PP MOC - Not possible in SS 304 & 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "12",
@@ -10051,7 +11226,11 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "14",
                 "label": "14\" Dia - Not possible in PP.",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -10059,7 +11238,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -10071,22 +11251,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "P1",
                 "label": "Poly Propelene",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "SP",
                 "label": "SS 304 With PTFE Coating",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CP",
@@ -10099,7 +11292,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -10111,22 +11305,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "IC",
                 "label": "CS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "IS1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "IS2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "IP",
                 "label": "PP",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -10134,7 +11341,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -10148,7 +11356,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "350 mm",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -10160,17 +11369,27 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "SC",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "SC1",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "PC",
                 "label": "Poly Propelene",
                 "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ],
                 "note": "PP"
               },
               {
@@ -10179,7 +11398,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -10191,17 +11411,27 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "PH",
                 "label": "Aluminium",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "PH1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "PH2",
                 "label": "PP",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -10209,7 +11439,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -10221,12 +11452,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "SA",
                 "label": "Aluminium",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "SS",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "SF",
@@ -10239,7 +11476,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -10270,7 +11508,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -10282,12 +11521,20 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "PC",
                 "label": "CS With PP Roller",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "PS",
                 "label": "SS 304 With PP Roller",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -10295,7 +11542,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -10307,12 +11555,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "BC",
                 "label": "CS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "BS",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CU",
@@ -10320,7 +11574,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -10332,12 +11587,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FG",
                 "label": "GI Plated",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "FS",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CU",
@@ -10345,7 +11606,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -10384,7 +11646,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Weighted",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -10396,17 +11659,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "AP",
                 "label": "CS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "AP1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "AP2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -10414,7 +11686,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -10426,22 +11699,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "AH",
                 "label": "CS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "AH1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "AH2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "AH3",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -10449,7 +11735,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -10461,17 +11748,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "AS",
                 "label": "CS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "AS1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "AS2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -10479,7 +11775,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -10491,22 +11788,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FW1",
                 "label": "SS 304 Multithreads 2.5mm Dia",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "FW2",
                 "label": "SS 316 Multithreads 2.5mm Dia",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "FW3",
                 "label": "PP 6mm Dia",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "FW4",
                 "label": "SS 304 With PTFE Coating",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -10514,7 +11824,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "components",
@@ -10764,7 +12075,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -10776,22 +12088,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "C",
                 "label": "CS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "P",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -10799,7 +12124,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -10829,7 +12155,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "section",
@@ -10853,17 +12180,27 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FS1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "FS2",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "FP",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -10871,7 +12208,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -10884,12 +12222,19 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "code": "SP1",
                 "label": "SS 316 Pipe",
                 "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ],
                 "note": "6MM Dia"
               },
               {
                 "code": "SP2",
                 "label": "PP Rod",
                 "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ],
                 "note": "6MM Dia"
               },
               {
@@ -10898,7 +12243,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -10910,12 +12256,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "SM1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "SM2",
                 "label": "SS 304 PTFE Coating",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -10923,7 +12275,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -10935,14 +12288,21 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "ALC",
                 "label": "Aluminium Die Cast",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "ALCC",
                 "label": "Aluminium Die Cast With Cooling Fens",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -10967,7 +12327,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -10979,12 +12340,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "WR1",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "WR2",
                 "label": "SS 316+PTFE",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "WR3",
@@ -11009,17 +12376,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "CG1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CG2",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CG3",
                 "label": "Brass Nickle Plated",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "Cu",
@@ -11027,7 +12403,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -11065,7 +12442,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Flameproof",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -11327,7 +12705,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -11339,22 +12718,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "C",
                 "label": "CS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "P",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -11362,7 +12754,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -11392,7 +12785,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "field",
@@ -11412,17 +12806,27 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FS1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "FS2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "FP",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -11430,7 +12834,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -11449,7 +12854,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "48 x 48 - Applicable from 50NB to 80NB Flange Connection",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -11468,7 +12874,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "14MM - Applicable for 50NB and 80NB Flange Connections",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -11480,12 +12887,19 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "SP1",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "SP2",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -11493,7 +12907,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -11505,14 +12920,21 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "HM1",
                 "label": "Aluminium Die Cast",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "HM2",
                 "label": "Aluminium Die Cast With Cooling Fens",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -11537,7 +12959,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -11737,7 +13160,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -11749,22 +13173,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "C",
                 "label": "CS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "P",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -11772,7 +13209,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -11802,7 +13240,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "field",
@@ -11829,7 +13268,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "48 X 100 - 50NB to 80NB Flange Connections",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -11841,17 +13281,27 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "FS1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "FS2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "FP",
                 "label": "PP",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CU",
@@ -11859,7 +13309,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -11871,14 +13322,21 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "ALC",
                 "label": "Aluminium Die Cast",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "ALCC",
                 "label": "Aluminium Die Cast With Cooling Fens",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -11903,7 +13361,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -11922,7 +13381,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Zype Type Switch WP",
                 "isDefault": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -11943,7 +13403,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "note": "2NO - 2NC - 2C"
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -12132,12 +13593,19 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "SM1",
                 "label": "ABS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "SM2",
                 "label": "PTFE",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -12145,7 +13613,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -12181,19 +13650,30 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "DE1",
                 "label": "Aluminium Die-Cast - Weatherproof",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "DE2",
                 "label": "Aluminium Die-Cast - Flameproof",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "DE3",
                 "label": "ABS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -12212,7 +13692,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Actual Level with Volume Displayed",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -12231,7 +13712,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Flange-End",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "field",
@@ -12316,7 +13798,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "4 - Wire",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -12362,17 +13845,27 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "CG1",
                 "label": "PVC",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CG2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CG3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "Cu",
@@ -12380,7 +13873,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -12405,7 +13899,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -12424,7 +13919,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Flameproof",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -12483,7 +13979,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Flameproof",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "components",
@@ -12632,12 +14129,19 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "SM1",
                 "label": "ABS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "SM2",
                 "label": "PTFE",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -12645,7 +14149,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -12682,19 +14187,30 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "DE1",
                 "label": "Aluminium Die-Cast - Weatherproof",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "DE2",
                 "label": "Aluminium Die-Cast - Flameproof",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "DE3",
                 "label": "ABS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -12713,7 +14229,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Actual Level with Volume Displayed",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -12732,7 +14249,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Flange-End",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "field",
@@ -12812,7 +14330,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "2 - Wire",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -12858,17 +14377,27 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "CG1",
                 "label": "PVC",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CG2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CG3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "Cu",
@@ -12876,7 +14405,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -12900,7 +14430,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Flameproof",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -12959,7 +14490,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Flameproof",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "components",
@@ -13140,7 +14672,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Submersible",
                 "isDefault": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -13152,17 +14685,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "SM1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "SM2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "SM3",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -13170,7 +14712,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -13182,12 +14725,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "DM1",
                 "label": "SS 316L",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "DM2",
                 "label": "Tantalum",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -13195,7 +14744,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -13212,12 +14762,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "TC2",
                 "label": "RTD Head - Aluminium Die Cast - Weatherproof",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "TC3",
                 "label": "RTD Head - Aluminium Die Cast - Flameproof",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               }
             ]
           },
@@ -13255,19 +14811,30 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "DE1",
                 "label": "Aluminium Die-Cast - Weatherproof",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "DE2",
                 "label": "Aluminium Die-Cast - Flameproof",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "DE3",
                 "label": "ABS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -13286,7 +14853,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Flange-End",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "field",
@@ -13557,7 +15125,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "ATEX Approved",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -13603,17 +15172,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "S3",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -13621,7 +15199,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -13671,7 +15250,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -13683,12 +15263,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "SE2",
                 "label": "SS 316L",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "SE3",
                 "label": "Hastalloy-C",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -13696,7 +15282,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -13708,12 +15295,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "DM1",
                 "label": "SS 316L",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "DM2",
                 "label": "Hastalloy-C",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -13721,7 +15314,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -13745,7 +15339,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Edible Oil",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -13846,7 +15441,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "4-Wire",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -13863,12 +15459,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "MB1",
                 "label": "MS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "MB2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -13876,7 +15478,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "components",
@@ -14044,7 +15647,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Gauge Pressure",
                 "isDefault": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -14089,7 +15693,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -14101,12 +15706,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "BH1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "BH2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -14114,7 +15725,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -14144,7 +15756,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -14156,12 +15769,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -14169,7 +15788,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -14265,7 +15885,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -14277,17 +15898,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "DP1",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "DP2",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "DP3",
                 "label": "Hastalloy-C",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -14295,7 +15925,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -14307,19 +15938,29 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "WP",
                 "label": "Weatherproof Die Cast Aluminium",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "FPL",
                 "label": "Flameproof - Aluminium Die Cast",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "ATX",
                 "label": "ATEX - Aluminium Die Cast",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -14401,7 +16042,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "4-Wire",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -14432,22 +16074,35 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "CG1",
                 "label": "PVC",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chemically_inert",
+                  "temperature_limited"
+                ]
               },
               {
                 "code": "CG2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CG3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CG4",
                 "label": "Brass Nickel Plated",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "Cu",
@@ -14455,7 +16110,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -14504,7 +16160,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Flameproof - PESO Certified",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "section",
@@ -14647,7 +16304,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "Gauge Pressure",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -14682,7 +16340,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -14694,12 +16353,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "BH1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "BH2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -14707,7 +16372,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -14737,7 +16403,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -14749,12 +16416,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "S1",
                 "label": "SS 304",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "S2",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "CU",
@@ -14762,7 +16435,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -14858,7 +16532,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -14870,17 +16545,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "DP1",
                 "label": "SS 316",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "DP2",
                 "label": "SS 316L",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "DP3",
                 "label": "Hastalloy-C",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "CU",
@@ -14888,7 +16572,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -15038,7 +16723,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "label": "4-Wire",
                 "isDefault": false
               }
-            ]
+            ],
+            "contact": "non_wetted"
           },
           {
             "kind": "select",
@@ -15189,17 +16875,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "MB1",
                 "label": "MS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "MB2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "MB4",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "Cu",
@@ -15207,7 +16902,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -15219,17 +16915,26 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "CP1",
                 "label": "MS",
-                "isDefault": true
+                "isDefault": true,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "CP2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "CP3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               },
               {
                 "code": "Cu",
@@ -15237,7 +16942,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -15262,7 +16968,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -15288,7 +16995,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -15305,9 +17013,13 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "GT2",
                 "label": "Imported Glass",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "brittle"
+                ]
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -15342,7 +17054,8 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false,
                 "requiresText": true
               }
-            ]
+            ],
+            "contact": "wetted"
           },
           {
             "kind": "select",
@@ -15354,19 +17067,29 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "JM1",
                 "label": "MS",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_prone"
+                ]
               },
               {
                 "code": "JM2",
                 "label": "SS 304",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chloride_sensitive"
+                ]
               },
               {
                 "code": "JM3",
                 "label": "SS 316",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "corrosion_resistant"
+                ]
               }
             ],
+            "contact": "non_wetted",
             "note": "If Applicable"
           },
           {
@@ -15399,12 +17122,18 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
               {
                 "code": "L1",
                 "label": "PTFE",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "LT2",
                 "label": "PFA",
-                "isDefault": false
+                "isDefault": false,
+                "traits": [
+                  "chemically_inert"
+                ]
               },
               {
                 "code": "Cu",
@@ -15413,6 +17142,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
+            "contact": "wetted",
             "note": "If Applicable"
           },
           {

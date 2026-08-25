@@ -13,10 +13,12 @@ import { Button, Modal, TextField } from '@/components/ui';
 import type {
   ComponentOption,
   DecodificationMaster,
+  MaterialTrait,
   SpecBlock,
   SpecOption,
   SpecRow,
 } from '@/types';
+import { TRAIT_LABEL } from '@/lib/decoder';
 import { classNames } from '@/lib/format';
 
 let seq = 0;
@@ -73,9 +75,9 @@ const KIND_TONE: Record<SpecRow['kind'], string> = {
  * type or default span the label across those columns rather than shifting
  * everything left, which is what made the sheet impossible to scan.
  */
-const ROW_GRID = 'grid grid-cols-[92px_minmax(0,1fr)_136px_minmax(0,1fr)_88px_100px] items-center gap-1.5';
-const SELECT_OPT_GRID = 'grid grid-cols-[84px_minmax(0,1fr)_76px_76px_30px] items-center gap-1.5';
-const COMPONENT_OPT_GRID = 'grid grid-cols-[84px_minmax(0,1fr)_56px_72px_76px_30px] items-center gap-1.5';
+const ROW_GRID = 'grid grid-cols-[92px_minmax(0,1fr)_136px_minmax(0,1fr)_176px_100px] items-center gap-1.5';
+const SELECT_OPT_GRID = 'grid grid-cols-[84px_minmax(0,1fr)_112px_76px_76px_30px] items-center gap-1.5';
+const COMPONENT_OPT_GRID = 'grid grid-cols-[84px_minmax(0,1fr)_56px_72px_112px_76px_30px] items-center gap-1.5';
 
 /** Two mutually exclusive values read better as a segment than a dropdown. */
 function Segmented<T extends string>({
@@ -143,6 +145,86 @@ function FlagChip({
     >
       {label}
     </button>
+  );
+}
+
+const ALL_TRAITS: MaterialTrait[] = [
+  'corrosion_prone',
+  'chloride_sensitive',
+  'corrosion_resistant',
+  'chemically_inert',
+  'temperature_limited',
+  'brittle',
+];
+
+const TRAIT_TONE: Record<MaterialTrait, string> = {
+  corrosion_prone: 'border-rose-300 bg-rose-50 text-rose-700',
+  chloride_sensitive: 'border-amber-300 bg-amber-50 text-amber-700',
+  temperature_limited: 'border-amber-300 bg-amber-50 text-amber-700',
+  brittle: 'border-amber-300 bg-amber-50 text-amber-700',
+  corrosion_resistant: 'border-emerald-300 bg-emerald-50 text-emerald-700',
+  chemically_inert: 'border-emerald-300 bg-emerald-50 text-emerald-700',
+};
+
+/**
+ * How this material behaves in service. Only consulted on wetted groups, where
+ * it drives the warning a quotation user sees before the quote goes out.
+ */
+function TraitPicker({
+  traits,
+  onChange,
+}: {
+  traits: MaterialTrait[];
+  onChange: (next: MaterialTrait[]) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const toggle = (t: MaterialTrait) =>
+    onChange(traits.includes(t) ? traits.filter((x) => x !== t) : [...traits, t]);
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        title={traits.length ? traits.map((t) => TRAIT_LABEL[t]).join(', ') : 'Tag how this material behaves in service'}
+        onClick={() => setOpen((v) => !v)}
+        className={classNames(
+          'flex h-7 w-full items-center justify-center gap-1 rounded-md border px-1.5 text-[11px] font-medium transition-colors',
+          traits.length
+            ? TRAIT_TONE[traits[0]]
+            : 'border-surface-200 bg-white text-surface-400 hover:border-surface-300 hover:text-surface-600'
+        )}
+      >
+        {traits.length ? `${traits.length} trait${traits.length === 1 ? '' : 's'}` : 'Traits'}
+      </button>
+      {open && (
+        <>
+          <button
+            type="button"
+            aria-label="Close traits"
+            className="fixed inset-0 z-10 cursor-default"
+            onClick={() => setOpen(false)}
+          />
+          <div className="absolute right-0 top-8 z-20 w-52 rounded-lg border border-surface-200 bg-white p-1 shadow-lg">
+            {ALL_TRAITS.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => toggle(t)}
+                className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[12px] text-surface-700 hover:bg-surface-50"
+              >
+                <span
+                  className={classNames(
+                    'h-3 w-3 shrink-0 rounded-sm border',
+                    traits.includes(t) ? 'border-brand-500 bg-brand-500' : 'border-surface-300'
+                  )}
+                />
+                {TRAIT_LABEL[t]}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -437,7 +519,7 @@ export function DecodificationEditor({
                 <span>Label</span>
                 <span>Type</span>
                 <span>Default value</span>
-                <span />
+                <span>Flags</span>
                 <span className="text-right">Row</span>
               </div>
 
@@ -665,14 +747,24 @@ function RowEditor({
         )}
 
         {row.kind === 'select' ? (
-          <FlagChip
-            on={row.codePosition !== undefined}
-            label="In code"
-            title="Include this group's chosen code in the decodification number"
-            onToggle={() =>
-              onPatchRow({ codePosition: row.codePosition === undefined ? 1 : undefined })
-            }
-          />
+          <div className="flex items-center gap-1.5">
+            <FlagChip
+              on={row.codePosition !== undefined}
+              label="In code"
+              title="Include this group's chosen code in the decodification number"
+              onToggle={() =>
+                onPatchRow({ codePosition: row.codePosition === undefined ? 1 : undefined })
+              }
+            />
+            <FlagChip
+              on={row.contact === 'wetted'}
+              label={row.contact === 'wetted' ? 'Wetted' : 'Non-wetted'}
+              title="Does the part this group describes touch the process medium? Only wetted materials are checked against the service."
+              onToggle={() =>
+                onPatchRow({ contact: row.contact === 'wetted' ? 'non_wetted' : 'wetted' })
+              }
+            />
+          </div>
         ) : (
           <span />
         )}
@@ -718,6 +810,11 @@ function RowEditor({
                   />
                 </>
               )}
+
+              <TraitPicker
+                traits={(o as SpecOption).traits ?? []}
+                onChange={(traits) => onPatchOption(i, { traits: traits.length ? traits : undefined })}
+              />
 
               {row.kind === 'select' && (
                 <FlagChip

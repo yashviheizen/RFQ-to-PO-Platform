@@ -6,7 +6,7 @@ import type {
   LineDecodification,
   SpecValue,
 } from '@/types';
-import { Lock } from 'lucide-react';
+import { AlertTriangle, Droplet, Lock } from 'lucide-react';
 import {
   activeRules,
   applyRulesOnChange,
@@ -16,6 +16,7 @@ import {
   isStale,
   recompose,
 } from '@/lib/decodification';
+import { suitabilityFlags, wettedParts } from '@/lib/decoder';
 import { classNames } from '@/lib/format';
 import { Button } from './Button';
 
@@ -44,6 +45,15 @@ export function DecodificationPanel({
   // The axis is settled by the item code — a code for 0 to 50 Bar cannot carry
   // a line that says 400 Bar. Changing it means picking a different code.
   const pinnedKey = item ? group.variantAxis.masterKey : undefined;
+
+  // What the line has chosen on every group that touches the medium, and which
+  // of those materials carry a service risk. This is the check that stops mild
+  // steel going out on an acid line.
+  const chosen = Object.entries(value.values)
+    .filter(([, v]) => v.optionCode)
+    .map(([rowKey, v]) => ({ rowKey, optionCode: v.optionCode as string }));
+  const wetted = wettedParts(master, chosen);
+  const risks = suitabilityFlags(master, chosen);
   const setValue = (key: string, patch: SpecValue) => {
     const merged = { ...value.values, [key]: { ...value.values[key], ...patch } };
     // A change can drive another field's default (cage MOC decides scale MOC).
@@ -103,6 +113,39 @@ export function DecodificationPanel({
               Refresh from master
             </Button>
           )}
+        </div>
+      )}
+
+      {risks.length > 0 && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2">
+          <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-rose-700">
+            <AlertTriangle className="h-3.5 w-3.5" />
+            Check the service
+          </div>
+          <ul className="space-y-0.5">
+            {risks.map((r, i) => (
+              <li key={i} className="text-xs text-rose-900">
+                • {r.message}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {wetted.length > 0 && (
+        <div className="rounded-lg border border-surface-200 px-3 py-2">
+          <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-surface-500">
+            <Droplet className="h-3.5 w-3.5 text-blue-500" />
+            Wetted parts ({wetted.length})
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {wetted.map((w) => (
+              <span key={w.rowLabel} className="chip text-[11px]" title={w.rowLabel}>
+                {w.rowLabel.replace(/\s*MOC$/i, '')}:{' '}
+                <span className="font-medium text-surface-800">{w.optionLabel}</span>
+              </span>
+            ))}
+          </div>
         </div>
       )}
 

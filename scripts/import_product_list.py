@@ -188,6 +188,75 @@ def parse_qty(value):
     return int(m.group(1)), unit
 
 
+# --- Engineering traits -----------------------------------------------------
+# Which option groups describe a part that touches the process medium, and how
+# each material behaves there. Seeded from the sheet's own vocabulary because
+# hand-tagging 361 option groups is not a real option; both are editable per
+# master afterwards.
+#
+# The sheet spells 'connection' three ways ('CONNETION', 'CONNTECTION'), so the
+# pattern is deliberately loose about that word.
+WETTED_RE = re.compile(
+    r"WETTED|FLOW\s?TUBE|FLOWTUBE|PROCESS\s+CONN|ELECTRODE|EARTHING\s+MOC|"
+    r"FLOAT|DIAPHGRAM|DIAPHRAGM|SENSOR\s+MOC|LININ|MAIN\s+CHAMBER|CAGE|"
+    r"BODY\s+MOC|BODY\s+HOUSING|VALVE|ORIFICE\s+PLATE|GLASS|SPRING|STEM|"
+    r"DISPLACER|PROBE|TRIM|CARRIER\s+RING|INDUCED\s+PIPE|GLAND\s+MOC|"
+    r"COVER\s+PLATE|GUIDED\s+PIPE|SPRING\s+PIPE|FLAT\s+TYPE|FLANGE\s+TYPE",
+    re.I,
+)
+# A group has to describe a physical part at all before contact means anything.
+PART_RE = re.compile(
+    r"MOC|MATERIAL|TYPE|STD|SIZE|CHAMBER|PLATE|TUBE|FLOAT|GLASS|VALVE|"
+    r"HOUSING|ENCLOSURE|LINER|LININ|RING|PIPE|STEM|SCALE|GLAND|BODY|CAGE",
+    re.I,
+)
+# Cable glands and enclosures are parts, but they sit outside the process.
+NEVER_WETTED_RE = re.compile(
+    r"CABLE|ENCLOSURE|DISPLAY|JACKET|SCALE|POWER|OUTPUT|COMMUNICAT|WIRING|"
+    r"WIRE\s+TYPE|PROTECTION|MOUNTING|INDICATOR|ANCHOR|PULLEY|BRACKET|FASTENER|"
+    r"U-BOLT|POINTER|SWITCH|CONTACT\s+TYPE|COIL\s+HOUSING",
+    re.I,
+)
+
+TRAIT_RULES = [
+    (re.compile(r"PTFE|TEFLON|PFA|PVDF|HASTALLOY|HASTELLOY|TANTAL", re.I),
+     ["chemically_inert"]),
+    (re.compile(r"\bSS\s*316", re.I), ["corrosion_resistant"]),
+    (re.compile(r"\bSS\s*304", re.I), ["chloride_sensitive"]),
+    (re.compile(r"\bMS\b|MILD\s+STEEL|\bCS\b|CARBON\s+STEEL|\bGI\b|BRASS", re.I),
+     ["corrosion_prone"]),
+    (re.compile(r"\bPP\b|POLY\s?PROPELENE|POLYPROPYLENE|\bPVC\b|ACRYLIC|\bABS\b", re.I),
+     ["chemically_inert", "temperature_limited"]),
+    (re.compile(r"BOROSILICATE|\bGLASS\b", re.I), ["brittle"]),
+    (re.compile(r"ALUMINIUM|ALUMINUM", re.I), ["corrosion_prone"]),
+]
+
+
+def contact_of(label):
+    """'wetted' / 'non_wetted' for a group that describes a part, else None."""
+    if not PART_RE.search(label):
+        return None
+    if NEVER_WETTED_RE.search(label):
+        return "non_wetted"
+    return "wetted" if WETTED_RE.search(label) else "non_wetted"
+
+
+def traits_of(option_label):
+    """Service behaviour of a material, from the way the sheet names it."""
+    out = []
+    for rx, traits in TRAIT_RULES:
+        if rx.search(option_label):
+            for t in traits:
+                if t not in out:
+                    out.append(t)
+    # A lined base metal behaves as its lining, not as the metal underneath.
+    if "chemically_inert" in out:
+        for gone in ("corrosion_prone", "chloride_sensitive", "corrosion_resistant"):
+            if gone in out:
+                out.remove(gone)
+    return out
+
+
 CUSTOM_RE = re.compile(r"^(cu|cust\.?|custom(is|iz)?ed?)$", re.I)
 DEFAULT_RE = re.compile(r"\s*[-:]\s*Default\b[^,;]*", re.I)
 NOTE_RE = re.compile(
@@ -303,6 +372,9 @@ def parse_block(ws, off, block_name):
                     "kind": "select", "id": "", "key": slug(label), "label": label,
                     "codePosition": code_pos, "options": [],
                 }
+                contact = contact_of(label)
+                if contact:
+                    pending["contact"] = contact
             else:
                 rows.append({"kind": "section", "id": "", "label": label})
             if head_note and pending is not None:
@@ -331,6 +403,10 @@ def parse_block(ws, off, block_name):
                 if qty:
                     opt["quantity"] = qty
                     opt["unit"] = unit
+            if pending["kind"] == "select":
+                traits = traits_of(opt["label"])
+                if traits:
+                    opt["traits"] = traits
             if CUSTOM_RE.match(label) or re.search(r"\bmention\b", value, re.I):
                 opt["requiresText"] = True
                 opt["label"] = "Custom"
@@ -577,6 +653,14 @@ def main():
     print(f"custom(mention) opts  : {n_req}")
     print(f"component options     : {n_comp}")
     print(f"  attribute rows      : {n_attr}")
+    wet = sum(1 for m in masters for b in m["blocks"] for r in b["rows"]
+              if r["kind"] == "select" and r.get("contact") == "wetted")
+    dry = sum(1 for m in masters for b in m["blocks"] for r in b["rows"]
+              if r["kind"] == "select" and r.get("contact") == "non_wetted")
+    tagged = sum(1 for m in masters for b in m["blocks"] for r in b["rows"]
+                 if r["kind"] == "select" for o in r["options"] if o.get("traits"))
+    print(f"wetted / non-wetted   : {wet} / {dry}   (rest not a physical part)")
+    print(f"options with traits   : {tagged}")
     print(f"axis from datasheet   : {sum(1 for g in groups if g['variantAxis'].get('masterKey'))}"
           f"  (rest catalogue on line size)")
     print(f"defaults marked       : {sum(1 for m in masters for b in m['blocks'] for r in b['rows'] if r['kind'] in ('select','components') for o in r['options'] if o['isDefault'])}")

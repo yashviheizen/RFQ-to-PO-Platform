@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Eye, Download, Check, Pencil, Plus } from 'lucide-react';
+import { Droplet, Eye, Download, Check, Pencil, Plus, ScanSearch } from 'lucide-react';
 import { PageHeader } from '@/layout/PageHeader';
 import {
   Button,
@@ -20,6 +20,8 @@ import { classNames, downloadCSV } from '@/lib/format';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import { IconBtn } from './ItemMaster';
 import { DecodificationEditor } from './DecodificationEditor';
+import { DecodeModal } from './DecodeModal';
+import { TRAIT_LABEL } from '@/lib/decoder';
 import { blankMaster, cloneMasterForGroup, templateCandidates } from '@/lib/masterTemplates';
 import { NewProductFamily } from './NewProductFamily';
 
@@ -48,6 +50,7 @@ export default function DecodificationMasterPage() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [viewingId, setViewingId] = useState<string | null>(null);
+  const [decoding, setDecoding] = useState(false);
   const [editing, setEditing] = useState<DecodificationMaster | null>(null);
   const [creatingFor, setCreatingFor] = useState<string>('');
   const [templateId, setTemplateId] = useState<string>('');
@@ -267,6 +270,13 @@ export default function DecodificationMasterPage() {
         crumbs={[{ label: 'Master' }, { label: 'Decodification Master' }]}
         actions={
           <>
+            <Button
+              variant="secondary"
+              leftIcon={<ScanSearch className="h-4 w-4" />}
+              onClick={() => setDecoding(true)}
+            >
+              Decode a number
+            </Button>
             {can('decodification_master', 'create') && (
               <Button variant="secondary" onClick={() => setWizard(true)}>
                 New Product Family
@@ -409,6 +419,17 @@ export default function DecodificationMasterPage() {
                         <span className="chip">pos {row.codePosition}</span>
                       )}
                       {row.kind === 'components' && <span className="chip">components</span>}
+                      {row.kind === 'select' && row.contact === 'wetted' && (
+                        <span
+                          title="This part touches the process medium, so its material has to survive the service"
+                          className="inline-flex items-center gap-1 rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700"
+                        >
+                          <Droplet className="h-3 w-3" /> Wetted
+                        </span>
+                      )}
+                      {row.kind === 'select' && row.contact === 'non_wetted' && (
+                        <span className="chip text-[10px] text-surface-400">Non-wetted</span>
+                      )}
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {row.options.map((o: SpecOption) => (
@@ -436,6 +457,19 @@ export default function DecodificationMasterPage() {
                         >
                           {o.isDefault && <Check className="mr-0.5 inline h-3 w-3 text-brand-600" />}
                           <span className="font-medium">{o.code}</span> — {o.label}
+                          {o.traits?.length ? (
+                            <span
+                              title={o.traits.map((t) => TRAIT_LABEL[t]).join(', ')}
+                              className={classNames(
+                                'ml-1 h-1.5 w-1.5 rounded-full',
+                                o.traits.some((t) => t === 'corrosion_prone')
+                                  ? 'bg-rose-500'
+                                  : o.traits.some((t) => t === 'chloride_sensitive' || t === 'temperature_limited' || t === 'brittle')
+                                    ? 'bg-amber-500'
+                                    : 'bg-emerald-500'
+                              )}
+                            />
+                          ) : null}
                           {o.note ? ' *' : ''}
                         </button>
                       ))}
@@ -470,6 +504,8 @@ export default function DecodificationMasterPage() {
       </Modal>
 
       <NewProductFamily open={wizard} onClose={() => setWizard(false)} />
+
+      <DecodeModal open={decoding} onClose={() => setDecoding(false)} />
 
       <DecodificationEditor
         open={!!editing}
