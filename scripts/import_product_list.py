@@ -219,8 +219,22 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
-def is_header(label, value):
-    return bool(label) and label == label.upper() and not value and len(label) > 3
+def is_header(label, value, nxt):
+    """
+    A section/option-group heading. Most are a bare caps label, but 17 of them
+    carry a qualifier in the value column ('ELECTRODE MATERIAL | 4 Nos',
+    'EARTHING MOC | (Same as Electrode MOC...)'). Those are still headings, and
+    reading them as fields swallowed their options as loose rows — so a valued
+    caps label counts as a heading when coded options follow it.
+    """
+    if not label or label != label.upper() or len(label) <= 3:
+        return False
+    if not value:
+        return True
+    # 'EL 2 | SS 316L' is an option of the open group, never a heading.
+    if is_code_token(label):
+        return False
+    return is_code_token(nxt[0]) and bool(nxt[1])
 
 
 # Most option codes are alphanumeric ('WP3', 'FS1'), but the size groups are
@@ -275,10 +289,12 @@ def parse_block(ws, off, block_name):
                 model_prefix = value
             continue
 
-        if is_header(label, value):
+        nxt = raw[i + 1] if i + 1 < len(raw) else ("", "")
+        if is_header(label, value, nxt):
             flush()
-            nxt = raw[i + 1] if i + 1 < len(raw) else ("", "")
             following_is_option = is_code_token(nxt[0]) and bool(nxt[1])
+            # The heading's own value is a caveat about the group, not a datum.
+            head_note = clean(value).strip("()") if value else ""
             if is_component_section(label):
                 pending = {"kind": "components", "id": "", "label": label, "options": []}
             elif following_is_option:
@@ -289,6 +305,8 @@ def parse_block(ws, off, block_name):
                 }
             else:
                 rows.append({"kind": "section", "id": "", "label": label})
+            if head_note and pending is not None:
+                pending["note"] = head_note
             continue
 
         # An option row belongs to the open select/addons block.

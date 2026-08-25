@@ -102,6 +102,14 @@ export function FamilyOverview({
         )}
         <span className="text-surface-400">·</span>
         <span className="text-surface-600">
+          One code per{' '}
+          <b className="text-surface-800">{group.variantAxis.label.toLowerCase()}</b>
+          <span className="text-surface-400">
+            {group.variantAxis.masterKey ? ' (from datasheet)' : ' (typed)'}
+          </span>
+        </span>
+        <span className="text-surface-400">·</span>
+        <span className="text-surface-600">
           Model prefix <span className="font-mono text-surface-800">{group.modelPrefix}</span>
         </span>
         {companion && (

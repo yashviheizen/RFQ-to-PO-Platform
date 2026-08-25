@@ -283,51 +283,42 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "field",
+            "kind": "select",
             "id": "electromagnetic-flowmeter-r021",
             "key": "electrode-material",
             "label": "ELECTRODE MATERIAL",
-            "control": "text",
-            "defaultValue": "4 Nos"
-          },
-          {
-            "kind": "field",
-            "id": "electromagnetic-flowmeter-r022",
-            "key": "el-2",
-            "label": "EL 2",
-            "control": "text",
-            "defaultValue": "SS 316L - Default"
-          },
-          {
-            "kind": "field",
-            "id": "electromagnetic-flowmeter-r023",
-            "key": "el-3",
-            "label": "EL 3",
-            "control": "text",
-            "defaultValue": "Hastalloy ‘C'"
-          },
-          {
-            "kind": "field",
-            "id": "electromagnetic-flowmeter-r024",
-            "key": "el-4",
-            "label": "EL 4",
-            "control": "text",
-            "defaultValue": "Tantalam"
-          },
-          {
-            "kind": "field",
-            "id": "electromagnetic-flowmeter-r025",
-            "key": "cu",
-            "label": "CU",
-            "control": "text",
-            "defaultValue": "Cust.(Mention)"
+            "codePosition": 6,
+            "options": [
+              {
+                "code": "EL2",
+                "label": "SS 316L",
+                "isDefault": true
+              },
+              {
+                "code": "EL3",
+                "label": "Hastalloy ‘C'",
+                "isDefault": false
+              },
+              {
+                "code": "EL4",
+                "label": "Tantalam",
+                "isDefault": false
+              },
+              {
+                "code": "CU",
+                "label": "Custom",
+                "isDefault": false,
+                "requiresText": true
+              }
+            ],
+            "note": "4 Nos"
           },
           {
             "kind": "select",
-            "id": "electromagnetic-flowmeter-r026",
+            "id": "electromagnetic-flowmeter-r022",
             "key": "earthing-type",
             "label": "EARTHING TYPE",
-            "codePosition": 6,
+            "codePosition": 7,
             "options": [
               {
                 "code": "ER",
@@ -343,51 +334,42 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "field",
-            "id": "electromagnetic-flowmeter-r027",
+            "kind": "select",
+            "id": "electromagnetic-flowmeter-r023",
             "key": "earthing-moc",
             "label": "EARTHING MOC",
-            "control": "text",
-            "defaultValue": "(Same as Electrode MOC in case of NO Earthing Ring)"
-          },
-          {
-            "kind": "field",
-            "id": "electromagnetic-flowmeter-r028",
-            "key": "er1",
-            "label": "ER1",
-            "control": "text",
-            "defaultValue": "SS 304"
-          },
-          {
-            "kind": "field",
-            "id": "electromagnetic-flowmeter-r029",
-            "key": "er2",
-            "label": "ER2",
-            "control": "text",
-            "defaultValue": "SS 316: Default for Earthing Ring"
-          },
-          {
-            "kind": "field",
-            "id": "electromagnetic-flowmeter-r030",
-            "key": "er3",
-            "label": "ER3",
-            "control": "text",
-            "defaultValue": "SS 316L - Default"
-          },
-          {
-            "kind": "field",
-            "id": "electromagnetic-flowmeter-r031",
-            "key": "cu",
-            "label": "CU",
-            "control": "text",
-            "defaultValue": "Cust.(Mention)"
+            "codePosition": 8,
+            "options": [
+              {
+                "code": "ER1",
+                "label": "SS 304",
+                "isDefault": false
+              },
+              {
+                "code": "ER2",
+                "label": "SS 316",
+                "isDefault": true
+              },
+              {
+                "code": "ER3",
+                "label": "SS 316L",
+                "isDefault": true
+              },
+              {
+                "code": "CU",
+                "label": "Custom",
+                "isDefault": false,
+                "requiresText": true
+              }
+            ],
+            "note": "Same as Electrode MOC in case of NO Earthing Ring"
           },
           {
             "kind": "select",
-            "id": "electromagnetic-flowmeter-r032",
+            "id": "electromagnetic-flowmeter-r024",
             "key": "lininig-material",
             "label": "LININIG MATERIAL",
-            "codePosition": 7,
+            "codePosition": 9,
             "options": [
               {
                 "code": "RL",
@@ -414,10 +396,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "electromagnetic-flowmeter-r033",
+            "id": "electromagnetic-flowmeter-r025",
             "key": "electronics-enclosure",
             "label": "ELECTRONICS ENCLOSURE",
-            "codePosition": 8,
+            "codePosition": 10,
             "options": [
               {
                 "code": "WP",
@@ -443,10 +425,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "electromagnetic-flowmeter-r034",
+            "id": "electromagnetic-flowmeter-r026",
             "key": "transmitter-mounting",
             "label": "TRANSMITTER MOUNTING",
-            "codePosition": 9,
+            "codePosition": 11,
             "options": [
               {
                 "code": "I",
@@ -462,17 +444,17 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "electromagnetic-flowmeter-r035",
+            "id": "electromagnetic-flowmeter-r027",
             "key": "wire-length",
             "label": "Wire Length",
             "control": "text"
           },
           {
             "kind": "select",
-            "id": "electromagnetic-flowmeter-r036",
+            "id": "electromagnetic-flowmeter-r028",
             "key": "wiring-type",
             "label": "WIRING TYPE",
-            "codePosition": 10,
+            "codePosition": 12,
             "options": [
               {
                 "code": "W1",
@@ -488,10 +470,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "electromagnetic-flowmeter-r037",
+            "id": "electromagnetic-flowmeter-r029",
             "key": "power-supply",
             "label": "POWER SUPPLY",
-            "codePosition": 11,
+            "codePosition": 13,
             "options": [
               {
                 "code": "AC1",
@@ -524,10 +506,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "electromagnetic-flowmeter-r038",
+            "id": "electromagnetic-flowmeter-r030",
             "key": "output",
             "label": "OUTPUT",
-            "codePosition": 12,
+            "codePosition": 14,
             "options": [
               {
                 "code": "M",
@@ -543,10 +525,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "electromagnetic-flowmeter-r039",
+            "id": "electromagnetic-flowmeter-r031",
             "key": "communication",
             "label": "COMMUNICATION",
-            "codePosition": 13,
+            "codePosition": 15,
             "options": [
               {
                 "code": "CR",
@@ -563,7 +545,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "components",
-            "id": "electromagnetic-flowmeter-r040",
+            "id": "electromagnetic-flowmeter-r032",
             "label": "ACCESSORIES",
             "options": [
               {
@@ -595,10 +577,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "electromagnetic-flowmeter-r041",
+            "id": "electromagnetic-flowmeter-r033",
             "key": "cable-gland-moc",
             "label": "CABLE GLAND MOC",
-            "codePosition": 14,
+            "codePosition": 16,
             "options": [
               {
                 "code": "CG1",
@@ -620,10 +602,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "electromagnetic-flowmeter-r042",
+            "id": "electromagnetic-flowmeter-r034",
             "key": "cable-entry-standard",
             "label": "CABLE ENTRY STANDARD",
-            "codePosition": 15,
+            "codePosition": 17,
             "options": [
               {
                 "code": "CE1",
@@ -644,10 +626,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "electromagnetic-flowmeter-r043",
+            "id": "electromagnetic-flowmeter-r035",
             "key": "cable-gland-protection",
             "label": "CABLE GLAND PROTECTION",
-            "codePosition": 16,
+            "codePosition": 18,
             "options": [
               {
                 "code": "CP1",
@@ -663,10 +645,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "electromagnetic-flowmeter-r044",
+            "id": "electromagnetic-flowmeter-r036",
             "key": "other-details",
             "label": "OTHER DETAILS",
-            "codePosition": 17,
+            "codePosition": 19,
             "options": [
               {
                 "code": "Branding",
@@ -687,7 +669,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "section",
-            "id": "electromagnetic-flowmeter-r045",
+            "id": "electromagnetic-flowmeter-r037",
             "label": "SPECIAL REMARKS"
           }
         ]
@@ -2699,40 +2681,33 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "field",
+            "kind": "select",
             "id": "ultrasonic-flwometer-insertion-type-r014",
             "key": "no-of-sensors",
             "label": "NO.OF SENSORS",
-            "control": "text",
-            "defaultValue": "(No.of Paths X 2)"
+            "codePosition": 4,
+            "options": [
+              {
+                "code": "NS1",
+                "label": "2 Sensors",
+                "isDefault": false
+              },
+              {
+                "code": "NS2",
+                "label": "4 Sensors",
+                "isDefault": false
+              },
+              {
+                "code": "NS3",
+                "label": "8 Sensors",
+                "isDefault": false
+              }
+            ],
+            "note": "No.of Paths X 2"
           },
           {
             "kind": "field",
             "id": "ultrasonic-flwometer-insertion-type-r015",
-            "key": "ns1",
-            "label": "NS1",
-            "control": "text",
-            "defaultValue": "2 Sensors"
-          },
-          {
-            "kind": "field",
-            "id": "ultrasonic-flwometer-insertion-type-r016",
-            "key": "ns2",
-            "label": "NS2",
-            "control": "text",
-            "defaultValue": "4 Sensors"
-          },
-          {
-            "kind": "field",
-            "id": "ultrasonic-flwometer-insertion-type-r017",
-            "key": "ns3",
-            "label": "NS3",
-            "control": "text",
-            "defaultValue": "8 Sensors"
-          },
-          {
-            "kind": "field",
-            "id": "ultrasonic-flwometer-insertion-type-r018",
             "key": "moc-electronics-enclosure",
             "label": "MOC Electronics Enclosure",
             "control": "text",
@@ -2740,10 +2715,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "ultrasonic-flwometer-insertion-type-r019",
+            "id": "ultrasonic-flwometer-insertion-type-r016",
             "key": "output",
             "label": "OUTPUT",
-            "codePosition": 4,
+            "codePosition": 5,
             "options": [
               {
                 "code": "O1",
@@ -2759,7 +2734,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "ultrasonic-flwometer-insertion-type-r020",
+            "id": "ultrasonic-flwometer-insertion-type-r017",
             "key": "communication-output",
             "label": "Communication Output",
             "control": "text",
@@ -2767,7 +2742,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "ultrasonic-flwometer-insertion-type-r021",
+            "id": "ultrasonic-flwometer-insertion-type-r018",
             "key": "power-supply-type",
             "label": "Power Supply Type",
             "control": "text",
@@ -2775,10 +2750,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "ultrasonic-flwometer-insertion-type-r022",
+            "id": "ultrasonic-flwometer-insertion-type-r019",
             "key": "power-supply-details",
             "label": "POWER SUPPLY DETAILS",
-            "codePosition": 5,
+            "codePosition": 6,
             "options": [
               {
                 "code": "PS1",
@@ -2799,7 +2774,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "ultrasonic-flwometer-insertion-type-r023",
+            "id": "ultrasonic-flwometer-insertion-type-r020",
             "key": "protecion-category",
             "label": "Protecion Category",
             "control": "text",
@@ -2807,10 +2782,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "ultrasonic-flwometer-insertion-type-r024",
+            "id": "ultrasonic-flwometer-insertion-type-r021",
             "key": "protection-type",
             "label": "PROTECTION TYPE",
-            "codePosition": 6,
+            "codePosition": 7,
             "options": [
               {
                 "code": "PT1",
@@ -2826,10 +2801,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "ultrasonic-flwometer-insertion-type-r025",
+            "id": "ultrasonic-flwometer-insertion-type-r022",
             "key": "cable-gland-moc",
             "label": "CABLE GLAND MOC",
-            "codePosition": 7,
+            "codePosition": 8,
             "options": [
               {
                 "code": "CG1",
@@ -2861,10 +2836,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "ultrasonic-flwometer-insertion-type-r026",
+            "id": "ultrasonic-flwometer-insertion-type-r023",
             "key": "cable-entry-standard",
             "label": "CABLE ENTRY STANDARD",
-            "codePosition": 8,
+            "codePosition": 9,
             "options": [
               {
                 "code": "CE1",
@@ -3506,64 +3481,64 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "field",
+            "kind": "components",
             "id": "orf-flange-assembly-r010",
-            "key": "dp-assembly-details",
             "label": "DP ASSEMBLY DETAILS",
-            "control": "text",
-            "defaultValue": "Required/ Not Required"
+            "options": [
+              {
+                "code": "CON",
+                "label": "Connector",
+                "isDefault": true,
+                "quantity": 6,
+                "unit": "Nos",
+                "note": "1/2\" NPT X 1/2\"OD: 6 Nos: SS 316"
+              },
+              {
+                "code": "GV",
+                "label": "Globe Valve",
+                "isDefault": true,
+                "quantity": 2,
+                "unit": "Nos",
+                "note": "1/2\" Globe Valve: CS: 2 Nos"
+              },
+              {
+                "code": "NV",
+                "label": "Needle Valve",
+                "isDefault": true,
+                "quantity": 2,
+                "unit": "Nos",
+                "note": "1/2\" Needle Valve: SS 316: 2 Nos"
+              },
+              {
+                "code": "TEE",
+                "label": "Tee",
+                "isDefault": true,
+                "quantity": 2,
+                "unit": "Nos",
+                "note": "1/2\" OD: SS 316: 2 Nos"
+              },
+              {
+                "code": "ST",
+                "label": "Seamless Tube",
+                "isDefault": true,
+                "quantity": 12,
+                "unit": "Mtr",
+                "note": "1/2\" 1.65 MM Thickness: 12 MTR"
+              },
+              {
+                "code": "NIP",
+                "label": "Nipple",
+                "isDefault": true,
+                "quantity": 2,
+                "unit": "Nos",
+                "note": "1//2\" NPT (M) Nipple: 100 MM Long SCH 80: CS: 2 Nos"
+              }
+            ],
+            "note": "Required/ Not Required"
           },
           {
             "kind": "field",
             "id": "orf-flange-assembly-r011",
-            "key": "connector",
-            "label": "Connector",
-            "control": "text",
-            "defaultValue": "1/2\" NPT X 1/2\"OD: 6 Nos: SS 316"
-          },
-          {
-            "kind": "field",
-            "id": "orf-flange-assembly-r012",
-            "key": "globe-valve",
-            "label": "Globe Valve",
-            "control": "text",
-            "defaultValue": "1/2\" Globe Valve: CS: 2 Nos"
-          },
-          {
-            "kind": "field",
-            "id": "orf-flange-assembly-r013",
-            "key": "needle-valve",
-            "label": "Needle Valve",
-            "control": "text",
-            "defaultValue": "1/2\" Needle Valve: SS 316: 2 Nos"
-          },
-          {
-            "kind": "field",
-            "id": "orf-flange-assembly-r014",
-            "key": "tee",
-            "label": "Tee",
-            "control": "text",
-            "defaultValue": "1/2\" OD: SS 316: 2 Nos"
-          },
-          {
-            "kind": "field",
-            "id": "orf-flange-assembly-r015",
-            "key": "seamless-tube",
-            "label": "Seamless Tube",
-            "control": "text",
-            "defaultValue": "1/2\" 1.65 MM Thickness: 12 MTR"
-          },
-          {
-            "kind": "field",
-            "id": "orf-flange-assembly-r016",
-            "key": "nipple",
-            "label": "Nipple",
-            "control": "text",
-            "defaultValue": "1//2\" NPT (M) Nipple: 100 MM Long SCH 80: CS: 2 Nos"
-          },
-          {
-            "kind": "field",
-            "id": "orf-flange-assembly-r017",
             "key": "union",
             "label": "Union",
             "control": "text",
@@ -3571,7 +3546,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orf-flange-assembly-r018",
+            "id": "orf-flange-assembly-r012",
             "key": "plug",
             "label": "Plug",
             "control": "text",
@@ -3579,7 +3554,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orf-flange-assembly-r019",
+            "id": "orf-flange-assembly-r013",
             "key": "condense-pot",
             "label": "Condense Pot",
             "control": "text",
@@ -3587,7 +3562,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "orf-flange-assembly-r020",
+            "id": "orf-flange-assembly-r014",
             "key": "manifold-valve",
             "label": "Manifold Valve",
             "control": "text",
@@ -7808,72 +7783,63 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "field",
+            "kind": "select",
             "id": "side-mounted-magnetic-level-indicator-r021",
             "key": "jacketing-moc",
             "label": "JACKETING MOC",
-            "control": "text",
-            "defaultValue": "Only Possible in Flapper Design"
+            "codePosition": 8,
+            "options": [
+              {
+                "code": "JNA",
+                "label": "Jacketing Not Applicable",
+                "isDefault": false
+              },
+              {
+                "code": "J1",
+                "label": "SS 304",
+                "isDefault": false
+              },
+              {
+                "code": "J2",
+                "label": "SS 316",
+                "isDefault": true
+              },
+              {
+                "code": "Cu",
+                "label": "Custom",
+                "isDefault": false,
+                "requiresText": true
+              }
+            ],
+            "note": "Only Possible in Flapper Design"
           },
           {
             "kind": "field",
             "id": "side-mounted-magnetic-level-indicator-r022",
-            "key": "jna",
-            "label": "JNA",
-            "control": "text",
-            "defaultValue": "Jacketing Not Applicable"
-          },
-          {
-            "kind": "field",
-            "id": "side-mounted-magnetic-level-indicator-r023",
-            "key": "j1",
-            "label": "J1",
-            "control": "text",
-            "defaultValue": "SS 304"
-          },
-          {
-            "kind": "field",
-            "id": "side-mounted-magnetic-level-indicator-r024",
-            "key": "j2",
-            "label": "J2",
-            "control": "text",
-            "defaultValue": "SS 316 - Default"
-          },
-          {
-            "kind": "field",
-            "id": "side-mounted-magnetic-level-indicator-r025",
-            "key": "cu",
-            "label": "Cu",
-            "control": "text",
-            "defaultValue": "Custom (Mention MOC)"
-          },
-          {
-            "kind": "field",
-            "id": "side-mounted-magnetic-level-indicator-r026",
             "key": "jacketing-size",
             "label": "Jacketing Size",
             "control": "text"
           },
           {
             "kind": "field",
-            "id": "side-mounted-magnetic-level-indicator-r027",
+            "id": "side-mounted-magnetic-level-indicator-r023",
             "key": "jacketing-fluid",
             "label": "Jacketing Fluid",
             "control": "text"
           },
           {
             "kind": "field",
-            "id": "side-mounted-magnetic-level-indicator-r028",
+            "id": "side-mounted-magnetic-level-indicator-r024",
             "key": "jacketing-temperature",
             "label": "Jacketing Temperature",
             "control": "text"
           },
           {
             "kind": "select",
-            "id": "side-mounted-magnetic-level-indicator-r029",
+            "id": "side-mounted-magnetic-level-indicator-r025",
             "key": "indicator-type",
             "label": "INDICATOR TYPE",
-            "codePosition": 8,
+            "codePosition": 9,
             "options": [
               {
                 "code": "CD",
@@ -7895,10 +7861,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "side-mounted-magnetic-level-indicator-r030",
+            "id": "side-mounted-magnetic-level-indicator-r026",
             "key": "scale-details",
             "label": "SCALE DETAILS",
-            "codePosition": 9,
+            "codePosition": 10,
             "options": [
               {
                 "code": "SD1",
@@ -7920,10 +7886,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "side-mounted-magnetic-level-indicator-r031",
+            "id": "side-mounted-magnetic-level-indicator-r027",
             "key": "scale-unit-details",
             "label": "SCALE UNIT DETAILS",
-            "codePosition": 10,
+            "codePosition": 11,
             "options": [
               {
                 "code": "SU1",
@@ -7950,10 +7916,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "side-mounted-magnetic-level-indicator-r032",
+            "id": "side-mounted-magnetic-level-indicator-r028",
             "key": "level-transmitter-details",
             "label": "LEVEL TRANSMITTER DETAILS",
-            "codePosition": 11,
+            "codePosition": 12,
             "options": [
               {
                 "code": "LR",
@@ -7970,10 +7936,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "side-mounted-magnetic-level-indicator-r033",
+            "id": "side-mounted-magnetic-level-indicator-r029",
             "key": "transmitter-length",
             "label": "TRANSMITTER LENGTH",
-            "codePosition": 12,
+            "codePosition": 13,
             "options": [
               {
                 "code": "CC",
@@ -7991,10 +7957,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "side-mounted-magnetic-level-indicator-r034",
+            "id": "side-mounted-magnetic-level-indicator-r030",
             "key": "stem-moc",
             "label": "STEM MOC",
-            "codePosition": 13,
+            "codePosition": 14,
             "options": [
               {
                 "code": "SS",
@@ -8011,10 +7977,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "side-mounted-magnetic-level-indicator-r035",
+            "id": "side-mounted-magnetic-level-indicator-r031",
             "key": "output-details",
             "label": "OUTPUT DETAILS",
-            "codePosition": 14,
+            "codePosition": 15,
             "options": [
               {
                 "code": "O1",
@@ -8030,10 +7996,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "side-mounted-magnetic-level-indicator-r036",
+            "id": "side-mounted-magnetic-level-indicator-r032",
             "key": "wiring-type",
             "label": "WIRING TYPE",
-            "codePosition": 15,
+            "codePosition": 16,
             "options": [
               {
                 "code": "W1",
@@ -8055,10 +8021,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "side-mounted-magnetic-level-indicator-r037",
+            "id": "side-mounted-magnetic-level-indicator-r033",
             "key": "switch-details",
             "label": "SWITCH DETAILS",
-            "codePosition": 16,
+            "codePosition": 17,
             "options": [
               {
                 "code": "SW",
@@ -8074,10 +8040,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "side-mounted-magnetic-level-indicator-r038",
+            "id": "side-mounted-magnetic-level-indicator-r034",
             "key": "switch-type",
             "label": "SWITCH TYPE",
-            "codePosition": 17,
+            "codePosition": 18,
             "options": [
               {
                 "code": "L",
@@ -8088,7 +8054,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "side-mounted-magnetic-level-indicator-r039",
+            "id": "side-mounted-magnetic-level-indicator-r035",
             "key": "hl",
             "label": "HL",
             "control": "text",
@@ -8096,10 +8062,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "side-mounted-magnetic-level-indicator-r040",
+            "id": "side-mounted-magnetic-level-indicator-r036",
             "key": "enclosure-protection",
             "label": "ENCLOSURE PROTECTION",
-            "codePosition": 18,
+            "codePosition": 19,
             "options": [
               {
                 "code": "WP",
@@ -8115,10 +8081,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "side-mounted-magnetic-level-indicator-r041",
+            "id": "side-mounted-magnetic-level-indicator-r037",
             "key": "power-supply",
             "label": "POWER SUPPLY",
-            "codePosition": 19,
+            "codePosition": 20,
             "options": [
               {
                 "code": "PS1",
@@ -8134,7 +8100,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "side-mounted-magnetic-level-indicator-r042",
+            "id": "side-mounted-magnetic-level-indicator-r038",
             "key": "cu",
             "label": "Cu.",
             "control": "text",
@@ -8142,12 +8108,12 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "section",
-            "id": "side-mounted-magnetic-level-indicator-r043",
+            "id": "side-mounted-magnetic-level-indicator-r039",
             "label": "OTHER DETAILS"
           },
           {
             "kind": "field",
-            "id": "side-mounted-magnetic-level-indicator-r044",
+            "id": "side-mounted-magnetic-level-indicator-r040",
             "key": "fasteners-moc",
             "label": "Fasteners MOC",
             "control": "text",
@@ -8155,7 +8121,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "side-mounted-magnetic-level-indicator-r045",
+            "id": "side-mounted-magnetic-level-indicator-r041",
             "key": "coating",
             "label": "Coating",
             "control": "text",
@@ -8163,7 +8129,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "side-mounted-magnetic-level-indicator-r046",
+            "id": "side-mounted-magnetic-level-indicator-r042",
             "key": "hydro-test",
             "label": "Hydro Test",
             "control": "text",
@@ -8171,7 +8137,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "side-mounted-magnetic-level-indicator-r047",
+            "id": "side-mounted-magnetic-level-indicator-r043",
             "key": "branding",
             "label": "Branding",
             "control": "text",
@@ -8179,7 +8145,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "side-mounted-magnetic-level-indicator-r048",
+            "id": "side-mounted-magnetic-level-indicator-r044",
             "key": "packing",
             "label": "Packing",
             "control": "text",
@@ -9026,152 +8992,116 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "field",
+            "kind": "select",
             "id": "reflex-level-gauge-r017",
             "key": "isolation-valve",
             "label": "ISOLATION VALVE",
-            "control": "text",
-            "defaultValue": "(Remove in PP)"
+            "codePosition": 7,
+            "options": [
+              {
+                "code": "W",
+                "label": "With",
+                "isDefault": false
+              },
+              {
+                "code": "WO",
+                "label": "Without",
+                "isDefault": false
+              }
+            ],
+            "note": "Remove in PP"
           },
           {
-            "kind": "field",
+            "kind": "select",
             "id": "reflex-level-gauge-r018",
-            "key": "w",
-            "label": "W",
-            "control": "text",
-            "defaultValue": "With"
+            "key": "valve-details",
+            "label": "VALVE DETAILS",
+            "codePosition": 8,
+            "options": [
+              {
+                "code": "VT1",
+                "label": "In built Horizontal Needle Valve",
+                "isDefault": true
+              },
+              {
+                "code": "VT2",
+                "label": "Integral Auto Shut-Off Ball Check Valves",
+                "isDefault": false
+              },
+              {
+                "code": "VALVEMOC",
+                "label": "(Remove in PP)",
+                "isDefault": false,
+                "note": "Remove in PP"
+              },
+              {
+                "code": "VM1",
+                "label": "CS",
+                "isDefault": false
+              },
+              {
+                "code": "VM2",
+                "label": "SS 304",
+                "isDefault": false
+              },
+              {
+                "code": "VM3",
+                "label": "SS 316",
+                "isDefault": false
+              },
+              {
+                "code": "VM4",
+                "label": "PP",
+                "isDefault": false
+              },
+              {
+                "code": "CU",
+                "label": "Custom",
+                "isDefault": false,
+                "requiresText": true
+              }
+            ],
+            "note": "Remove in PP"
           },
           {
-            "kind": "field",
+            "kind": "select",
             "id": "reflex-level-gauge-r019",
-            "key": "wo",
-            "label": "WO",
-            "control": "text",
-            "defaultValue": "Without"
+            "key": "valve-trim-moc",
+            "label": "VALVE TRIM MOC",
+            "codePosition": 9,
+            "options": [
+              {
+                "code": "VT1",
+                "label": "CS",
+                "isDefault": false
+              },
+              {
+                "code": "VT2",
+                "label": "SS 304",
+                "isDefault": false
+              },
+              {
+                "code": "VT3",
+                "label": "SS 316",
+                "isDefault": false
+              },
+              {
+                "code": "VT4",
+                "label": "PP",
+                "isDefault": false
+              },
+              {
+                "code": "CU",
+                "label": "Custom",
+                "isDefault": false,
+                "requiresText": true
+              }
+            ],
+            "note": "Remove in PP"
           },
           {
             "kind": "field",
             "id": "reflex-level-gauge-r020",
-            "key": "valve-details",
-            "label": "VALVE DETAILS",
-            "control": "text",
-            "defaultValue": "(Remove in PP)"
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r021",
-            "key": "vt1",
-            "label": "VT1",
-            "control": "text",
-            "defaultValue": "In built Horizontal Needle Valve - Default"
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r022",
-            "key": "vt2",
-            "label": "VT2",
-            "control": "text",
-            "defaultValue": "Integral Auto Shut-Off Ball Check Valves"
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r023",
-            "key": "valve-moc",
-            "label": "VALVE MOC",
-            "control": "text",
-            "defaultValue": "(Remove in PP)"
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r024",
-            "key": "vm1",
-            "label": "VM1",
-            "control": "text",
-            "defaultValue": "CS"
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r025",
-            "key": "vm2",
-            "label": "VM2",
-            "control": "text",
-            "defaultValue": "SS 304"
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r026",
-            "key": "vm3",
-            "label": "VM3",
-            "control": "text",
-            "defaultValue": "SS 316"
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r027",
-            "key": "vm4",
-            "label": "VM4",
-            "control": "text",
-            "defaultValue": "PP"
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r028",
-            "key": "cu",
-            "label": "CU",
-            "control": "text",
-            "defaultValue": "Cust."
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r029",
-            "key": "valve-trim-moc",
-            "label": "VALVE TRIM MOC",
-            "control": "text",
-            "defaultValue": "(Remove in PP)"
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r030",
-            "key": "vt1",
-            "label": "VT1",
-            "control": "text",
-            "defaultValue": "CS"
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r031",
-            "key": "vt2",
-            "label": "VT2",
-            "control": "text",
-            "defaultValue": "SS 304"
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r032",
-            "key": "vt3",
-            "label": "VT3",
-            "control": "text",
-            "defaultValue": "SS 316"
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r033",
-            "key": "vt4",
-            "label": "VT4",
-            "control": "text",
-            "defaultValue": "PP"
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r034",
-            "key": "cu",
-            "label": "CU",
-            "control": "text",
-            "defaultValue": "Cust."
-          },
-          {
-            "kind": "field",
-            "id": "reflex-level-gauge-r035",
             "key": "handle-details",
             "label": "Handle Details",
             "control": "text",
@@ -9179,10 +9109,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "reflex-level-gauge-r036",
+            "id": "reflex-level-gauge-r021",
             "key": "u-bolts-nuts-moc",
             "label": "U-BOLTS & NUTS MOC",
-            "codePosition": 7,
+            "codePosition": 10,
             "options": [
               {
                 "code": "UN1",
@@ -9234,10 +9164,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "reflex-level-gauge-r037",
+            "id": "reflex-level-gauge-r022",
             "key": "glass-details",
             "label": "GLASS DETAILS",
-            "codePosition": 8,
+            "codePosition": 11,
             "options": [
               {
                 "code": "GD1",
@@ -9258,12 +9188,12 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "section",
-            "id": "reflex-level-gauge-r038",
+            "id": "reflex-level-gauge-r023",
             "label": "OTHER DETAILS"
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r039",
+            "id": "reflex-level-gauge-r024",
             "key": "u-bolts-nuts-standard",
             "label": "U Bolts & Nuts Standard",
             "control": "text",
@@ -9271,7 +9201,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r040",
+            "id": "reflex-level-gauge-r025",
             "key": "sealing-gasket-moc",
             "label": "Sealing Gasket MOC",
             "control": "text",
@@ -9279,7 +9209,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r041",
+            "id": "reflex-level-gauge-r026",
             "key": "cushion-gasket-moc",
             "label": "Cushion Gasket MOC",
             "control": "text",
@@ -9287,7 +9217,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r042",
+            "id": "reflex-level-gauge-r027",
             "key": "hydro-test-max",
             "label": "Hydro Test (Max.)",
             "control": "text",
@@ -9295,7 +9225,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r043",
+            "id": "reflex-level-gauge-r028",
             "key": "max-temp",
             "label": "Max Temp",
             "control": "text",
@@ -9303,7 +9233,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r044",
+            "id": "reflex-level-gauge-r029",
             "key": "air-vent",
             "label": "Air Vent",
             "control": "text",
@@ -9311,7 +9241,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r045",
+            "id": "reflex-level-gauge-r030",
             "key": "drain",
             "label": "Drain",
             "control": "text",
@@ -9319,7 +9249,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r046",
+            "id": "reflex-level-gauge-r031",
             "key": "branding",
             "label": "Branding",
             "control": "text",
@@ -9327,7 +9257,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "reflex-level-gauge-r047",
+            "id": "reflex-level-gauge-r032",
             "key": "packing",
             "label": "Packing",
             "control": "text",
@@ -12718,43 +12648,36 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "field",
+            "kind": "select",
             "id": "radar-level-transmitter-r016",
             "key": "display-mounting",
             "label": "DISPLAY MOUNTING",
-            "control": "text",
-            "defaultValue": "Default - Remote Type Mounting - if Display required"
-          },
-          {
-            "kind": "field",
-            "id": "radar-level-transmitter-r017",
-            "key": "dna",
-            "label": "DNA",
-            "control": "text",
-            "defaultValue": "Display Not Required"
-          },
-          {
-            "kind": "field",
-            "id": "radar-level-transmitter-r018",
-            "key": "di",
-            "label": "DI",
-            "control": "text",
-            "defaultValue": "Integral Mounting"
-          },
-          {
-            "kind": "field",
-            "id": "radar-level-transmitter-r019",
-            "key": "dr",
-            "label": "DR",
-            "control": "text",
-            "defaultValue": "Remote Mounting - Meters"
+            "codePosition": 2,
+            "options": [
+              {
+                "code": "DNA",
+                "label": "Display Not Required",
+                "isDefault": false
+              },
+              {
+                "code": "DI",
+                "label": "Integral Mounting",
+                "isDefault": false
+              },
+              {
+                "code": "DR",
+                "label": "Remote Mounting - Meters",
+                "isDefault": false
+              }
+            ],
+            "note": "Default - Remote Type Mounting - if Display required"
           },
           {
             "kind": "select",
-            "id": "radar-level-transmitter-r020",
+            "id": "radar-level-transmitter-r017",
             "key": "display-enclosure-type",
             "label": "DISPLAY ENCLOSURE TYPE",
-            "codePosition": 2,
+            "codePosition": 3,
             "options": [
               {
                 "code": "DE1",
@@ -12775,10 +12698,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "radar-level-transmitter-r021",
+            "id": "radar-level-transmitter-r018",
             "key": "display-type",
             "label": "DISPLAY TYPE",
-            "codePosition": 3,
+            "codePosition": 4,
             "options": [
               {
                 "code": "DT1",
@@ -12794,10 +12717,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "radar-level-transmitter-r022",
+            "id": "radar-level-transmitter-r019",
             "key": "process-connection-type",
             "label": "PROCESS CONNECTION TYPE",
-            "codePosition": 4,
+            "codePosition": 5,
             "options": [
               {
                 "code": "PN1",
@@ -12813,7 +12736,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "radar-level-transmitter-r023",
+            "id": "radar-level-transmitter-r020",
             "key": "cu",
             "label": "CU",
             "control": "text",
@@ -12821,10 +12744,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "radar-level-transmitter-r024",
+            "id": "radar-level-transmitter-r021",
             "key": "output",
             "label": "OUTPUT",
-            "codePosition": 5,
+            "codePosition": 6,
             "options": [
               {
                 "code": "O1",
@@ -12840,10 +12763,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "radar-level-transmitter-r025",
+            "id": "radar-level-transmitter-r022",
             "key": "communication-output",
             "label": "COMMUNICATION OUTPUT",
-            "codePosition": 6,
+            "codePosition": 7,
             "options": [
               {
                 "code": "CO1",
@@ -12854,10 +12777,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "radar-level-transmitter-r026",
+            "id": "radar-level-transmitter-r023",
             "key": "power-supply",
             "label": "POWER SUPPLY",
-            "codePosition": 7,
+            "codePosition": 8,
             "options": [
               {
                 "code": "PS1",
@@ -12879,10 +12802,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "radar-level-transmitter-r027",
+            "id": "radar-level-transmitter-r024",
             "key": "wiring-type",
             "label": "WIRING TYPE",
-            "codePosition": 8,
+            "codePosition": 9,
             "options": [
               {
                 "code": "WT1",
@@ -12893,10 +12816,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "radar-level-transmitter-r028",
+            "id": "radar-level-transmitter-r025",
             "key": "sensor-range",
             "label": "SENSOR RANGE",
-            "codePosition": 9,
+            "codePosition": 10,
             "options": [
               {
                 "code": "SR1",
@@ -12922,10 +12845,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "radar-level-transmitter-r029",
+            "id": "radar-level-transmitter-r026",
             "key": "cable-gland-moc",
             "label": "CABLE GLAND MOC",
-            "codePosition": 10,
+            "codePosition": 11,
             "options": [
               {
                 "code": "NA",
@@ -12957,10 +12880,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "radar-level-transmitter-r030",
+            "id": "radar-level-transmitter-r027",
             "key": "display-protection-type",
             "label": "DISPLAY PROTECTION TYPE",
-            "codePosition": 11,
+            "codePosition": 12,
             "options": [
               {
                 "code": "DP1",
@@ -12981,10 +12904,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "radar-level-transmitter-r031",
+            "id": "radar-level-transmitter-r028",
             "key": "cable-entry-standard",
             "label": "CABLE ENTRY STANDARD",
-            "codePosition": 12,
+            "codePosition": 13,
             "options": [
               {
                 "code": "NA",
@@ -13016,10 +12939,10 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "select",
-            "id": "radar-level-transmitter-r032",
+            "id": "radar-level-transmitter-r029",
             "key": "cable-gland-protection",
             "label": "CABLE GLAND PROTECTION",
-            "codePosition": 13,
+            "codePosition": 14,
             "options": [
               {
                 "code": "NA",
@@ -13040,7 +12963,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "components",
-            "id": "radar-level-transmitter-r033",
+            "id": "radar-level-transmitter-r030",
             "label": "ACCESSORIES",
             "options": [
               {
@@ -15422,101 +15345,84 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
             ]
           },
           {
-            "kind": "field",
+            "kind": "select",
             "id": "double-window-side-glass-r015",
             "key": "jacketing-moc",
             "label": "JACKETING MOC",
-            "control": "text",
-            "defaultValue": "(If Applicable)"
+            "codePosition": 8,
+            "options": [
+              {
+                "code": "JM1",
+                "label": "MS",
+                "isDefault": false
+              },
+              {
+                "code": "JM2",
+                "label": "SS 304",
+                "isDefault": false
+              },
+              {
+                "code": "JM3",
+                "label": "SS 316",
+                "isDefault": false
+              }
+            ],
+            "note": "If Applicable"
           },
           {
-            "kind": "field",
+            "kind": "select",
             "id": "double-window-side-glass-r016",
-            "key": "jm1",
-            "label": "JM1",
-            "control": "text",
-            "defaultValue": "MS"
-          },
-          {
-            "kind": "field",
-            "id": "double-window-side-glass-r017",
-            "key": "jm2",
-            "label": "JM2",
-            "control": "text",
-            "defaultValue": "SS 304"
-          },
-          {
-            "kind": "field",
-            "id": "double-window-side-glass-r018",
-            "key": "jm3",
-            "label": "JM3",
-            "control": "text",
-            "defaultValue": "SS 316"
-          },
-          {
-            "kind": "field",
-            "id": "double-window-side-glass-r019",
             "key": "opening-cover",
             "label": "OPENING COVER",
-            "control": "text",
-            "defaultValue": "(If Applicable)"
+            "codePosition": 9,
+            "options": [
+              {
+                "code": "OC1",
+                "label": "Flapper",
+                "isDefault": false
+              },
+              {
+                "code": "OC2",
+                "label": "Roller",
+                "isDefault": false
+              }
+            ],
+            "note": "If Applicable"
           },
           {
-            "kind": "field",
-            "id": "double-window-side-glass-r020",
-            "key": "oc1",
-            "label": "OC1",
-            "control": "text",
-            "defaultValue": "Flapper"
-          },
-          {
-            "kind": "field",
-            "id": "double-window-side-glass-r021",
-            "key": "oc2",
-            "label": "OC2",
-            "control": "text",
-            "defaultValue": "Roller"
-          },
-          {
-            "kind": "field",
-            "id": "double-window-side-glass-r022",
+            "kind": "select",
+            "id": "double-window-side-glass-r017",
             "key": "lining-type",
             "label": "LINING TYPE",
-            "control": "text",
-            "defaultValue": "(If Applicable)"
-          },
-          {
-            "kind": "field",
-            "id": "double-window-side-glass-r023",
-            "key": "l1",
-            "label": "L1",
-            "control": "text",
-            "defaultValue": "PTFE"
-          },
-          {
-            "kind": "field",
-            "id": "double-window-side-glass-r024",
-            "key": "lt2",
-            "label": "LT2",
-            "control": "text",
-            "defaultValue": "PFA"
-          },
-          {
-            "kind": "field",
-            "id": "double-window-side-glass-r025",
-            "key": "cu",
-            "label": "Cu",
-            "control": "text",
-            "defaultValue": "Custom - Mention Lining Type"
+            "codePosition": 10,
+            "options": [
+              {
+                "code": "L1",
+                "label": "PTFE",
+                "isDefault": false
+              },
+              {
+                "code": "LT2",
+                "label": "PFA",
+                "isDefault": false
+              },
+              {
+                "code": "Cu",
+                "label": "Custom",
+                "isDefault": false,
+                "requiresText": true
+              }
+            ],
+            "note": "If Applicable"
           },
           {
             "kind": "section",
-            "id": "double-window-side-glass-r026",
+            "id": "double-window-side-glass-r018",
             "label": "OTHER DETAIL"
           },
           {
             "kind": "field",
-            "id": "double-window-side-glass-r027",
+            "id": "double-window-side-glass-r019",
             "key": "cushion-gasket",
             "label": "Cushion Gasket",
             "control": "text",
@@ -15524,7 +15430,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "double-window-side-glass-r028",
+            "id": "double-window-side-glass-r020",
             "key": "sealing-gasket",
             "label": "Sealing Gasket",
             "control": "text",
@@ -15532,7 +15438,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
           },
           {
             "kind": "field",
-            "id": "double-window-side-glass-r029",
+            "id": "double-window-side-glass-r021",
             "key": "fasteners",
             "label": "Fasteners",
             "control": "text",

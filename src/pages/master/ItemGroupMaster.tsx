@@ -108,11 +108,14 @@ export default function ItemGroupMaster() {
   };
 
   const exportCSV = () => {
-    const header = ['Prefix', 'Product Family', 'Category', 'Model Prefix', 'Item Codes', 'Next Code', 'Status'];
+    const header = ['Prefix', 'Product Family', 'Category', 'Catalogued By', 'Variant Type', 'Values From', 'Model Prefix', 'Item Codes', 'Next Code', 'Status'];
     const rows = filtered.map((g) => [
       g.prefix,
       g.name,
       categoryName(g.categoryId),
+      g.variantAxis.label,
+      g.variantAxis.kind,
+      g.variantAxis.masterKey ? 'Datasheet' : 'Typed',
       g.modelPrefix,
       countByGroup.get(g.id) ?? 0,
       nextItemCode(g),
@@ -146,6 +149,28 @@ export default function ItemGroupMaster() {
       truncate: true,
       sortValue: (r) => categoryName(r.categoryId),
       render: (r) => <span className="chip">{categoryName(r.categoryId)}</span>,
+    },
+    {
+      key: 'axis',
+      header: 'Catalogued By',
+      width: '176px',
+      truncate: true,
+      sortValue: (r) => r.variantAxis.label,
+      title: (r) =>
+        `One item code per ${r.variantAxis.label.toLowerCase()} — ${
+          r.variantAxis.masterKey
+            ? "values come from this family's datasheet"
+            : 'values are typed in by hand'
+        }`,
+      render: (r) => (
+        <div className="leading-tight">
+          <div className="text-surface-700">{r.variantAxis.label}</div>
+          <div className="text-[11px] text-surface-400">
+            {r.variantAxis.kind}
+            {r.variantAxis.masterKey ? ' · from datasheet' : ''}
+          </div>
+        </div>
+      ),
     },
     {
       key: 'master',

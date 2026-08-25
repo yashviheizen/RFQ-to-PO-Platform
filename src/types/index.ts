@@ -218,7 +218,13 @@ export type SpecRow =
       options: SpecOption[];
       note?: string;
     }
-  | { kind: 'components'; id: string; label: string; options: ComponentOption[] };
+  | {
+      kind: 'components';
+      id: string;
+      label: string;
+      options: ComponentOption[];
+      note?: string;
+    };
 
 export interface SpecBlock {
   id: string;

@@ -137,9 +137,15 @@ export default function DecodificationMasterPage() {
     addToast({ type: 'success', title: 'Export complete', message: `${filtered.length} masters exported to CSV.` });
   };
 
-  /** Marking a default clears it on the siblings — a select has exactly one. */
-  const setDefaultOption = (blockId: string, rowId: string, code: string) => {
+  /**
+   * Toggle an option's default. A select holds at most one, so picking a new
+   * one clears its siblings — but clicking the current default clears it, since
+   * plenty of groups legitimately have none. Components are independent: a
+   * meter can ship with both a flange set and a gasket set as standard.
+   */
+  const toggleDefaultOption = (blockId: string, rowId: string, code: string) => {
     if (!viewing) return;
+    let message = '';
     upsertDecodificationMaster({
       ...viewing,
       blocks: viewing.blocks.map((b) =>
@@ -147,15 +153,28 @@ export default function DecodificationMasterPage() {
           ? b
           : {
               ...b,
-              rows: b.rows.map((r) =>
-                r.id !== rowId || (r.kind !== 'select' && r.kind !== 'components')
-                  ? r
-                  : { ...r, options: r.options.map((o) => ({ ...o, isDefault: o.code === code })) }
-              ),
+              rows: b.rows.map((r) => {
+                if (r.id !== rowId || (r.kind !== 'select' && r.kind !== 'components')) return r;
+                const hit = r.options.find((o) => o.code === code);
+                const on = !hit?.isDefault;
+                message = on
+                  ? `${code} is now ${r.kind === 'components' ? 'supplied as standard' : 'the default'}.`
+                  : `${code} is no longer ${r.kind === 'components' ? 'standard' : 'the default'}.`;
+                return {
+                  ...r,
+                  options: r.options.map((o) =>
+                    o.code === code
+                      ? { ...o, isDefault: on }
+                      : r.kind === 'select' && on
+                        ? { ...o, isDefault: false }
+                        : o
+                  ),
+                } as typeof r;
+              }),
             }
       ),
     });
-    addToast({ type: 'success', title: 'Default updated', message: `${code} is now the default.` });
+    addToast({ type: 'success', title: 'Datasheet updated', message });
   };
 
   const columns: Column<DecodificationMaster>[] = [
@@ -397,8 +416,17 @@ export default function DecodificationMasterPage() {
                           key={o.code}
                           type="button"
                           disabled={!canEdit}
-                          title={o.note ?? (canEdit ? 'Set as default' : undefined)}
-                          onClick={() => setDefaultOption(block.id, row.id, o.code)}
+                          title={
+                            o.note ??
+                            (canEdit
+                              ? o.isDefault
+                                ? 'Click to clear'
+                                : row.kind === 'components'
+                                  ? 'Supply as standard'
+                                  : 'Set as default'
+                              : undefined)
+                          }
+                          onClick={() => toggleDefaultOption(block.id, row.id, o.code)}
                           className={classNames(
                             'chip',
                             o.isDefault && 'ring-1 ring-brand-400',
