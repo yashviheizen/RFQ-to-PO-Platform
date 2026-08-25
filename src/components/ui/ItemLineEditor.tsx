@@ -1,8 +1,23 @@
 import { Fragment, useState } from 'react';
 import { ChevronDown, ChevronRight, Plus, Sliders, Trash2 } from 'lucide-react';
-import type { DeliveryScheduleRow, Item, ItemTechnical, LineItem, SoKeyValue } from '@/types';
+import type {
+  DecodificationMaster,
+  DeliveryScheduleRow,
+  ItemCode,
+  ItemGroup,
+  ItemTechnical,
+  LineItem,
+  SoKeyValue,
+} from '@/types';
 import { formatINR, lineTotal, classNames } from '@/lib/format';
 import { defaultItemTechnical, nextKvId } from '@/lib/technicalSpecs';
+import {
+  initLineDecodification,
+  masterForItemCode,
+  toItemTechnical,
+} from '@/lib/decodification';
+import { sameNominalSize } from '@/lib/size';
+import { DecodificationPanel } from './DecodificationPanel';
 import { Button } from './Button';
 
 let lineSeq = 0;
@@ -10,12 +25,18 @@ let lineSeq = 0;
 export function ItemLineEditor({
   items,
   catalog,
+  groups = [],
+  masters = [],
   onChange,
   expandable = false,
   defaultDeliveryDate,
 }: {
   items: LineItem[];
-  catalog: Item[];
+  catalog: ItemCode[];
+  // The item code's family and its decodification menu. Optional so callers
+  // that only edit free-text lines stay unchanged.
+  groups?: ItemGroup[];
+  masters?: DecodificationMaster[];
   onChange: (lines: LineItem[]) => void;
   // Progressive disclosure — when on, each row gets an "Expand Details" action
   // opening the per-item Product / Delivery Schedule / Documents / Technical /
@@ -41,12 +62,54 @@ export function ItemLineEditor({
     },
   ];
 
+  // A line's family and menu, resolved through its selected item code.
+  const groupOfLine = (line: LineItem): ItemGroup | null => {
+    const cat = catalog.find((c) => c.id === line.itemId);
+    return cat ? groups.find((g) => g.id === cat.itemGroupId) ?? null : null;
+  };
+  const masterOfLine = (line: LineItem): DecodificationMaster | null => {
+    const cat = catalog.find((c) => c.id === line.itemId);
+    return cat ? masterForItemCode(cat, masters) : null;
+  };
+
+  /** The group a line's item belongs to, if any. */
+  const groupOf = (itemId: string): ItemGroup | null => {
+    const cat = catalog.find((c) => c.id === itemId);
+    return cat ? groups.find((g) => g.id === cat.itemGroupId) ?? null : null;
+  };
+
+  /**
+   * Codes eligible as this line's second code. An orifice plate is quoted with
+   * its matching flange assembly on the SAME line, and the sizes must agree.
+   */
+  const companionOptions = (line: LineItem): ItemCode[] => {
+    const g = groupOf(line.itemId);
+    if (!g?.companionGroupId) return [];
+    const cat = catalog.find((c) => c.id === line.itemId);
+    return catalog.filter(
+      (c) =>
+        c.itemGroupId === g.companionGroupId &&
+        (c.active || c.id === line.companionItemId) &&
+        (!g.matchSizeWithCompanion || !cat || sameNominalSize(c.variantValue, cat.variantValue))
+    );
+  };
+
+  const onSelectCompanion = (id: string, companionId: string) => {
+    const c = catalog.find((x) => x.id === companionId);
+    update(id, {
+      companionItemId: c?.id,
+      companionItemCode: c?.code,
+      companionName: c?.name,
+    });
+  };
+
   const onSelectItem = (id: string, itemId: string) => {
     const cat = catalog.find((c) => c.id === itemId);
     if (!cat) {
       update(id, {
         itemId: '', itemCode: '', itemName: '', description: '', hsnCode: '', unit: '', unitPrice: 0,
-        technical: undefined, schedule: undefined,
+        technical: undefined, schedule: undefined, decodification: undefined,
+        companionItemId: undefined, companionItemCode: undefined, companionName: undefined,
       });
       return;
     }
@@ -60,9 +123,19 @@ export function ItemLineEditor({
       unit: cat.unit,
       unitPrice: cat.unitPrice,
     };
-    // Prefill the shared technical block from the Item Master and seed a default
-    // delivery schedule row, but only when the user hasn't already edited them.
-    if (line && !line.technical) {
+    // Invariant R6: selecting an item code loads its linked decodification
+    // master, with every default already applied. Lines whose family has no
+    // master fall back to the synthesised technical block.
+    const group = groups.find((g) => g.id === cat.itemGroupId);
+    const master = masterForItemCode(cat, masters);
+    patch.companionItemId = undefined;
+    patch.companionItemCode = undefined;
+    patch.companionName = undefined;
+    if (group && master) {
+      const dec = initLineDecodification(group, master, cat);
+      patch.decodification = dec;
+      patch.technical = toItemTechnical(master, dec);
+    } else if (line && !line.technical) {
       patch.technical = defaultItemTechnical({ ...line, ...patch } as LineItem, catalog);
     }
     if (line && (!line.schedule || !line.schedule.length)) {
@@ -141,13 +214,51 @@ export function ItemLineEditor({
                     >
                       <option value="">Select item…</option>
                       {catalog
-                        .filter((c) => c.active || c.id === line.itemId)
+                        .filter((c) => {
+                          if (c.id === line.itemId) return true;
+                          // Quotations select finished goods; semi-finished codes
+                          // are inputs to them, never quoted directly.
+                          if (c.goodsType !== 'finished' || !c.active) return false;
+                          // A companion-only family (an ORF flange assembly)
+                          // appears as the second code on a line, not the first.
+                          const g = groups.find((x) => x.id === c.itemGroupId);
+                          return !g?.isCompanionOnly;
+                        })
                         .map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.code} — {c.name}
                           </option>
                         ))}
                     </select>
+                    {(() => {
+                      const g = groupOf(line.itemId);
+                      if (!g?.companionGroupId) return null;
+                      const opts = companionOptions(line);
+                      return (
+                        <div className="mt-1.5 rounded-lg border border-brand-200 bg-brand-50/50 p-1.5">
+                          <div className="mb-1 text-[11px] font-medium text-brand-800">
+                            + {g.companionLabel ?? 'Companion'} (same line)
+                          </div>
+                          <select
+                            value={line.companionItemId ?? ''}
+                            onChange={(e) => onSelectCompanion(line.id, e.target.value)}
+                            className="input py-1"
+                          >
+                            <option value="">None — quote on its own</option>
+                            {opts.map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.code} — {c.name}
+                              </option>
+                            ))}
+                          </select>
+                          {g.matchSizeWithCompanion && (
+                            <p className="mt-1 text-[11px] text-surface-500">
+                              Matched to the same size.
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td className="px-3 py-2 text-surface-500">{line.hsnCode || '—'}</td>
                   <td className="px-2 py-2">
@@ -208,6 +319,10 @@ export function ItemLineEditor({
                     <td colSpan={colSpan} className="px-3 py-3">
                       <ItemDetailPanel
                         line={line}
+                        group={groupOfLine(line)}
+                        master={masterOfLine(line)}
+                        catalog={catalog}
+                        masters={masters}
                         onPatch={(patch) => update(line.id, patch)}
                         defaultDeliveryDate={defaultDeliveryDate}
                       />
@@ -240,10 +355,18 @@ export function ItemLineEditor({
 // ---------------------------------------------------------------------------
 function ItemDetailPanel({
   line,
+  group,
+  master,
+  catalog,
+  masters,
   onPatch,
   defaultDeliveryDate,
 }: {
   line: LineItem;
+  group: ItemGroup | null;
+  master: DecodificationMaster | null;
+  catalog: ItemCode[];
+  masters: DecodificationMaster[];
   onPatch: (patch: Partial<LineItem>) => void;
   defaultDeliveryDate?: string;
 }) {
@@ -347,13 +470,25 @@ function ItemDetailPanel({
       </Group>
 
       <Group title="Technical Specifications">
-        <KeyValueEditor
-          rows={t.specs}
-          onChange={(specs) => setTech({ specs })}
-          labelPlaceholder="Specification"
-          valuePlaceholder="Value"
-          addLabel="Add Specification"
-        />
+        {line.decodification && group && master ? (
+          <DecodificationPanel
+            group={group}
+            master={master}
+            value={line.decodification}
+            item={catalog.find((c) => c.id === line.itemId) ?? null}
+            onChange={(next) =>
+              onPatch({ decodification: next, technical: toItemTechnical(master, next) })
+            }
+          />
+        ) : (
+          <KeyValueEditor
+            rows={t.specs}
+            onChange={(specs) => setTech({ specs })}
+            labelPlaceholder="Specification"
+            valuePlaceholder="Value"
+            addLabel="Add Specification"
+          />
+        )}
       </Group>
 
       <Group title="Accessories & Other Details">

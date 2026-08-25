@@ -10,7 +10,7 @@
 // ---------------------------------------------------------------------------
 import type {
   DeliveryScheduleRow,
-  Item,
+  ItemCode,
   ItemTechnical,
   LineItem,
   Party,
@@ -143,12 +143,12 @@ export interface ResolvedSalesOrder {
 
 export interface ResolveContext {
   parties: Party[];
-  catalog: Item[];
+  catalog: ItemCode[];
 }
 
 // Stored per-item technical block wins; otherwise synthesise the shared block
 // from the Item Master (identical builder the Create SO editor prefills with).
-function technicalForLine(line: LineItem, catalog: Item[]): ItemTechnical {
+function technicalForLine(line: LineItem, catalog: ItemCode[]): ItemTechnical {
   if (line.technical) return line.technical;
   return defaultItemTechnical(line, catalog);
 }

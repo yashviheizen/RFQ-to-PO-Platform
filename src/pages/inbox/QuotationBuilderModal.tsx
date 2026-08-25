@@ -6,7 +6,7 @@ import type { RequirementExtraction } from '@/lib/requirementExtraction';
 import { Button, Modal, SelectField, TextField } from '@/components/ui';
 import { DocumentLetterhead } from '@/components/DocumentLetterhead';
 import { useApp } from '@/context/AppContext';
-import { ITEMS } from '@/data/masters';
+import { ITEM_CODES } from '@/data/itemCodes';
 import { officeName } from '@/data/offices';
 import { APP_NAME, emailSignature } from '@/lib/brand';
 import { classNames, computeTotals, formatINR, lineTotal } from '@/lib/format';
@@ -82,7 +82,7 @@ export function QuotationBuilderModal({
   const removeLine = (id: string) => setItems((rows) => rows.filter((it) => it.id !== id));
 
   const addLine = () => {
-    const src = ITEMS.find((it) => it.id === addId);
+    const src = ITEM_CODES.find((it) => it.id === addId);
     if (!src) return;
     setItems((rows) => [
       ...rows,
@@ -312,7 +312,7 @@ export function QuotationBuilderModal({
                     aria-label="Select catalogue item to add"
                   >
                     <option value="">Add catalogue item…</option>
-                    {ITEMS.filter((it) => it.active).map((it) => (
+                    {ITEM_CODES.filter((it) => it.active).map((it) => (
                       <option key={it.id} value={it.id}>
                         {it.code} · {it.name}
                       </option>
@@ -558,8 +558,8 @@ function seedLines(quotation: Quotation, extraction: RequirementExtraction | nul
       quotation.items.find((l) => !used.has(l.id) && l.description === g.name);
     if (match) used.add(match.id);
     const master =
-      (g.code ? ITEMS.find((m) => m.code === g.code) : undefined) ??
-      (match ? ITEMS.find((m) => m.id === match.itemId) : undefined);
+      (g.code ? ITEM_CODES.find((m) => m.code === g.code) : undefined) ??
+      (match ? ITEM_CODES.find((m) => m.id === match.itemId) : undefined);
     return {
       id: `ln-req-${quotation.id}-${i}`,
       itemId: master?.id ?? match?.itemId ?? '',

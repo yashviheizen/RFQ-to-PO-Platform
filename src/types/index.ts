@@ -26,6 +26,9 @@ export interface RoleDefinition {
 export type ModuleKey =
   | 'dashboard'
   | 'item_master'
+  | 'item_group_master'
+  | 'decodification_master'
+  | 'product_limitations'
   | 'party_master'
   | 'employee_master'
   | 'office_master'
@@ -110,16 +113,252 @@ export interface TechnicalSpecs {
   otherDetails?: string;
 }
 
-export interface Item {
+// ---------- Item master data model ----------
+// Three linked masters. ItemGroup is the product family and owns the code
+// series; DecodificationMaster is the menu of configurable options shared by
+// every size in that family; ItemCode is one released, sellable size.
+
+export interface ItemCategory {
   id: string;
-  code: string;
   name: string;
-  category: string;
+  sortOrder: number;
+}
+
+/**
+ * What distinguishes one finished-good code from another inside a family.
+ * Usually line size — but the workbook catalogues a pressure transmitter by
+ * PRESSURE RANGE TYPE, a metal tube rotameter by F/F LENGTH and a displacer
+ * switch by NO. OF SET POINTS. Only DN, NB and THREAD measure a bore, so
+ * nominal-bore comparison applies to 'size' and nothing else.
+ */
+export type VariantKind = 'size' | 'length' | 'range' | 'count' | 'other';
+
+export interface VariantAxis {
+  /** Named as the family names it — 'Line Size', 'Sensor Range'. */
+  label: string;
+  kind: VariantKind;
+  /**
+   * Key of the select row in this group's master that enumerates the axis.
+   * Binding to one means codes are released from the datasheet's own options
+   * and the line's selection is pinned by the code. Only a coded option group
+   * qualifies: a free-text operating condition states the customer's duty and
+   * must never pick an item code.
+   */
+  masterKey?: string;
+  /** Only meaningful when kind is 'size'. */
+  sizeStandard?: SizeStandard;
+}
+
+export interface ItemGroup {
+  id: string;
+  categoryId: string;
+  name: string;
+  prefix: string; // 'VTFM' — item-code series, unique across groups
+  modelPrefix: string; // 'FMIPL-VTFM-' — head of the decodification number
+  nextSequence: number;
+  decodificationMasterId: string | null; // null = master not yet authored
+  /** Chosen when the group is created; every code under it is stamped on it. */
+  variantAxis: VariantAxis;
+  description?: string;
+  // Some products are quoted as a pair on one customer line — an orifice plate
+  // with its matching flange assembly. The companion is master data, not a
+  // special case in the line editor.
+  companionGroupId?: string;
+  companionLabel?: string; // 'Flange assembly' — what to call it on the line
+  matchSizeWithCompanion?: boolean;
+  /**
+   * Sold only alongside its companion, never as a quotation line of its own —
+   * an ORF flange assembly accompanies an orifice plate.
+   */
+  isCompanionOnly?: boolean;
+  active: boolean;
+}
+
+/**
+ * Whether the part an option group describes touches the process medium.
+ * A flowtube lining is wetted and a cable gland is not, and only the wetted
+ * ones decide whether a material survives the service.
+ */
+export type ContactType = 'wetted' | 'non_wetted';
+
+/**
+ * How a material behaves in service. Coarse on purpose — enough to warn a
+ * quotation user that mild steel is about to be quoted into an acid line,
+ * not to replace a materials engineer's judgement.
+ */
+export type MaterialTrait =
+  | 'corrosion_prone' // MS, CS — rusts in wet or aggressive service
+  | 'chloride_sensitive' // SS 304 — pits in chlorides and seawater
+  | 'corrosion_resistant' // SS 316 / 316L
+  | 'chemically_inert' // PTFE, PFA, PVDF, Hastelloy, Tantalum, lined
+  | 'temperature_limited' // PP, PVC, acrylic, ABS — soften early
+  | 'brittle'; // glass
+
+export interface SpecOption {
+  code: string; // 'FT2', 'PC1', 'FLP(AT)'
+  label: string; // 'SS 316'
+  isDefault: boolean;
+  requiresText?: boolean; // 'Custom (Mention)' — user must supply free text
+  note?: string; // imported prose caveat, display-only
+  /** Service behaviour, used to flag an unsuitable pick on a quotation line. */
+  traits?: MaterialTrait[];
+  priceDelta?: number; // unset on import
+}
+
+// A physical thing supplied WITH the item — a flange set, a gasket kit, a
+// junction box. Unlike a SpecOption (which describes the item itself) a
+// component has a quantity, and `rows` carries the attributes the datasheet
+// spells out for it ('Drain Valve Size', 'Drain Valve MOC').
+export interface ComponentOption {
+  code: string;
+  label: string;
+  isDefault: boolean;
+  quantity?: number;
+  unit?: string;
+  rows?: SpecRow[];
+  note?: string;
+  priceDelta?: number;
+}
+
+export type SpecRow =
+  | { kind: 'section'; id: string; label: string }
+  | {
+      kind: 'field';
+      id: string;
+      key: string;
+      label: string;
+      control: 'text' | 'boolean';
+      defaultValue?: string;
+      note?: string;
+    }
+  | {
+      kind: 'select';
+      id: string;
+      key: string;
+      label: string;
+      codePosition?: number;
+      options: SpecOption[];
+      /** Set on groups that describe a physical part, unset on electricals. */
+      contact?: ContactType;
+      note?: string;
+    }
+  | {
+      kind: 'components';
+      id: string;
+      label: string;
+      options: ComponentOption[];
+      note?: string;
+    };
+
+export interface SpecBlock {
+  id: string;
+  name: string; // 'Orifice Plate' | 'ORF Flange Assembly'
+  rows: SpecRow[];
+}
+
+/**
+ * A conditional default: when one option is chosen, another field's default
+ * follows. An MS cage takes an acrylic scale; SS or PP takes an engraved one.
+ * Applied only while the user has not overridden the target themselves — a
+ * client-specified value always wins.
+ */
+export interface SpecRule {
+  id: string;
+  whenKey: string; // the driving field's key
+  whenOptionCodes: string[]; // any of these selections trigger it
+  thenKey: string; // the field whose default follows
+  thenOptionCode: string;
+  note?: string; // why, shown to the quotation user
+}
+
+export interface DecodificationMaster {
+  id: string;
+  itemGroupId: string;
+  name: string;
+  version: number;
+  blocks: SpecBlock[];
+  /** Conditional defaults across this master's fields. */
+  rules?: SpecRule[];
+  active: boolean;
+}
+
+/** How a size label is written. Only DN, NB and THREAD measure a bore. */
+export type SizeStandard = 'DN' | 'NB' | 'THREAD' | 'LENGTH' | 'OTHER';
+
+/**
+ * Whether a code is sellable on its own. Quotations select finished goods;
+ * semi-finished codes are inputs to them. The review flagged small orifice
+ * plates as wrongly semi-finished in the ERP, so this has to be recordable
+ * and correctable rather than implied.
+ */
+export type GoodsType = 'finished' | 'semi_finished';
+
+export interface ItemCode {
+  id: string;
+  itemGroupId: string;
+  decodificationMasterId: string;
+  code: string; // 'VTFM-0014' — system-generated, immutable
+  /** This code's position on its group's axis — 'DN50', '0 to 50 Bar', '3 Nos.'. */
+  variantValue: string;
+  goodsType: GoodsType;
+  /** Composed from the group name and the variant; overridable. */
+  name: string;
   hsnCode: string;
   unit: string;
   unitPrice: number;
   active: boolean;
-  technicalSpecs?: TechnicalSpecs;
+}
+
+// ---------- Product Limitation & Restriction ----------
+// The authoritative source for product suitability, substitution and rejection
+// — deliberately NOT the catalogue, which may be out of date. Maintained here
+// rather than in PDFs so it can be updated, retired and linked to the group or
+// item code it constrains.
+export type LimitationKind = 'limitation' | 'restriction' | 'recommendation';
+export type LimitationScope = 'group' | 'item';
+
+export interface ProductLimitation {
+  id: string;
+  scope: LimitationScope;
+  targetId: string; // ItemGroup.id or ItemCode.id, per scope
+  kind: LimitationKind;
+  title: string;
+  detail: string;
+  /** The parameter it constrains — 'Operating temperature', 'Flow range'. */
+  parameter?: string;
+  minValue?: string;
+  maxValue?: string;
+  unit?: string;
+  /** What to offer instead when this rules a product out. */
+  suggestedAlternative?: string;
+  /** Supporting document, held by name in the prototype. */
+  documentName?: string;
+  active: boolean;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+// What a quotation/SO line stores. Definitions live in the master; the line
+// keeps only selections plus the version they were made against.
+export interface SpecValue {
+  optionCode?: string;
+  text?: string;
+}
+
+// One component selected on a line, with its quantity and its own attribute
+// selections (resolved against the component item's master, when it has one).
+export interface LineComponent {
+  code: string;
+  quantity: number;
+  values: Record<string, SpecValue>;
+}
+
+export interface LineDecodification {
+  masterId: string;
+  masterVersion: number;
+  values: Record<string, SpecValue>;
+  components: LineComponent[];
+  composedModelNo: string;
 }
 
 export interface Party {
@@ -220,6 +459,14 @@ export interface LineItem {
   // so every display surface has a complete block to show.
   technical?: ItemTechnical;
   schedule?: DeliveryScheduleRow[];
+  // Selections made against the item code's decodification master, plus the
+  // master version they were made against. Absent on free-text lines.
+  decodification?: LineDecodification;
+  // The second item code on this line — e.g. the ORF flange assembly quoted
+  // with an orifice plate. Sizes must match when the group demands it.
+  companionItemId?: string;
+  companionItemCode?: string;
+  companionName?: string;
 }
 
 // A reusable label→value row (technical specs, documents required, accessories,

@@ -6,8 +6,13 @@ import type {
   QuotationWorkState,
 } from '@/types';
 import { computeTotals } from '@/lib/format';
-import { ITEMS, PARTIES } from './masters';
+import { PARTIES } from './masters';
+import { ITEM_CODES } from './itemCodes';
+import { quotableItems, seedDecodification } from './seedDecodification';
 import { USERS } from './users';
+
+// Quotations pick finished instrument goods; components ride along on a line.
+const POOL = quotableItems(ITEM_CODES);
 
 // deterministic pseudo-random
 function rng(seed: number) {
@@ -33,11 +38,11 @@ function buildLines(rand: () => number, count: number): LineItem[] {
   const lines: LineItem[] = [];
   const used = new Set<number>();
   for (let i = 0; i < count; i++) {
-    let idx = Math.floor(rand() * ITEMS.length);
+    let idx = Math.floor(rand() * POOL.length);
     let guard = 0;
-    while (used.has(idx) && guard++ < 20) idx = Math.floor(rand() * ITEMS.length);
+    while (used.has(idx) && guard++ < 20) idx = Math.floor(rand() * POOL.length);
     used.add(idx);
-    const item = ITEMS[idx];
+    const item = POOL[idx];
     const qty = Math.max(1, Math.floor(rand() * 30) + 1);
     const discount = [0, 0, 2.5, 5, 7.5, 10][Math.floor(rand() * 6)];
     lines.push({
@@ -51,6 +56,7 @@ function buildLines(rand: () => number, count: number): LineItem[] {
       unitPrice: item.unitPrice,
       discountPct: discount,
       taxPct: 18,
+      ...seedDecodification(item),
     });
   }
   return lines;

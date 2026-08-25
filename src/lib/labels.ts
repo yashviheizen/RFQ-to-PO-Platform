@@ -37,6 +37,9 @@ export const ROLE_LABELS: Record<Role, string> = {
 export const MODULE_LABELS: Record<ModuleKey, string> = {
   dashboard: 'Dashboard',
   item_master: 'Item Master',
+  item_group_master: 'Item Group Master',
+  decodification_master: 'Decodification Master',
+  product_limitations: 'Product Limitations',
   party_master: 'Party Master',
   employee_master: 'Employee Master',
   office_master: 'Sales Office Master',
@@ -58,7 +61,10 @@ export const ACTION_LABELS: Record<ActionKey, string> = {
 
 export const MODULE_ORDER: ModuleKey[] = [
   'dashboard',
+  'item_group_master',
   'item_master',
+  'decodification_master',
+  'product_limitations',
   'party_master',
   'employee_master',
   'office_master',
@@ -192,16 +198,6 @@ export const CONFIDENCE_META: Record<
   low: { label: 'Low', tone: 'red' },
   missing: { label: 'Missing', tone: 'red' },
 };
-
-export const ITEM_CATEGORIES = [
-  'Electrical',
-  'Mechanical',
-  'Instrumentation',
-  'Hardware',
-  'Consumables',
-  'Safety',
-  'Automation',
-];
 
 export const SECTORS = [
   'Manufacturing',

@@ -15,7 +15,9 @@ import { computeTotals, formatINR } from '@/lib/format';
 import { hoursBeforeNow } from '@/lib/sla';
 import { deriveVerificationStatus } from '@/lib/verification';
 import { QUOTATIONS } from './quotations';
-import { ITEMS, PARTIES } from './masters';
+import { PARTIES } from './masters';
+import { ITEM_CODES } from './itemCodes';
+import { seedDecodification } from './seedDecodification';
 import { USERS } from './users';
 
 const PARTY_MAP = new Map(PARTIES.map((p) => [p.id, p]));
@@ -601,9 +603,9 @@ const MANUAL_SEEDS: {
     poNumber: 'BBL/PO/2026/0417',
     poProofType: 'uploaded',
     lines: [
-      { itemId: 'itm-05', quantity: 24 },
-      { itemId: 'itm-11', quantity: 6 },
-      { itemId: 'itm-04', quantity: 320 },
+      { itemId: 'itc-glass-tube-rotameter-1', quantity: 24 },
+      { itemId: 'itc-smart-pressure-transmitter-1', quantity: 6 },
+      { itemId: 'itc-turbine-flowmeter-1', quantity: 320 },
     ],
   },
   {
@@ -613,8 +615,8 @@ const MANUAL_SEEDS: {
     poNumber: 'TPL/PUR/26-27/0092',
     poProofType: 'phone_call',
     lines: [
-      { itemId: 'itm-03', quantity: 3 },
-      { itemId: 'itm-01', quantity: 18 },
+      { itemId: 'itc-vortex-flowmeter-1', quantity: 3 },
+      { itemId: 'itc-electromagnetic-flowmeter-1', quantity: 18 },
     ],
   },
   {
@@ -624,9 +626,9 @@ const MANUAL_SEEDS: {
     poNumber: 'TCL/MTP/PO/25-26/1184',
     poProofType: 'message',
     lines: [
-      { itemId: 'itm-06', quantity: 40 },
-      { itemId: 'itm-08', quantity: 12 },
-      { itemId: 'itm-02', quantity: 10 },
+      { itemId: 'itc-metal-tube-rotameter-1', quantity: 40 },
+      { itemId: 'itc-radar-level-transmitter-1', quantity: 12 },
+      { itemId: 'itc-electromagnetic-flowmeter-2', quantity: 10 },
     ],
   },
 ];
@@ -640,7 +642,7 @@ function generateManualSos(): SalesOrder[] {
     const officeId = owner?.officeId ?? party?.officeId ?? 'off-mum';
 
     const items: LineItem[] = seed.lines.map((l, n) => {
-      const item = ITEMS.find((it) => it.id === l.itemId)!;
+      const item = ITEM_CODES.find((it) => it.id === l.itemId)!;
       return {
         id: `so-m-${pad(i + 1, 3)}-${n + 1}`,
         itemId: item.id,
@@ -653,6 +655,7 @@ function generateManualSos(): SalesOrder[] {
         unitPrice: item.unitPrice,
         discountPct: n === 0 ? 3 : 0,
         taxPct: 18,
+        ...seedDecodification(item),
       };
     });
     const packingCharges = Math.round(computeTotals(items, 0).taxable * 0.02);

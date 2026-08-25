@@ -1,5 +1,5 @@
 import type { InboxEmail, LineItem, Quotation, SalesOrder } from '@/types';
-import { ITEMS } from '@/data/masters';
+import { ITEM_CODES } from '@/data/itemCodes';
 import { inquiryIdOfEmail } from '@/lib/inquiry';
 import type { Domain } from '@/lib/requirementFields';
 import { FIELD_BY_KEY, FIELD_SPECS, REQUIRED_FIELDS, fieldLabel, missingKeysOf, validateFields } from '@/lib/requirementFields';
@@ -233,8 +233,8 @@ function splitRow(email: InboxEmail, key: string): string[] {
 function matchItem(name: string) {
   const n = name.toLowerCase();
   return (
-    ITEMS.find((it) => it.name.toLowerCase() === n) ??
-    ITEMS.find((it) => n.includes(it.name.toLowerCase()) || it.name.toLowerCase().includes(n)) ??
+    ITEM_CODES.find((it) => it.name.toLowerCase() === n) ??
+    ITEM_CODES.find((it) => n.includes(it.name.toLowerCase()) || it.name.toLowerCase().includes(n)) ??
     null
   );
 }
@@ -486,7 +486,9 @@ export function requirementExtraction(
     const lineSeed = hash(`${email.id}#${i}#${line.name}`);
     const match = matchItem(line.name);
     const { quantity, unit } = parseQuantity(line.quantityRaw);
-    const domain = domainOf(line.name, match?.category ?? '');
+    // Item codes no longer carry a trade category — domainOf falls back to
+    // reading the line's own wording, which is what unmatched lines need anyway.
+    const domain = domainOf(line.name, '');
     const name = match?.name ?? line.name;
 
     // How an instrument enquiry is actually written: a handful of instruments

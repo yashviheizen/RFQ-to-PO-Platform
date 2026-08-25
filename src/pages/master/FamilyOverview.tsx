@@ -1,0 +1,307 @@
+import { useMemo, useState } from 'react';
+import { Pencil, Plus } from 'lucide-react';
+import { Button, Modal, StatusBadge } from '@/components/ui';
+import { useApp } from '@/context/AppContext';
+import type { ItemGroup, SpecOption } from '@/types';
+import { nextItemCode } from '@/lib/itemCoding';
+import { describeVariant } from '@/lib/size';
+import { classNames, formatINR } from '@/lib/format';
+
+type Tab = 'items' | 'datasheet' | 'rules';
+
+const KIND_TONE = { restriction: 'red', limitation: 'amber', recommendation: 'blue' } as const;
+
+/**
+ * Everything about one product family in a single view — its released item
+ * codes, the datasheet they all inherit, and the rules that govern selling
+ * them. Previously these lived on three separate pages.
+ */
+export function FamilyOverview({
+  group,
+  onClose,
+  onEditMaster,
+  onAddItem,
+}: {
+  group: ItemGroup | null;
+  onClose: () => void;
+  onEditMaster?: (groupId: string) => void;
+  onAddItem?: (groupId: string) => void;
+}) {
+  const { itemCodes, decodificationMasters, itemCategories, productLimitations, itemGroups } =
+    useApp();
+  const [tab, setTab] = useState<Tab>('items');
+
+  const master = useMemo(
+    () =>
+      group?.decodificationMasterId
+        ? decodificationMasters.find((m) => m.id === group.decodificationMasterId) ?? null
+        : null,
+    [group, decodificationMasters]
+  );
+
+  const codes = useMemo(
+    () => (group ? itemCodes.filter((c) => c.itemGroupId === group.id) : []),
+    [group, itemCodes]
+  );
+
+  const rules = useMemo(
+    () =>
+      group
+        ? productLimitations.filter(
+            (l) =>
+              (l.scope === 'group' && l.targetId === group.id) ||
+              (l.scope === 'item' && codes.some((c) => c.id === l.targetId))
+          )
+        : [],
+    [group, productLimitations, codes]
+  );
+
+  if (!group) return null;
+
+  const finished = codes.filter((c) => c.goodsType === 'finished');
+  const semi = codes.filter((c) => c.goodsType === 'semi_finished');
+  const category = itemCategories.find((c) => c.id === group.categoryId);
+  const companion = group.companionGroupId
+    ? itemGroups.find((g) => g.id === group.companionGroupId)
+    : null;
+
+  const rowCount = master?.blocks.reduce((n, b) => n + b.rows.length, 0) ?? 0;
+  const optionCount =
+    master?.blocks.reduce(
+      (n, b) =>
+        n +
+        b.rows.reduce(
+          (m, r) => m + (r.kind === 'select' || r.kind === 'components' ? r.options.length : 0),
+          0
+        ),
+      0
+    ) ?? 0;
+
+  const TABS: { key: Tab; label: string; count: number }[] = [
+    { key: 'items', label: 'Item codes', count: codes.length },
+    { key: 'datasheet', label: 'Datasheet', count: rowCount },
+    { key: 'rules', label: 'Rules', count: rules.length },
+  ];
+
+  return (
+    <Modal
+      open={!!group}
+      onClose={onClose}
+      title={group.name}
+      subtitle={`${category?.name ?? '—'} · ${group.prefix} series · next ${nextItemCode(group)}`}
+      size="xl"
+    >
+      <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg bg-surface-50 px-3 py-2 text-sm">
+        <span className="text-surface-600">
+          <b className="text-surface-800">{finished.length}</b> finished
+        </span>
+        {semi.length > 0 && (
+          <span className="text-surface-600">
+            · <b className="text-surface-800">{semi.length}</b> semi-finished
+          </span>
+        )}
+        <span className="text-surface-400">·</span>
+        <span className="text-surface-600">
+          One code per{' '}
+          <b className="text-surface-800">{group.variantAxis.label.toLowerCase()}</b>
+          <span className="text-surface-400">
+            {group.variantAxis.masterKey ? ' (from datasheet)' : ' (typed)'}
+          </span>
+        </span>
+        <span className="text-surface-400">·</span>
+        <span className="text-surface-600">
+          Model prefix <span className="font-mono text-surface-800">{group.modelPrefix}</span>
+        </span>
+        {companion && (
+          <>
+            <span className="text-surface-400">·</span>
+            <span className="chip">Quoted with {companion.name}</span>
+          </>
+        )}
+        {!master && <StatusBadge tone="amber" label="No datasheet authored" />}
+      </div>
+
+      <div className="mb-3 flex gap-1 border-b border-surface-200">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => setTab(t.key)}
+            className={classNames(
+              '-mb-px border-b-2 px-3 py-2 text-sm',
+              tab === t.key
+                ? 'border-brand-500 font-medium text-brand-700'
+                : 'border-transparent text-surface-500 hover:text-surface-700'
+            )}
+          >
+            {t.label} <span className="ml-1 text-xs text-surface-400">{t.count}</span>
+          </button>
+        ))}
+      </div>
+
+      {tab === 'items' && (
+        <div>
+          {codes.length === 0 ? (
+            <p className="py-6 text-center text-sm text-surface-500">
+              No item codes released yet for this family.
+            </p>
+          ) : (
+            <div className="overflow-hidden rounded-lg border border-surface-200">
+              <table className="w-full text-sm">
+                <thead className="bg-surface-50 text-xs uppercase tracking-wide text-surface-500">
+                  <tr>
+                    <th className="px-3 py-2 text-left">Code</th>
+                    <th className="px-3 py-2 text-left">{group.variantAxis.label}</th>
+                    <th className="px-3 py-2 text-left">Name</th>
+                    <th className="px-3 py-2 text-left">Goods</th>
+                    <th className="px-3 py-2 text-right">Unit Price</th>
+                    <th className="px-3 py-2 text-left">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-surface-100">
+                  {codes.map((c) => (
+                    <tr key={c.id}>
+                      <td className="px-3 py-1.5 font-medium text-surface-800">{c.code}</td>
+                      <td className="px-3 py-1.5 text-surface-700">{describeVariant(group, c.variantValue)}</td>
+                      <td className="px-3 py-1.5 text-surface-600">{c.name}</td>
+                      <td className="px-3 py-1.5">
+                        <StatusBadge
+                          tone={c.goodsType === 'finished' ? 'green' : 'amber'}
+                          label={c.goodsType === 'finished' ? 'Finished' : 'Semi-finished'}
+                        />
+                      </td>
+                      <td className="px-3 py-1.5 text-right text-surface-800">
+                        {formatINR(c.unitPrice)}
+                      </td>
+                      <td className="px-3 py-1.5">
+                        <StatusBadge
+                          tone={c.active ? 'green' : 'gray'}
+                          label={c.active ? 'Active' : 'Inactive'}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {onAddItem && (
+            <Button
+              size="sm"
+              variant="secondary"
+              className="mt-3"
+              onClick={() => onAddItem(group.id)}
+            >
+              <Plus className="mr-1 h-3 w-3" /> Add a size to this family
+            </Button>
+          )}
+        </div>
+      )}
+
+      {tab === 'datasheet' && (
+        <div>
+          {!master ? (
+            <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
+              This family has no datasheet yet, so it cannot release item codes.
+            </p>
+          ) : (
+            <>
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-sm text-surface-600">
+                  {master.name} · v{master.version} · {rowCount} rows · {optionCount} options
+                </span>
+                {onEditMaster && (
+                  <Button size="sm" variant="secondary" onClick={() => onEditMaster(group.id)}>
+                    <Pencil className="mr-1 h-3 w-3" /> Edit datasheet
+                  </Button>
+                )}
+              </div>
+              {master.blocks.map((b) => (
+                <div key={b.id} className="mb-3">
+                  {master.blocks.length > 1 && (
+                    <h4 className="mb-1 text-sm font-semibold text-surface-800">{b.name}</h4>
+                  )}
+                  <div className="divide-y divide-surface-100 rounded-lg border border-surface-200">
+                    {b.rows.map((row) => {
+                      if (row.kind === 'section')
+                        return (
+                          <div
+                            key={row.id}
+                            className="bg-surface-50 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-surface-500"
+                          >
+                            {row.label}
+                          </div>
+                        );
+                      if (row.kind === 'field')
+                        return (
+                          <div
+                            key={row.id}
+                            className="flex items-center justify-between px-3 py-1.5 text-sm"
+                          >
+                            <span className="text-surface-700">{row.label}</span>
+                            <span className="text-surface-500">
+                              {row.control === 'boolean' ? 'Yes / No' : row.defaultValue || '—'}
+                            </span>
+                          </div>
+                        );
+                      return (
+                        <div key={row.id} className="px-3 py-1.5">
+                          <div className="mb-1 flex items-center gap-2 text-sm text-surface-700">
+                            <span>{row.label}</span>
+                            {row.kind === 'components' && (
+                              <span className="chip text-[11px]">components</span>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap gap-1">
+                            {row.options.map((o: SpecOption) => (
+                              <span
+                                key={o.code}
+                                className={classNames(
+                                  'chip text-[11px]',
+                                  o.isDefault && 'ring-1 ring-brand-400'
+                                )}
+                              >
+                                <span className="font-medium">{o.code}</span> — {o.label}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
+        </div>
+      )}
+
+      {tab === 'rules' && (
+        <div className="space-y-2">
+          {rules.length === 0 ? (
+            <p className="py-6 text-center text-sm text-surface-500">
+              No limitations or restrictions recorded for this family.
+            </p>
+          ) : (
+            rules.map((r) => (
+              <div key={r.id} className="rounded-lg border border-surface-200 p-3">
+                <div className="mb-1 flex items-center gap-2">
+                  <StatusBadge tone={KIND_TONE[r.kind]} label={r.kind} />
+                  <span className="font-medium text-surface-800">{r.title}</span>
+                  {!r.active && <StatusBadge tone="gray" label="Retired" />}
+                </div>
+                <p className="text-sm text-surface-600">{r.detail}</p>
+                {(r.parameter || r.suggestedAlternative) && (
+                  <p className="mt-1 text-xs text-surface-500">
+                    {r.parameter && <>Parameter: {r.parameter}. </>}
+                    {r.suggestedAlternative && <>Alternative: {r.suggestedAlternative}</>}
+                  </p>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      )}
+    </Modal>
+  );
+}

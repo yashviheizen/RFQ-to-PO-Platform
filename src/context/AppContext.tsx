@@ -9,11 +9,15 @@ import {
 import type {
   ActionKey,
   CommercialTerms,
+  DecodificationMaster,
   Hsn,
   InboxAction,
   InboxEmail,
-  Item,
+  ItemCategory,
+  ItemCode,
+  ItemGroup,
   ModuleKey,
+  ProductLimitation,
   Party,
   Quotation,
   Role,
@@ -27,7 +31,14 @@ import { OFFICES } from '@/data/offices';
 import { USERS } from '@/data/users';
 import { ROLE_DEFINITIONS } from '@/data/roles';
 import { ROLE_LABELS } from '@/lib/labels';
-import { HSN, ITEMS, PARTIES, TERMS } from '@/data/masters';
+import { HSN, PARTIES, TERMS } from '@/data/masters';
+import { ITEM_CODES } from '@/data/itemCodes';
+import { ITEM_CATEGORIES_SEED } from '@/data/itemCategories';
+import { ITEM_GROUPS } from '@/data/itemGroups';
+import { DECODIFICATION_MASTERS } from '@/data/decodificationMasters';
+import { formatItemCode } from '@/lib/itemCoding';
+import { PRODUCT_LIMITATIONS } from '@/data/productLimitations';
+import { DECODIFICATION_RULES } from '@/data/decodificationRules';
 import { DEFAULT_COMMERCIAL_TERMS, cloneCommercialTerms } from '@/lib/commercialTerms';
 import { QUOTATIONS } from '@/data/quotations';
 import { SALES_ORDERS } from '@/data/salesOrders';
@@ -73,7 +84,11 @@ interface AppState {
   users: User[];
   roles: RoleDefinition[];
   roleNameOf: (u: User) => string;
-  items: Item[];
+  itemCategories: ItemCategory[];
+  itemGroups: ItemGroup[];
+  decodificationMasters: DecodificationMaster[];
+  itemCodes: ItemCode[];
+  productLimitations: ProductLimitation[];
   parties: Party[];
   hsn: Hsn[];
   terms: TermCondition[];
@@ -88,7 +103,18 @@ interface AppState {
   removeUser: (id: string) => void;
   upsertRole: (r: RoleDefinition) => void;
   removeRole: (id: string) => void;
-  upsertItem: (i: Item) => void;
+  upsertItemGroup: (g: ItemGroup) => void;
+  upsertDecodificationMaster: (m: DecodificationMaster) => void;
+  upsertItemCode: (c: ItemCode) => void;
+  upsertProductLimitation: (l: ProductLimitation) => void;
+  releaseItemCode: (draft: Omit<ItemCode, 'id' | 'code'>) => ItemCode;
+  // Registers a family, its datasheet and its first item codes in one action, so
+  // onboarding is one task rather than three ordered visits to three pages.
+  createProductFamily: (input: {
+    group: Omit<ItemGroup, 'id' | 'nextSequence' | 'decodificationMasterId'>;
+    master: DecodificationMaster;
+    variants: Omit<ItemCode, 'id' | 'code' | 'itemGroupId' | 'decodificationMasterId'>[];
+  }) => { group: ItemGroup; codes: ItemCode[] };
   upsertParty: (p: Party) => void;
   upsertHsn: (h: Hsn) => void;
   upsertTerm: (t: TermCondition) => void;
@@ -128,7 +154,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [offices, setOffices] = useState<SalesOffice[]>(OFFICES);
   const [users, setUsers] = useState<User[]>(USERS);
   const [roles, setRoles] = useState<RoleDefinition[]>(ROLE_DEFINITIONS);
-  const [items, setItems] = useState<Item[]>(ITEMS);
+  const [itemCategories] = useState<ItemCategory[]>(ITEM_CATEGORIES_SEED);
+  const [itemGroups, setItemGroups] = useState<ItemGroup[]>(ITEM_GROUPS);
+  const [decodificationMasters, setDecodificationMasters] =
+    useState<DecodificationMaster[]>(
+      DECODIFICATION_MASTERS.map((m) =>
+        DECODIFICATION_RULES[m.id] ? { ...m, rules: DECODIFICATION_RULES[m.id] } : m
+      )
+    );
+  const [itemCodes, setItemCodes] = useState<ItemCode[]>(ITEM_CODES);
+  const [productLimitations, setProductLimitations] =
+    useState<ProductLimitation[]>(PRODUCT_LIMITATIONS);
   const [parties, setParties] = useState<Party[]>(PARTIES);
   const [hsn, setHsn] = useState<Hsn[]>(HSN);
   const [terms, setTerms] = useState<TermCondition[]>(TERMS);
@@ -239,12 +275,81 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [roles]
   );
 
-  const upsertItem = _useCallback((i: Item) => {
-    setItems((prev) => {
-      const exists = prev.some((x) => x.id === i.id);
-      return exists ? prev.map((x) => (x.id === i.id ? i : x)) : [i, ...prev];
-    });
+  const upsertProductLimitation = _useCallback((l: ProductLimitation) => {
+    setProductLimitations((prev) =>
+      prev.some((p) => p.id === l.id) ? prev.map((p) => (p.id === l.id ? l : p)) : [l, ...prev]
+    );
   }, []);
+
+  const upsertItemGroup = _useCallback((g: ItemGroup) => {
+    setItemGroups((prev) =>
+      prev.some((p) => p.id === g.id) ? prev.map((p) => (p.id === g.id ? g : p)) : [...prev, g]
+    );
+  }, []);
+
+  // Invariant R8: any edit publishes a new version, so lines pinned to the
+  // previous one keep resolving against what they were quoted with.
+  const upsertDecodificationMaster = _useCallback((m: DecodificationMaster) => {
+    setDecodificationMasters((prev) =>
+      prev.some((p) => p.id === m.id)
+        ? prev.map((p) => (p.id === m.id ? { ...m, version: p.version + 1 } : p))
+        : [...prev, m]
+    );
+  }, []);
+
+  const upsertItemCode = _useCallback((c: ItemCode) => {
+    setItemCodes((prev) =>
+      prev.some((p) => p.id === c.id) ? prev.map((p) => (p.id === c.id ? c : p)) : [c, ...prev]
+    );
+  }, []);
+
+  // Invariant R3: the sequence is owned by the group and consumed exactly once.
+  const releaseItemCode = _useCallback(
+    (draft: Omit<ItemCode, 'id' | 'code'>): ItemCode => {
+      const group = itemGroups.find((g) => g.id === draft.itemGroupId);
+      if (!group) throw new Error(`Unknown item group: ${draft.itemGroupId}`);
+      const created: ItemCode = {
+        ...draft,
+        id: `itc-${group.prefix.toLowerCase()}-${group.nextSequence}`,
+        code: formatItemCode(group.prefix, group.nextSequence),
+      };
+      setItemCodes((prev) => [created, ...prev]);
+      setItemGroups((prev) =>
+        prev.map((g) => (g.id === group.id ? { ...g, nextSequence: g.nextSequence + 1 } : g))
+      );
+      return created;
+    },
+    [itemGroups]
+  );
+
+  const createProductFamily = _useCallback(
+    (input: {
+      group: Omit<ItemGroup, 'id' | 'nextSequence' | 'decodificationMasterId'>;
+      master: DecodificationMaster;
+      variants: Omit<ItemCode, 'id' | 'code' | 'itemGroupId' | 'decodificationMasterId'>[];
+    }) => {
+      const groupId = `igrp-${input.group.prefix.toLowerCase()}`;
+      const master = { ...input.master, itemGroupId: groupId };
+      const group: ItemGroup = {
+        ...input.group,
+        id: groupId,
+        decodificationMasterId: master.id,
+        nextSequence: input.variants.length + 1,
+      };
+      const codes: ItemCode[] = input.variants.map((s, i) => ({
+        ...s,
+        id: `itc-${input.group.prefix.toLowerCase()}-${i + 1}`,
+        itemGroupId: groupId,
+        decodificationMasterId: master.id,
+        code: formatItemCode(input.group.prefix, i + 1),
+      }));
+      setItemGroups((prev) => [...prev, group]);
+      setDecodificationMasters((prev) => [...prev, master]);
+      setItemCodes((prev) => [...codes, ...prev]);
+      return { group, codes };
+    },
+    []
+  );
 
   const upsertParty = _useCallback((p: Party) => {
     setParties((prev) => {
@@ -320,7 +425,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     users,
     roles,
     roleNameOf,
-    items,
+    itemCategories,
+    itemGroups,
+    decodificationMasters,
+    itemCodes,
+    productLimitations,
     parties,
     hsn,
     terms,
@@ -333,7 +442,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     removeUser,
     upsertRole,
     removeRole,
-    upsertItem,
+    upsertItemGroup,
+    upsertDecodificationMaster,
+    upsertItemCode,
+    upsertProductLimitation,
+    releaseItemCode,
+    createProductFamily,
     upsertParty,
     upsertHsn,
     upsertTerm,

@@ -1,4 +1,4 @@
-import type { Hsn, Item, Party, TermCondition } from '@/types';
+import type { Hsn, Party, TermCondition } from '@/types';
 
 export const HSN: Hsn[] = [
   { id: 'hsn-1', code: '8536', description: 'Electrical apparatus for switching / protecting circuits (≤1000V)', gstRate: 18, active: true },
@@ -13,34 +13,6 @@ export const HSN: Hsn[] = [
   { id: 'hsn-10', code: '9020', description: 'Breathing appliances & gas masks (safety)', gstRate: 12, active: true },
   { id: 'hsn-11', code: '8471', description: 'Automatic data processing machines & units', gstRate: 18, active: true },
   { id: 'hsn-12', code: '3402', description: 'Cleaning / washing preparations (consumables)', gstRate: 18, active: false },
-];
-
-export const ITEMS: Item[] = [
-  { id: 'itm-01', code: 'EL-CB-063', name: 'MCCB 63A 4-Pole 25kA', category: 'Electrical', hsnCode: '8536', unit: 'Nos', unitPrice: 4850, active: true },
-  { id: 'itm-02', code: 'EL-CT-100', name: 'Contactor 100A 3-Pole AC3', category: 'Electrical', hsnCode: '8536', unit: 'Nos', unitPrice: 6200, active: true },
-  { id: 'itm-03', code: 'EL-PN-800', name: 'PLC Control Panel 800x600x250', category: 'Electrical', hsnCode: '8537', unit: 'Nos', unitPrice: 84500, active: true },
-  { id: 'itm-04', code: 'EL-CBL-25', name: 'Cu Armoured Cable 3.5C x 25 sq.mm', category: 'Electrical', hsnCode: '8544', unit: 'Mtr', unitPrice: 640, active: true },
-  { id: 'itm-05', code: 'ME-BV-050', name: 'Ball Valve SS316 50mm Flanged', category: 'Mechanical', hsnCode: '8481', unit: 'Nos', unitPrice: 3450, active: true },
-  { id: 'itm-06', code: 'ME-GV-080', name: 'Gate Valve CI 80mm PN16', category: 'Mechanical', hsnCode: '8481', unit: 'Nos', unitPrice: 2980, active: true },
-  { id: 'itm-07', code: 'ME-PMP-05', name: 'Centrifugal Pump 5HP Monoblock', category: 'Mechanical', hsnCode: '8413', unit: 'Nos', unitPrice: 24500, active: true },
-  { id: 'itm-08', code: 'IN-FT-DN50', name: 'Electromagnetic Flow Meter DN50', category: 'Instrumentation', hsnCode: '9026', unit: 'Nos', unitPrice: 58200, active: true },
-  { id: 'itm-09', code: 'IN-PT-016', name: 'Pressure Transmitter 0-16 bar 4-20mA', category: 'Instrumentation', hsnCode: '9026', unit: 'Nos', unitPrice: 12400, active: true },
-  { id: 'itm-10', code: 'IN-LT-RAD', name: 'Radar Level Transmitter 0-20m', category: 'Instrumentation', hsnCode: '9026', unit: 'Nos', unitPrice: 96500, active: true },
-  { id: 'itm-11', code: 'HW-BLT-M12', name: 'Hex Bolt M12x60 SS304 (Pack 100)', category: 'Hardware', hsnCode: '7318', unit: 'Pack', unitPrice: 1850, active: true },
-  { id: 'itm-12', code: 'HW-WSH-M12', name: 'Spring Washer M12 SS304 (Pack 200)', category: 'Hardware', hsnCode: '7318', unit: 'Pack', unitPrice: 620, active: true },
-  { id: 'itm-13', code: 'HW-GKT-050', name: 'Spiral Wound Gasket 50NB CGI', category: 'Hardware', hsnCode: '4016', unit: 'Nos', unitPrice: 340, active: true },
-  { id: 'itm-14', code: 'CN-LUB-05', name: 'Industrial Lubricant Grade-68 5L', category: 'Consumables', hsnCode: '3402', unit: 'Ltr', unitPrice: 1450, active: true },
-  { id: 'itm-15', code: 'CN-TAPE-PT', name: 'PTFE Thread Seal Tape (Box 50)', category: 'Consumables', hsnCode: '3926', unit: 'Box', unitPrice: 780, active: true },
-  { id: 'itm-16', code: 'SF-HLM-Y', name: 'Safety Helmet Ratchet Yellow', category: 'Safety', hsnCode: '3926', unit: 'Nos', unitPrice: 420, active: true },
-  { id: 'itm-17', code: 'SF-MSK-N95', name: 'Respirator Mask N95 (Box 20)', category: 'Safety', hsnCode: '9020', unit: 'Box', unitPrice: 1250, active: true },
-  { id: 'itm-18', code: 'AU-HMI-10', name: 'HMI Touch Panel 10" Colour', category: 'Automation', hsnCode: '8471', unit: 'Nos', unitPrice: 42800, active: true },
-  { id: 'itm-19', code: 'AU-VFD-11', name: 'VFD Drive 11kW 3-Phase 415V', category: 'Automation', hsnCode: '8537', unit: 'Nos', unitPrice: 38900, active: true },
-  { id: 'itm-20', code: 'AU-SEN-PRX', name: 'Inductive Proximity Sensor M18', category: 'Automation', hsnCode: '9026', unit: 'Nos', unitPrice: 890, active: true },
-  { id: 'itm-21', code: 'EL-LT-LED', name: 'LED High Bay Light 150W IP65', category: 'Electrical', hsnCode: '8539', unit: 'Nos', unitPrice: 2350, active: true },
-  { id: 'itm-22', code: 'ME-CPL-050', name: 'Flexible Coupling 50mm Jaw Type', category: 'Mechanical', hsnCode: '8483', unit: 'Nos', unitPrice: 1680, active: false },
-  { id: 'itm-23', code: 'HW-ANC-M16', name: 'Chemical Anchor Bolt M16x150', category: 'Hardware', hsnCode: '7318', unit: 'Nos', unitPrice: 145, active: true },
-  { id: 'itm-24', code: 'CN-CLN-DEG', name: 'Degreaser Solvent Spray 500ml', category: 'Consumables', hsnCode: '3402', unit: 'Nos', unitPrice: 310, active: false },
-  { id: 'itm-25', code: 'SF-GLV-NIT', name: 'Nitrile Coated Safety Gloves (Pair)', category: 'Safety', hsnCode: '3926', unit: 'Pack', unitPrice: 95, active: true },
 ];
 
 export const PARTIES: Party[] = [

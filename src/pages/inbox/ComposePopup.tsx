@@ -15,7 +15,7 @@ import { Button, Modal } from '@/components/ui';
 import { DocumentLetterhead } from '@/components/DocumentLetterhead';
 import { SalesOrderDocument } from '@/components/sales-order/SalesOrderDocument';
 import { useApp } from '@/context/AppContext';
-import { ITEMS } from '@/data/masters';
+import { ITEM_CODES } from '@/data/itemCodes';
 import { officeName } from '@/data/offices';
 import { emailSignature } from '@/lib/brand';
 import { classNames, computeTotals, formatINR, lineTotal } from '@/lib/format';
@@ -815,7 +815,7 @@ export function ComposePopup({
               shippingAddress: snap.shippingAddress,
             }
           : salesOrder;
-        const resolved = resolveSalesOrder(soForDoc, { parties, catalog: ITEMS });
+        const resolved = resolveSalesOrder(soForDoc, { parties, catalog: ITEM_CODES });
         return (
           <Modal
             open={showPreview}

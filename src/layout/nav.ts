@@ -49,9 +49,12 @@ export const NAV: NavItem[] = [
     key: 'master',
     label: 'Master',
     icon: Landmark,
-    module: ['item_master', 'party_master', 'employee_master', 'office_master', 'hsn_master', 'tc_master'],
+    module: ['item_group_master', 'item_master', 'decodification_master', 'product_limitations', 'party_master', 'employee_master', 'office_master', 'hsn_master', 'tc_master'],
     children: [
+      { label: 'Item Group Master', to: '/master/item-groups' },
       { label: 'Item Master', to: '/master/items' },
+      { label: 'Decodification Master', to: '/master/decodification' },
+      { label: 'Product Limitations', to: '/master/limitations' },
       { label: 'Party Master', to: '/master/parties' },
       { label: 'Employee Master', to: '/master/employees' },
       { label: 'Sales Office Master', to: '/master/offices' },
@@ -104,7 +107,10 @@ export const NAV: NavItem[] = [
 // (e.g. a Management Viewer sees the Sales Orders group but not "Create SO
 // Manually"). Sections are the keys from PERMISSION_GROUPS in featurePermissions.
 export const CHILD_SECTION: Record<string, string> = {
+  '/master/item-groups': 'item_group_master',
   '/master/items': 'item_master',
+  '/master/decodification': 'decodification_master',
+  '/master/limitations': 'product_limitations',
   '/master/parties': 'party_master',
   '/master/employees': 'employee_master',
   '/master/offices': 'office_master',

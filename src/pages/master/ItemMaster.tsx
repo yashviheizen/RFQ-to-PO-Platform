@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, Pencil, Eye, Download, Power } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Plus, Pencil, Eye, Download, Power, Sparkles, Search } from 'lucide-react';
 import { PageHeader } from '@/layout/PageHeader';
 import {
   Button,
@@ -19,16 +20,40 @@ import {
   type FilterChip,
 } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
-import { ITEM_CATEGORIES, UNITS } from '@/lib/labels';
-import type { Item } from '@/types';
+import { UNITS } from '@/lib/labels';
+import type { DecodificationMaster, GoodsType, ItemCode, ItemGroup } from '@/types';
+import { describeVariant } from '@/lib/size';
+import {
+  canReleaseItemCode,
+  composeItemName,
+  isVariantTaken,
+  nextItemCode,
+  resolveItemCode,
+  variantOptions,
+} from '@/lib/itemCoding';
 import { classNames, downloadCSV, formatINR } from '@/lib/format';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
+import { NewProductFamily } from './NewProductFamily';
+import { FamilyOverview } from './FamilyOverview';
 
-const emptyItem = (): Item => ({
-  id: '',
-  code: '',
+// The editable shape. id and code are never user-supplied — releaseItemCode
+// assigns them from the group's prefix and sequence (invariant R3).
+interface ItemCodeDraft {
+  itemGroupId: string;
+  variantValue: string;
+  goodsType: GoodsType;
+  name: string;
+  hsnCode: string;
+  unit: string;
+  unitPrice: number;
+  active: boolean;
+}
+
+const emptyDraft = (): ItemCodeDraft => ({
+  itemGroupId: '',
+  variantValue: '',
+  goodsType: 'finished',
   name: '',
-  category: 'Electrical',
   hsnCode: '',
   unit: 'Nos',
   unitPrice: 0,
@@ -36,54 +61,118 @@ const emptyItem = (): Item => ({
 });
 
 export default function ItemMaster() {
-  const { items, hsn, upsertItem, can, addToast } = useApp();
+  const {
+    itemCodes,
+    itemGroups,
+    decodificationMasters,
+    hsn,
+    upsertItemCode,
+    releaseItemCode,
+    can,
+    addToast,
+  } = useApp();
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('');
+  const [groupId, setGroupId] = useState('');
   const [status, setStatus] = useState('');
+  const [goods, setGoods] = useState('');
 
-  const [editing, setEditing] = useState<Item | null>(null);
-  const [viewing, setViewing] = useState<Item | null>(null);
-  const [confirmItem, setConfirmItem] = useState<Item | null>(null);
+  const groupById = useMemo(() => new Map(itemGroups.map((g) => [g.id, g])), [itemGroups]);
+  const masterById = useMemo(
+    () => new Map(decodificationMasters.map((m) => [m.id, m])),
+    [decodificationMasters]
+  );
+  const groupName = (id: string) => groupById.get(id)?.name ?? '—';
+
+  // Invariant R2: only groups with an active master can release a code.
+  const releasableGroups = useMemo(
+    () => itemGroups.filter((g) => canReleaseItemCode(g, decodificationMasters).ok),
+    [itemGroups, decodificationMasters]
+  );
+
+  /** Invariant R10: the group moved to a different master after release. */
+  const hasMasterMismatch = (c: ItemCode): boolean => {
+    const g = groupById.get(c.itemGroupId);
+    return !!g?.decodificationMasterId && g.decodificationMasterId !== c.decodificationMasterId;
+  };
+
+  const [editing, setEditing] = useState<ItemCode | null>(null);
+  const [viewing, setViewing] = useState<ItemCode | null>(null);
+  const [confirmItem, setConfirmItem] = useState<ItemCode | null>(null);
   const [isNew, setIsNew] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+  const [wizard, setWizard] = useState(false);
+  const [familyView, setFamilyView] = useState<ItemGroup | null>(null);
+  const [params, setParams] = useSearchParams();
+  const [lookupOpen, setLookupOpen] = useState(false);
+  const [lookupFamily, setLookupFamily] = useState('');
+  const [lookupSize, setLookupSize] = useState('');
+
+  // Given a detected family and size, which finished-good code applies?
+  const lookup = useMemo(
+    () =>
+      lookupFamily.trim()
+        ? resolveItemCode(itemGroups, itemCodes, { family: lookupFamily, size: lookupSize || undefined })
+        : null,
+    [itemGroups, itemCodes, lookupFamily, lookupSize]
+  );
+
+  // Arriving from a family view: pre-filter to that group, optionally open Add.
+  useEffect(() => {
+    const gid = params.get('group');
+    if (!gid) return;
+    setGroupId(gid);
+    if (params.get('add')) {
+      setEditing(null);
+      setIsNew(true);
+      setFormOpen(true);
+    }
+    params.delete('group');
+    params.delete('add');
+    setParams(params, { replace: true });
+  }, [params, setParams]);
 
   const loading = useSimulatedLoading([]);
 
   const filtered = useMemo(() => {
     const s = search.trim().toLowerCase();
-    return items.filter((it) => {
-      if (category && it.category !== category) return false;
+    return itemCodes.filter((it) => {
+      if (groupId && it.itemGroupId !== groupId) return false;
+      if (goods && it.goodsType !== goods) return false;
       if (status === 'active' && !it.active) return false;
       if (status === 'inactive' && it.active) return false;
-      if (s && !`${it.code} ${it.name} ${it.hsnCode} ${it.category}`.toLowerCase().includes(s))
+      if (s && !`${it.code} ${it.name} ${it.hsnCode} ${it.variantValue}`.toLowerCase().includes(s))
         return false;
       return true;
     });
-  }, [items, search, category, status]);
+  }, [itemCodes, search, groupId, status, goods]);
 
   const { page, pageSize, setPage, setPageSize, pageRows, total } = usePaginated(filtered);
 
   const chips: FilterChip[] = [];
-  if (category) chips.push({ key: 'cat', label: `Category: ${category}`, onRemove: () => setCategory('') });
+  if (groupId) chips.push({ key: 'grp', label: `Group: ${groupName(groupId)}`, onRemove: () => setGroupId('') });
   if (status) chips.push({ key: 'st', label: `Status: ${status}`, onRemove: () => setStatus('') });
   if (search) chips.push({ key: 'q', label: `Search: "${search}"`, onRemove: () => setSearch('') });
 
   const clearAll = () => {
-    setCategory('');
+    setGroupId('');
+    setGoods('');
     setStatus('');
     setSearch('');
   };
 
   const openNew = () => {
-    setEditing(emptyItem());
+    setEditing(null);
     setIsNew(true);
+    setFormOpen(true);
   };
-  const openEdit = (it: Item) => {
+  const openEdit = (it: ItemCode) => {
     setEditing({ ...it });
     setIsNew(false);
+    setFormOpen(true);
   };
 
-  const toggleActive = (it: Item) => {
-    upsertItem({ ...it, active: !it.active });
+  const toggleActive = (it: ItemCode) => {
+    upsertItemCode({ ...it, active: !it.active });
     addToast({
       type: 'success',
       title: it.active ? 'Item deactivated' : 'Item activated',
@@ -93,11 +182,14 @@ export default function ItemMaster() {
   };
 
   const exportCSV = () => {
-    const header = ['Item Code', 'Item Name', 'Category', 'HSN Code', 'Unit', 'Unit Price', 'Status'];
+    const header = ['Item Code', 'Item Name', 'Item Group', 'Variant', 'Axis', 'Goods Type', 'HSN Code', 'Unit', 'Unit Price', 'Status'];
     const rows = filtered.map((it) => [
       it.code,
       it.name,
-      it.category,
+      groupName(it.itemGroupId),
+      it.variantValue,
+      groupById.get(it.itemGroupId)?.variantAxis.label ?? '',
+      it.goodsType === 'finished' ? 'Finished' : 'Semi-finished',
       it.hsnCode,
       it.unit,
       it.unitPrice,
@@ -107,7 +199,7 @@ export default function ItemMaster() {
     addToast({ type: 'success', title: 'Export complete', message: `${filtered.length} items exported to CSV.` });
   };
 
-  const columns: Column<Item>[] = [
+  const columns: Column<ItemCode>[] = [
     {
       key: 'code',
       header: 'Item Code',
@@ -122,9 +214,43 @@ export default function ItemMaster() {
       truncate: true,
       title: (r) => r.name,
       sortValue: (r) => r.name,
-      render: (r) => <span className="text-surface-700">{r.name}</span>,
+      render: (r) => (
+        <span className="flex items-center gap-1.5">
+          <span className="text-surface-700">{r.name}</span>
+          {hasMasterMismatch(r) && (
+            <span title="This code's group now points at a different decodification master.">
+              <StatusBadge tone="amber" label="Master moved" />
+            </span>
+          )}
+        </span>
+      ),
     },
-    { key: 'category', header: 'Category', width: '132px', truncate: true, title: (r) => r.category, sortValue: (r) => r.category, render: (r) => <span className="chip">{r.category}</span> },
+    { key: 'group', header: 'Item Group', width: '160px', truncate: true, title: (r) => groupName(r.itemGroupId), sortValue: (r) => groupName(r.itemGroupId), render: (r) => (
+      <button
+        type="button"
+        className="chip hover:bg-surface-200"
+        title="See this whole family — its codes, datasheet and rules"
+        onClick={(e) => {
+          e.stopPropagation();
+          setFamilyView(groupById.get(r.itemGroupId) ?? null);
+        }}
+      >
+        {groupName(r.itemGroupId)}
+      </button>
+    ) },
+    { key: 'variant', header: 'Variant', width: '150px', sortValue: (r) => r.variantValue, title: (r) => {
+      const g = groupById.get(r.itemGroupId);
+      return g ? `${g.variantAxis.label}: ${describeVariant(g, r.variantValue)}` : r.variantValue;
+    }, render: (r) => {
+      const g = groupById.get(r.itemGroupId);
+      return (
+        <div className="leading-tight">
+          <div className="text-surface-700">{g ? describeVariant(g, r.variantValue) : r.variantValue}</div>
+          {g && <div className="text-[11px] text-surface-400">{g.variantAxis.label}</div>}
+        </div>
+      );
+    } },
+    { key: 'goods', header: 'Goods', width: '116px', sortValue: (r) => r.goodsType, render: (r) => r.goodsType === 'finished' ? <StatusBadge tone="green" label="Finished" /> : <StatusBadge tone="amber" label="Semi-finished" /> },
     { key: 'hsn', header: 'HSN', width: '76px', render: (r) => <span className="text-surface-500">{r.hsnCode}</span> },
     { key: 'unit', header: 'Unit', width: '68px', render: (r) => r.unit },
     {
@@ -182,6 +308,18 @@ export default function ItemMaster() {
                 Export CSV
               </Button>
             )}
+            <Button
+              variant="secondary"
+              leftIcon={<Search className="h-4 w-4" />}
+              onClick={() => setLookupOpen((v) => !v)}
+            >
+              Find code
+            </Button>
+            {can('item_master', 'create') && (
+              <Button variant="secondary" leftIcon={<Sparkles className="h-4 w-4" />} onClick={() => setWizard(true)}>
+                New Product Family
+              </Button>
+            )}
             {can('item_master', 'create') && (
               <Button variant="primary" leftIcon={<Plus className="h-4 w-4" />} onClick={openNew}>
                 Add Item
@@ -191,15 +329,62 @@ export default function ItemMaster() {
         }
       />
 
+      {lookupOpen && (
+        <div className="card mb-4 p-4">
+          <div className="mb-2 text-sm font-medium text-surface-800">
+            Find the finished-good code for a product and size
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <TextField
+              label="Product / family as written in the enquiry"
+              value={lookupFamily}
+              placeholder="e.g. orifice plate"
+              onChange={(e) => setLookupFamily(e.target.value)}
+            />
+            <TextField
+              label="Size"
+              value={lookupSize}
+              placeholder="e.g. 100 NB or DN100"
+              onChange={(e) => setLookupSize(e.target.value)}
+            />
+            <div className="flex items-end pb-1">
+              {lookup && (
+                <div className="text-sm">
+                  {lookup.code ? (
+                    <span className="font-medium text-emerald-700">
+                      {lookup.code.code} — {lookup.code.name}
+                    </span>
+                  ) : (
+                    <span className="text-amber-700">{lookup.reason}</span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+          {lookup?.code && (
+            <p className="mt-2 text-xs text-surface-500">{lookup.reason}</p>
+          )}
+        </div>
+      )}
+
       <div className="card">
         <div className="border-b border-surface-100 p-4">
           <FilterBar chips={chips} onClearAll={clearAll}>
             <SearchInput value={search} onChange={setSearch} placeholder="Search code, name, HSN…" className="w-full sm:w-72" />
             <FilterSelect
-              value={category}
-              onChange={setCategory}
-              placeholder="All categories"
-              options={ITEM_CATEGORIES.map((c) => ({ value: c, label: c }))}
+              value={groupId}
+              onChange={setGroupId}
+              placeholder="All groups"
+              options={itemGroups.map((g) => ({ value: g.id, label: g.name }))}
+            />
+            <FilterSelect
+              value={goods}
+              onChange={setGoods}
+              placeholder="Finished or semi"
+              options={[
+                { value: 'finished', label: 'Finished goods' },
+                { value: 'semi_finished', label: 'Semi-finished' },
+              ]}
             />
             <FilterSelect
               value={status}
@@ -240,7 +425,11 @@ export default function ItemMaster() {
           <DescList
             items={[
               { label: 'Item Code', value: viewing.code },
-              { label: 'Category', value: viewing.category },
+              { label: 'Item Group', value: groupName(viewing.itemGroupId) },
+              {
+                label: groupById.get(viewing.itemGroupId)?.variantAxis.label ?? 'Variant',
+                value: viewing.variantValue,
+              },
               { label: 'HSN Code', value: viewing.hsnCode },
               { label: 'Unit', value: viewing.unit },
               { label: 'Unit Price', value: formatINR(viewing.unitPrice) },
@@ -254,19 +443,42 @@ export default function ItemMaster() {
         )}
       </Modal>
 
+      <FamilyOverview
+        group={familyView}
+        onClose={() => setFamilyView(null)}
+        onAddItem={(gid) => {
+          setFamilyView(null);
+          setGroupId(gid);
+          openNew();
+        }}
+      />
+
+      <NewProductFamily open={wizard} onClose={() => setWizard(false)} />
+
       {/* Edit / New modal */}
       <ItemFormModal
-        item={editing}
+        open={formOpen}
+        editing={editing}
         isNew={isNew}
+        groups={releasableGroups}
+        allGroups={itemGroups}
+        masterNameOf={(id) => masterById.get(id ?? '')?.name ?? '—'}
+        masters={decodificationMasters}
+        itemCodes={itemCodes}
         hsnOptions={hsn.filter((h) => h.active).map((h) => ({ value: h.code, label: `${h.code} — ${h.description.slice(0, 30)}…` }))}
-        onClose={() => setEditing(null)}
-        onSave={(it) => {
-          upsertItem(it);
+        onClose={() => {
+          setFormOpen(false);
+          setEditing(null);
+        }}
+        onRelease={releaseItemCode}
+        onUpdate={upsertItemCode}
+        onSaved={(it) => {
           addToast({
             type: 'success',
             title: isNew ? 'Item added' : 'Item updated',
             message: `${it.code} — ${it.name}`,
           });
+          setFormOpen(false);
           setEditing(null);
         }}
       />
@@ -310,36 +522,110 @@ export function IconBtn({
 }
 
 function ItemFormModal({
-  item,
+  open,
+  editing,
   isNew,
+  groups,
+  allGroups,
+  masterNameOf,
+  masters,
+  itemCodes,
   hsnOptions,
   onClose,
-  onSave,
+  onRelease,
+  onUpdate,
+  onSaved,
 }: {
-  item: Item | null;
+  open: boolean;
+  editing: ItemCode | null;
   isNew: boolean;
+  groups: ItemGroup[];
+  allGroups: ItemGroup[];
+  masterNameOf: (id: string | null) => string;
+  masters: DecodificationMaster[];
+  itemCodes: ItemCode[];
   hsnOptions: { value: string; label: string }[];
   onClose: () => void;
-  onSave: (it: Item) => void;
+  onRelease: (draft: Omit<ItemCode, 'id' | 'code'>) => ItemCode;
+  onUpdate: (c: ItemCode) => void;
+  onSaved: (saved: ItemCode) => void;
 }) {
-  const [form, setForm] = useState<Item>(emptyItem());
+  const [form, setForm] = useState<ItemCodeDraft>(emptyDraft());
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // The name follows the group and the variant until someone edits it.
+  const [nameEdited, setNameEdited] = useState(false);
 
-  // sync when item changes
   useEffect(() => {
-    if (item) {
-      setForm(item);
-      setErrors({});
-    }
-  }, [item]);
+    if (!open) return;
+    setErrors({});
+    setNameEdited(!!editing);
+    setForm(
+      editing
+        ? {
+            itemGroupId: editing.itemGroupId,
+            variantValue: editing.variantValue,
+            goodsType: editing.goodsType,
+            name: editing.name,
+            hsnCode: editing.hsnCode,
+            unit: editing.unit,
+            unitPrice: editing.unitPrice,
+            active: editing.active,
+          }
+        : emptyDraft()
+    );
+  }, [open, editing]);
 
-  if (!item) return null;
+  if (!open) return null;
 
-  const set = <K extends keyof Item>(k: K, v: Item[K]) => setForm((f) => ({ ...f, [k]: v }));
+  const set = <K extends keyof ItemCodeDraft>(k: K, v: ItemCodeDraft[K]) =>
+    setForm((f) => ({ ...f, [k]: v }));
+
+  // On edit the group is fixed, so look it up across all groups — a group whose
+  // master was since deactivated must still render its existing codes.
+  const selectedGroup =
+    (isNew ? groups : allGroups).find((g) => g.id === form.itemGroupId) ?? null;
+
+  const displayCode = isNew
+    ? selectedGroup
+      ? nextItemCode(selectedGroup)
+      : '—'
+    : editing?.code ?? '—';
+
+  const axis = selectedGroup?.variantAxis ?? null;
+  // A group bound to a coded option group releases codes from the datasheet's
+  // own values; an unbound axis is typed.
+  const axisOptions = selectedGroup
+    ? variantOptions(
+        selectedGroup,
+        masters.find((m) => m.id === selectedGroup.decodificationMasterId) ?? null
+      )
+    : null;
+
+  const setVariant = (v: string) =>
+    setForm((f) => ({
+      ...f,
+      variantValue: v,
+      name: nameEdited || !selectedGroup ? f.name : composeItemName(selectedGroup, v),
+    }));
+
+  const setGroup = (id: string) =>
+    setForm((f) => {
+      const g = (isNew ? groups : allGroups).find((x) => x.id === id) ?? null;
+      return {
+        ...f,
+        itemGroupId: id,
+        variantValue: '',
+        name: nameEdited || !g ? f.name : '',
+      };
+    });
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!form.code.trim()) e.code = 'Item code is required';
+    if (!form.itemGroupId) e.itemGroupId = 'Item group is required';
+    const axisLabel = axis?.label ?? 'Variant';
+    if (!form.variantValue.trim()) e.variantValue = `${axisLabel} is required`;
+    else if (isVariantTaken(form.itemGroupId, form.variantValue, itemCodes, editing?.id))
+      e.variantValue = `This ${axisLabel.toLowerCase()} already has an item code in this group`;
     if (!form.name.trim()) e.name = 'Item name is required';
     if (!form.hsnCode.trim()) e.hsnCode = 'HSN code is required';
     if (form.unitPrice <= 0) e.unitPrice = 'Unit price must be greater than 0';
@@ -349,73 +635,183 @@ function ItemFormModal({
 
   const submit = () => {
     if (!validate()) return;
-    onSave({ ...form, id: form.id || `itm-${Date.now()}` });
+    if (isNew) {
+      if (!selectedGroup?.decodificationMasterId) return;
+      // releaseItemCode assigns id + code and consumes the group's sequence (R3).
+      onSaved(
+        onRelease({
+          itemGroupId: form.itemGroupId,
+          decodificationMasterId: selectedGroup.decodificationMasterId,
+          variantValue: form.variantValue.trim(),
+          goodsType: form.goodsType,
+          name: form.name.trim(),
+          hsnCode: form.hsnCode,
+          unit: form.unit,
+          unitPrice: form.unitPrice,
+          active: form.active,
+        })
+      );
+      return;
+    }
+    if (!editing) return;
+    // id, code, itemGroupId and decodificationMasterId are immutable on edit.
+    const updated: ItemCode = {
+      ...editing,
+      variantValue: form.variantValue.trim(),
+      goodsType: form.goodsType,
+      name: form.name.trim(),
+      hsnCode: form.hsnCode,
+      unit: form.unit,
+      unitPrice: form.unitPrice,
+      active: form.active,
+    };
+    onUpdate(updated);
+    onSaved(updated);
   };
 
   return (
     <Modal
-      open={!!item}
+      open={open}
       onClose={onClose}
       title={isNew ? 'Add Item' : 'Edit Item'}
-      subtitle={isNew ? 'Create a new catalogue item' : form.code}
+      subtitle={isNew ? 'Release a new finished-good size' : editing?.code}
       size="lg"
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="primary" onClick={submit}>
+          <Button variant="primary" onClick={submit} disabled={isNew && groups.length === 0}>
             {isNew ? 'Add Item' : 'Save Changes'}
           </Button>
         </>
       }
     >
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <TextField label="Item Code" required value={form.code} error={errors.code} onChange={(e) => set('code', e.target.value)} placeholder="e.g. EL-CB-063" />
-        <SelectField
-          label="Category"
-          required
-          value={form.category}
-          onChange={(e) => set('category', e.target.value)}
-          options={ITEM_CATEGORIES.map((c) => ({ value: c, label: c }))}
-        />
-        <TextField
-          wrapClassName="sm:col-span-2"
-          label="Item Name / Description"
-          required
-          value={form.name}
-          error={errors.name}
-          onChange={(e) => set('name', e.target.value)}
-          placeholder="Full item description"
-        />
-        <SelectField
-          label="HSN Code"
-          required
-          value={form.hsnCode}
-          error={errors.hsnCode}
-          onChange={(e) => set('hsnCode', e.target.value)}
-          options={hsnOptions}
-          placeholder="Select HSN…"
-        />
-        <SelectField
-          label="Unit"
-          required
-          value={form.unit}
-          onChange={(e) => set('unit', e.target.value)}
-          options={UNITS.map((u) => ({ value: u, label: u }))}
-        />
-        <TextField
-          label="Unit Price (₹)"
-          required
-          type="number"
-          value={form.unitPrice}
-          error={errors.unitPrice}
-          onChange={(e) => set('unitPrice', Number(e.target.value))}
-        />
-        <div className="flex items-end pb-1">
-          <Toggle checked={form.active} onChange={(v) => set('active', v)} label={form.active ? 'Active' : 'Inactive'} />
+      {isNew && groups.length === 0 ? (
+        <p className="text-sm text-amber-700">
+          No item group has an active decodification master yet. Create the group and its
+          master before releasing item codes.
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <SelectField
+            wrapClassName="sm:col-span-2"
+            label="Item Group"
+            required
+            value={form.itemGroupId}
+            error={errors.itemGroupId}
+            disabled={!isNew}
+            options={(isNew ? groups : allGroups).map((g) => ({
+              value: g.id,
+              label: `${g.name} (${g.prefix})`,
+            }))}
+            placeholder="Select a product family…"
+            onChange={(e) => setGroup(e.target.value)}
+          />
+
+          {selectedGroup && (
+            <div className="rounded-lg border border-surface-200 bg-surface-50 p-3 sm:col-span-2">
+              <DescList
+                items={[
+                  {
+                    label: 'Item Code',
+                    value: <span className="font-medium text-surface-800">{displayCode}</span>,
+                  },
+                  {
+                    label: 'Decodification Master',
+                    value: masterNameOf(selectedGroup.decodificationMasterId),
+                  },
+                ]}
+              />
+              <p className="mt-2 text-xs text-surface-500">
+                Generated from the group prefix and the next number in the series. Not editable.
+              </p>
+            </div>
+          )}
+
+          {axisOptions ? (
+            <SelectField
+              label={axis?.label ?? 'Variant'}
+              required
+              value={form.variantValue}
+              error={errors.variantValue}
+              onChange={(e) => setVariant(e.target.value)}
+              options={axisOptions.map((o) => ({ value: o.label, label: `${o.code} — ${o.label}` }))}
+              placeholder={`Select ${(axis?.label ?? 'variant').toLowerCase()}…`}
+              hint="From this family's datasheet"
+            />
+          ) : (
+            <TextField
+              label={axis?.label ?? 'Variant'}
+              required
+              value={form.variantValue}
+              error={errors.variantValue}
+              onChange={(e) => setVariant(e.target.value)}
+              placeholder={axis?.kind === 'size' ? 'e.g. DN50' : 'e.g. 0 to 50 Bar'}
+            />
+          )}
+          <SelectField
+            label="Goods type"
+            required
+            value={form.goodsType}
+            options={[
+              { value: 'finished', label: 'Finished good — sellable on a quotation' },
+              { value: 'semi_finished', label: 'Semi-finished — an input, not quoted' },
+            ]}
+            onChange={(e) => set('goodsType', e.target.value as GoodsType)}
+          />
+          <SelectField
+            label="Unit"
+            required
+            value={form.unit}
+            onChange={(e) => set('unit', e.target.value)}
+            options={UNITS.map((u) => ({ value: u, label: u }))}
+          />
+          <TextField
+            wrapClassName="sm:col-span-2"
+            label="Item Name / Description"
+            required
+            value={form.name}
+            error={errors.name}
+            onChange={(e) => {
+              setNameEdited(true);
+              set('name', e.target.value);
+            }}
+            placeholder={
+              selectedGroup ? composeItemName(selectedGroup, form.variantValue || '…') : 'Full item description'
+            }
+            hint={
+              nameEdited
+                ? 'Edited by hand — no longer follows the group and variant.'
+                : `Composed from the group name and ${(axis?.label ?? 'variant').toLowerCase()}.`
+            }
+          />
+          <SelectField
+            label="HSN Code"
+            required
+            value={form.hsnCode}
+            error={errors.hsnCode}
+            onChange={(e) => set('hsnCode', e.target.value)}
+            options={hsnOptions}
+            placeholder="Select HSN…"
+          />
+          <TextField
+            label="Unit Price (₹)"
+            required
+            type="number"
+            value={form.unitPrice}
+            error={errors.unitPrice}
+            onChange={(e) => set('unitPrice', Number(e.target.value))}
+          />
+          <div className="flex items-end pb-1">
+            <Toggle
+              checked={form.active}
+              onChange={(v) => set('active', v)}
+              label={form.active ? 'Active' : 'Inactive'}
+            />
+          </div>
         </div>
-      </div>
+      )}
     </Modal>
   );
 }
