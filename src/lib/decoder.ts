@@ -43,10 +43,34 @@ export interface DecodeResult {
   segments: DecodedSegment[];
   /** Option groups in the master that this number said nothing about. */
   missing: { key: string; label: string; contact?: ContactType }[];
+  /** The selections this number makes, ready to recompose after an edit. */
+  values: Record<string, { optionCode: string }>;
+  /** Component codes the number carries, preserved when recomposing. */
+  components: { code: string; quantity: number; values: Record<string, never> }[];
   reason: string;
 }
 
 const norm = (s: string) => s.trim().toUpperCase().replace(/\s+/g, '');
+
+/**
+ * Pull a model number out of whatever was pasted. People copy it with the
+ * sentence around it ("Ref: FMIPL-EMFM-TS1-F, please confirm"), so anchor on a
+ * known model prefix and run to the end of the model-shaped characters.
+ */
+export function extractModelNo(raw: string, groups: ItemGroup[]): string {
+  // Collapse spaces around the separators only. Stripping every space would
+  // weld the following sentence onto the number, and its words would then be
+  // read as segments.
+  const hay = raw.toUpperCase().replace(/\s*-\s*/g, '-');
+  let best = -1;
+  for (const g of groups) {
+    const at = hay.indexOf(g.modelPrefix.toUpperCase().replace(/-+$/, ''));
+    if (at >= 0 && (best < 0 || at < best)) best = at;
+  }
+  if (best < 0) return raw.trim();
+  const run = hay.slice(best).match(/^[A-Z0-9()./-]+/);
+  return (run ? run[0] : hay.slice(best)).replace(/[\s-]+$/, '');
+}
 
 /** Every select row that contributes a code, in model-number order. */
 function codedRows(master: DecodificationMaster) {
@@ -89,11 +113,13 @@ export function decodeModelNo(
     itemCode: null,
     segments: [],
     missing: [],
+    values: {},
+    components: [],
     reason: '',
   };
   if (!raw) return { ...empty, reason: 'Enter a decodification number.' };
 
-  const needle = norm(raw);
+  const needle = norm(extractModelNo(raw, groups));
   // Longest prefix wins, so a family whose prefix extends another still
   // resolves to the more specific one.
   const group =
@@ -192,6 +218,10 @@ export function decodeModelNo(
     ? `${group.name}: ${segments.length - unknown} of ${segments.length} segments recognised, ${unknown} not in this datasheet.`
     : `${group.name}: all ${segments.length} segments recognised.`;
 
+  const values: Record<string, { optionCode: string }> = {};
+  for (const s of segments)
+    if (s.kind === 'option' && s.rowKey) values[s.rowKey] = { optionCode: s.code };
+
   return {
     ok: unknown === 0 && segments.length > 0,
     input: raw,
@@ -200,6 +230,10 @@ export function decodeModelNo(
     itemCode,
     segments,
     missing,
+    values,
+    components: segments
+      .filter((s) => s.kind === 'component')
+      .map((s) => ({ code: s.code, quantity: 1, values: {} as Record<string, never> })),
     reason,
   };
 }

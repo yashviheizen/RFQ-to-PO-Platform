@@ -237,7 +237,7 @@ export function DecodificationPanel({
                                     {sr.kind === 'select' ? (
                                       <select
                                         disabled={readOnly}
-                                        className="input h-7 text-sm"
+                                        className="input h-7 py-0 text-sm"
                                         value={picked.values[sr.key]?.optionCode ?? ''}
                                         onChange={(e) =>
                                           setComponentValue(o.code, sr.key, {
@@ -255,7 +255,7 @@ export function DecodificationPanel({
                                     ) : (
                                       <input
                                         disabled={readOnly}
-                                        className="input h-7 text-sm"
+                                        className="input h-7 py-0 text-sm"
                                         value={picked.values[sr.key]?.text ?? ''}
                                         onChange={(e) =>
                                           setComponentValue(o.code, sr.key, { text: e.target.value })
@@ -284,7 +284,7 @@ export function DecodificationPanel({
                   {row.control === 'boolean' ? (
                     <select
                       disabled={readOnly}
-                      className="input h-8 text-sm"
+                      className="input h-8 py-0 text-sm"
                       value={value.values[row.key]?.text ?? ''}
                       onChange={(e) => setValue(row.key, { text: e.target.value })}
                     >
@@ -295,7 +295,7 @@ export function DecodificationPanel({
                   ) : (
                     <input
                       disabled={readOnly}
-                      className="input h-8 text-sm"
+                      className="input h-8 py-0 text-sm"
                       value={value.values[row.key]?.text ?? ''}
                       onChange={(e) => setValue(row.key, { text: e.target.value })}
                     />
@@ -321,7 +321,7 @@ export function DecodificationPanel({
                   </span>
                   <select
                     disabled={readOnly || pinned}
-                    className="input h-8 text-sm"
+                    className="input h-8 py-0 text-sm"
                     value={value.values[row.key]?.optionCode ?? ''}
                     onChange={(e) => setValue(row.key, { optionCode: e.target.value, text: '' })}
                   >
