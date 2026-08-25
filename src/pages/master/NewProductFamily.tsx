@@ -405,7 +405,7 @@ export function NewProductFamily({
                     <td className="px-2 py-1.5">
                       {boundOptions ? (
                         <select
-                          className="input h-8 py-0"
+                          className="input h-8"
                           value={r.variantValue}
                           onChange={(e) => patchRow(r.id, { variantValue: e.target.value })}
                         >
@@ -418,7 +418,7 @@ export function NewProductFamily({
                         </select>
                       ) : (
                         <input
-                          className="input h-8 py-0"
+                          className="input h-8"
                           placeholder={axis.kind === 'size' ? 'DN50' : '0 to 50 Bar'}
                           value={r.variantValue}
                           onChange={(e) => patchRow(r.id, { variantValue: e.target.value })}
@@ -427,7 +427,7 @@ export function NewProductFamily({
                     </td>
                     <td className="px-2 py-1.5">
                       <input
-                        className="input h-8 py-0"
+                        className="input h-8"
                         placeholder={
                           r.variantValue
                             ? `${name || 'Family'} ${r.variantValue}`

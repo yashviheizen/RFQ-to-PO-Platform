@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Copy, Droplet, RotateCcw, Search, X } from 'lucide-react';
-import { Button, Modal, StatusBadge } from '@/components/ui';
+import { Button } from './Button';
+import { Modal } from './Modal';
+import { StatusBadge } from './StatusBadge';
 import { useApp } from '@/context/AppContext';
 import { decodeModelNo, suitabilityFlags, TRAIT_LABEL } from '@/lib/decoder';
 import { composeModelNo } from '@/lib/itemCoding';
@@ -34,10 +36,23 @@ function codedRows(master: DecodificationMaster) {
  * is a dropdown, so changing a material rewrites the number in place. Reading
  * and building are the same screen because they are the same question.
  */
-export function DecodeModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function DecodeModal({
+  open,
+  onClose,
+  initial,
+}: {
+  open: boolean;
+  onClose: () => void;
+  /** Opened from a line that already has a number: start on it. */
+  initial?: string;
+}) {
   const { itemGroups, decodificationMasters, itemCodes, quotations, salesOrders } = useApp();
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(initial ?? '');
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (open) setInput(initial ?? '');
+  }, [open, initial]);
 
   const result = useMemo(
     () => decodeModelNo(input, itemGroups, decodificationMasters, itemCodes),
@@ -168,7 +183,7 @@ export function DecodeModal({ open, onClose }: { open: boolean; onClose: () => v
                 Start from a family
               </div>
               <select
-                className="input h-9 py-0 text-sm"
+                className="input h-9 text-sm"
                 value=""
                 onChange={(e) => {
                   const g = familiesWithMaster.find((x) => x.id === e.target.value);
@@ -278,7 +293,7 @@ export function DecodeModal({ open, onClose }: { open: boolean; onClose: () => v
                     </div>
                     <div>
                       <select
-                        className="input h-8 py-0 text-sm"
+                        className="input h-8 text-sm"
                         value={picked}
                         onChange={(e) => setSegment(row.key, e.target.value)}
                       >

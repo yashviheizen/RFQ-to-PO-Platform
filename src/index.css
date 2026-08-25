@@ -65,6 +65,20 @@
   .input {
     @apply block w-full rounded-lg border border-surface-200 bg-white px-2.5 py-2 text-[12px] text-surface-800 placeholder:text-surface-400 shadow-sm transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:bg-surface-50 disabled:text-surface-400;
   }
+  /* `.input`'s py-2 is sized for its natural ~36px height. Pinning a shorter
+     height without reducing the padding leaves a content box smaller than the
+     line, so the control clips the value it is showing — worst at h-7, which
+     gave 10px of box to 14px text. Scale the padding with the height instead
+     of dropping it, so a short control still has breathing room. */
+  .input.h-7 {
+    @apply py-0.5;
+  }
+  .input.h-8 {
+    @apply py-1;
+  }
+  .input.h-9 {
+    @apply py-1.5;
+  }
   .input-error {
     @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/20;
   }

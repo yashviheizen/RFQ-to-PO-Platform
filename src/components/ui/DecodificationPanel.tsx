@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type {
   ComponentOption,
   DecodificationMaster,
@@ -6,7 +7,7 @@ import type {
   LineDecodification,
   SpecValue,
 } from '@/types';
-import { AlertTriangle, Droplet, Lock } from 'lucide-react';
+import { AlertTriangle, Droplet, Lock, ScanSearch } from 'lucide-react';
 import {
   activeRules,
   applyRulesOnChange,
@@ -19,6 +20,7 @@ import {
 import { suitabilityFlags, wettedParts } from '@/lib/decoder';
 import { classNames } from '@/lib/format';
 import { Button } from './Button';
+import { DecodeModal } from './DecodeModal';
 
 /**
  * The decodification menu on a quotation / sales-order line. Renders the
@@ -54,6 +56,7 @@ export function DecodificationPanel({
     .map(([rowKey, v]) => ({ rowKey, optionCode: v.optionCode as string }));
   const wetted = wettedParts(master, chosen);
   const risks = suitabilityFlags(master, chosen);
+  const [decoding, setDecoding] = useState(false);
   const setValue = (key: string, patch: SpecValue) => {
     const merged = { ...value.values, [key]: { ...value.values[key], ...patch } };
     // A change can drive another field's default (cage MOC decides scale MOC).
@@ -91,13 +94,29 @@ export function DecodificationPanel({
   return (
     <div className="space-y-4">
       <div className="rounded-lg bg-surface-50 px-3 py-2">
-        <span className="text-[11px] uppercase tracking-wide text-surface-500">
-          Decodification No.
-        </span>
+        <div className="flex items-start justify-between gap-2">
+          <span className="text-[11px] uppercase tracking-wide text-surface-500">
+            Decodification No.
+          </span>
+          <button
+            type="button"
+            title="Read this number back part by part"
+            onClick={() => setDecoding(true)}
+            className="-mt-0.5 inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-surface-500 hover:bg-surface-200 hover:text-surface-800"
+          >
+            <ScanSearch className="h-3.5 w-3.5" /> Explain
+          </button>
+        </div>
         <div className="break-all font-mono text-sm text-surface-800">
           {value.composedModelNo}
         </div>
       </div>
+
+      <DecodeModal
+        open={decoding}
+        initial={value.composedModelNo}
+        onClose={() => setDecoding(false)}
+      />
 
       {isStale(value, master) && (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm">
@@ -237,7 +256,7 @@ export function DecodificationPanel({
                                     {sr.kind === 'select' ? (
                                       <select
                                         disabled={readOnly}
-                                        className="input h-7 py-0 text-sm"
+                                        className="input h-7 text-sm"
                                         value={picked.values[sr.key]?.optionCode ?? ''}
                                         onChange={(e) =>
                                           setComponentValue(o.code, sr.key, {
@@ -255,7 +274,7 @@ export function DecodificationPanel({
                                     ) : (
                                       <input
                                         disabled={readOnly}
-                                        className="input h-7 py-0 text-sm"
+                                        className="input h-7 text-sm"
                                         value={picked.values[sr.key]?.text ?? ''}
                                         onChange={(e) =>
                                           setComponentValue(o.code, sr.key, { text: e.target.value })
@@ -284,7 +303,7 @@ export function DecodificationPanel({
                   {row.control === 'boolean' ? (
                     <select
                       disabled={readOnly}
-                      className="input h-8 py-0 text-sm"
+                      className="input h-8 text-sm"
                       value={value.values[row.key]?.text ?? ''}
                       onChange={(e) => setValue(row.key, { text: e.target.value })}
                     >
@@ -295,7 +314,7 @@ export function DecodificationPanel({
                   ) : (
                     <input
                       disabled={readOnly}
-                      className="input h-8 py-0 text-sm"
+                      className="input h-8 text-sm"
                       value={value.values[row.key]?.text ?? ''}
                       onChange={(e) => setValue(row.key, { text: e.target.value })}
                     />
@@ -321,7 +340,7 @@ export function DecodificationPanel({
                   </span>
                   <select
                     disabled={readOnly || pinned}
-                    className="input h-8 py-0 text-sm"
+                    className="input h-8 text-sm"
                     value={value.values[row.key]?.optionCode ?? ''}
                     onChange={(e) => setValue(row.key, { optionCode: e.target.value, text: '' })}
                   >

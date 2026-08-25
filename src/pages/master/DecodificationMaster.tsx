@@ -11,6 +11,7 @@ import {
   FilterSelect,
   Pagination,
   Modal,
+  DecodeModal,
   type Column,
   type FilterChip,
 } from '@/components/ui';
@@ -20,7 +21,6 @@ import { classNames, downloadCSV } from '@/lib/format';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import { IconBtn } from './ItemMaster';
 import { DecodificationEditor } from './DecodificationEditor';
-import { DecodeModal } from './DecodeModal';
 import { TRAIT_LABEL } from '@/lib/decoder';
 import { blankMaster, cloneMasterForGroup, templateCandidates } from '@/lib/masterTemplates';
 import { NewProductFamily } from './NewProductFamily';
