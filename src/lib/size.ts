@@ -7,18 +7,44 @@ import type { ItemCode, ItemGroup, SizeStandard } from '@/types';
 // an orifice plate match its flange assembly without relying on both sheets
 // having typed the size identically.
 
-/** Nominal bore for common thread sizes, in millimetres. */
+/**
+ * Nominal bore for inch-denominated sizes, in millimetres — threads at the
+ * small end, pipe sizes above them. Both spellings of the fractional sizes are
+ * listed: sheets write 1 1/2" and 1.5" for the same size, and reading the
+ * second as a bare 1 would call it 25 mm instead of 40.
+ *
+ * The larger sizes earn their place: an enquiry saying 6" is asking for the
+ * 150 NB plate, and with the table stopping at 4" it matched nothing at all.
+ */
 const THREAD_MM: Record<string, number> = {
   '1/4': 8,
+  '0.25': 8,
   '3/8': 10,
+  '0.375': 10,
   '1/2': 15,
+  '0.5': 15,
   '3/4': 20,
+  '0.75': 20,
   '1': 25,
   '1 1/4': 32,
+  '1.25': 32,
   '1 1/2': 40,
+  '1.5': 40,
   '2': 50,
+  '2 1/2': 65,
+  '2.5': 65,
   '3': 80,
   '4': 100,
+  '5': 125,
+  '6': 150,
+  '8': 200,
+  '10': 250,
+  '12': 300,
+  '14': 350,
+  '16': 400,
+  '18': 450,
+  '20': 500,
+  '24': 600,
 };
 
 export interface ParsedSize {
@@ -38,10 +64,12 @@ export function parseSize(raw: string): ParsedSize {
   const nb = s.match(/^(\d+(?:\.\d+)?)\s*NB\b/);
   if (nb) return { standard: 'NB', nominalMm: Number(nb[1]), label };
 
-  // Threads: 1/2" NPT, 1 1/2" BSP, 3/4"
+  // Threads: 1/2" NPT, 1 1/2" BSP, 3/4", 1.5", 2 INCH
   // Longest form first — a bare \d+ would otherwise swallow the '1' of '1/2'.
-  const thread = s.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+)\s*"?\s*(NPT|BSP|BSPT)?/);
-  if (thread && /["']|NPT|BSP/.test(s)) {
+  // A bare "IN" is deliberately NOT accepted: "600 MM IN LENGTH" is a tube, and
+  // reading its 600 as a bore would let a level gauge match a pipe.
+  const thread = s.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+\.\d+|\d+)\s*(?:"|''|INCH(?:ES)?)?\s*(NPT|BSP|BSPT)?/);
+  if (thread && /["']|NPT|BSP|INCH/.test(s)) {
     const key = thread[1].trim().replace(/\s+/g, ' ');
     const mm = THREAD_MM[key];
     return { standard: 'THREAD', nominalMm: mm, label };

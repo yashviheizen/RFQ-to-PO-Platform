@@ -24,3 +24,4 @@ export { ItemLineEditor } from './ItemLineEditor';
 export { SectionCard, DescList, Tabs, InfoRow } from './misc';
 export { DecodificationPanel } from './DecodificationPanel';
 export { DecodeModal } from './DecodeModal';
+export { ModelNo } from './ModelNo';

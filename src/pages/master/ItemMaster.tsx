@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Plus, Pencil, Eye, Download, Power, Sparkles, Search } from 'lucide-react';
+import { ChevronDown, ChevronRight, Plus, Pencil, Eye, Download, Power, Sparkles, ScanSearch, Search } from 'lucide-react';
 import { PageHeader } from '@/layout/PageHeader';
 import {
   Button,
@@ -16,6 +16,8 @@ import {
   Toggle,
   ConfirmDialog,
   DescList,
+  DecodeModal,
+  ModelNo,
   type Column,
   type FilterChip,
 } from '@/components/ui';
@@ -31,6 +33,7 @@ import {
   resolveItemCode,
   variantOptions,
 } from '@/lib/itemCoding';
+import { itemModelNo, varyingSegments } from '@/lib/decodification';
 import { classNames, downloadCSV, formatINR } from '@/lib/format';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import { NewProductFamily } from './NewProductFamily';
@@ -41,6 +44,8 @@ import { FamilyOverview } from './FamilyOverview';
 interface ItemCodeDraft {
   itemGroupId: string;
   variantValue: string;
+  /** Option groups this code standardises differently from the datasheet. */
+  defaults: Record<string, string>;
   goodsType: GoodsType;
   name: string;
   hsnCode: string;
@@ -52,6 +57,7 @@ interface ItemCodeDraft {
 const emptyDraft = (): ItemCodeDraft => ({
   itemGroupId: '',
   variantValue: '',
+  defaults: {},
   goodsType: 'finished',
   name: '',
   hsnCode: '',
@@ -83,6 +89,27 @@ export default function ItemMaster() {
   );
   const groupName = (id: string) => groupById.get(id)?.name ?? '—';
 
+  /**
+   * The decodification number every released code carries at its datasheet
+   * defaults, plus which segments its own family varies on. Computed once for
+   * the whole catalogue rather than per row.
+   */
+  const decoded = useMemo(() => {
+    const byItem = new Map<string, string>();
+    const byGroup = new Map<string, string[]>();
+    for (const c of itemCodes) {
+      const g = groupById.get(c.itemGroupId);
+      const m = masterById.get(c.decodificationMasterId);
+      if (!g || !m) continue;
+      const no = itemModelNo(g, m, c);
+      byItem.set(c.id, no);
+      byGroup.set(c.itemGroupId, [...(byGroup.get(c.itemGroupId) ?? []), no]);
+    }
+    const varying = new Map<string, Set<number>>();
+    for (const [gid, nos] of byGroup) varying.set(gid, varyingSegments(nos));
+    return { byItem, varying };
+  }, [itemCodes, groupById, masterById]);
+
   // Invariant R2: only groups with an active master can release a code.
   const releasableGroups = useMemo(
     () => itemGroups.filter((g) => canReleaseItemCode(g, decodificationMasters).ok),
@@ -97,6 +124,7 @@ export default function ItemMaster() {
 
   const [editing, setEditing] = useState<ItemCode | null>(null);
   const [viewing, setViewing] = useState<ItemCode | null>(null);
+  const [decoding, setDecoding] = useState<string | null>(null);
   const [confirmItem, setConfirmItem] = useState<ItemCode | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
@@ -140,11 +168,11 @@ export default function ItemMaster() {
       if (goods && it.goodsType !== goods) return false;
       if (status === 'active' && !it.active) return false;
       if (status === 'inactive' && it.active) return false;
-      if (s && !`${it.code} ${it.name} ${it.hsnCode} ${it.variantValue}`.toLowerCase().includes(s))
+      if (s && !`${it.code} ${it.name} ${it.hsnCode} ${it.variantValue} ${decoded.byItem.get(it.id) ?? ''}`.toLowerCase().includes(s))
         return false;
       return true;
     });
-  }, [itemCodes, search, groupId, status, goods]);
+  }, [itemCodes, search, groupId, status, goods, decoded]);
 
   const { page, pageSize, setPage, setPageSize, pageRows, total } = usePaginated(filtered);
 
@@ -182,13 +210,14 @@ export default function ItemMaster() {
   };
 
   const exportCSV = () => {
-    const header = ['Item Code', 'Item Name', 'Item Group', 'Variant', 'Axis', 'Goods Type', 'HSN Code', 'Unit', 'Unit Price', 'Status'];
+    const header = ['Item Code', 'Item Name', 'Item Group', 'Variant', 'Axis', 'Decodification No.', 'Goods Type', 'HSN Code', 'Unit', 'Unit Price', 'Status'];
     const rows = filtered.map((it) => [
       it.code,
       it.name,
       groupName(it.itemGroupId),
       it.variantValue,
       groupById.get(it.itemGroupId)?.variantAxis.label ?? '',
+      decoded.byItem.get(it.id) ?? '',
       it.goodsType === 'finished' ? 'Finished' : 'Semi-finished',
       it.hsnCode,
       it.unit,
@@ -272,13 +301,19 @@ export default function ItemMaster() {
     {
       key: 'actions',
       header: 'Actions',
-      width: '108px',
+      width: '134px',
       align: 'right',
       sticky: 'right',
       render: (r) => (
         <div className="flex items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
           <IconBtn title="View" onClick={() => setViewing(r)}>
             <Eye className="h-4 w-4" />
+          </IconBtn>
+          <IconBtn
+            title="Break down this decodification"
+            onClick={() => setDecoding(decoded.byItem.get(r.id) ?? '')}
+          >
+            <ScanSearch className="h-4 w-4" />
           </IconBtn>
           {can('item_master', 'edit') && (
             <IconBtn title="Edit" onClick={() => openEdit(r)}>
@@ -419,6 +454,12 @@ export default function ItemMaster() {
         )}
       </div>
 
+      <DecodeModal
+        open={decoding !== null}
+        initial={decoding ?? ''}
+        onClose={() => setDecoding(null)}
+      />
+
       {/* View modal */}
       <Modal open={!!viewing} onClose={() => setViewing(null)} title={viewing?.name} subtitle={viewing?.code} size="lg">
         {viewing && (
@@ -429,6 +470,17 @@ export default function ItemMaster() {
               {
                 label: groupById.get(viewing.itemGroupId)?.variantAxis.label ?? 'Variant',
                 value: viewing.variantValue,
+              },
+              {
+                label: 'Decodification No.',
+                value: decoded.byItem.get(viewing.id) ? (
+                  <ModelNo
+                    value={decoded.byItem.get(viewing.id) as string}
+                    varying={decoded.varying.get(viewing.itemGroupId)}
+                  />
+                ) : (
+                  '—'
+                ),
               },
               { label: 'HSN Code', value: viewing.hsnCode },
               { label: 'Unit', value: viewing.unit },
@@ -554,16 +606,44 @@ function ItemFormModal({
   const [errors, setErrors] = useState<Record<string, string>>({});
   // The name follows the group and the variant until someone edits it.
   const [nameEdited, setNameEdited] = useState(false);
+  const [showConfig, setShowConfig] = useState(false);
+
+  /**
+   * Coded option groups this code may standardise differently. The axis is
+   * excluded: that one is settled by the variant, not by configuration.
+   *
+   * Declared here, above the early return, because hooks have to run on every
+   * render — the group it reads is resolved from form state, which is already
+   * available at this point.
+   */
+  const configurableRows = useMemo(() => {
+    const group = (isNew ? groups : allGroups).find((g) => g.id === form.itemGroupId) ?? null;
+    const master = group
+      ? masters.find((m) => m.id === group.decodificationMasterId) ?? null
+      : null;
+    if (!master) return [];
+    const axisKey = group?.variantAxis.masterKey;
+    return master.blocks
+      .flatMap((b) => b.rows)
+      .filter((r) => r.kind === 'select' && r.codePosition !== undefined && r.key !== axisKey)
+      .sort((a, b) =>
+        a.kind === 'select' && b.kind === 'select'
+          ? (a.codePosition ?? 0) - (b.codePosition ?? 0)
+          : 0
+      );
+  }, [form.itemGroupId, isNew, groups, allGroups, masters]);
 
   useEffect(() => {
     if (!open) return;
     setErrors({});
     setNameEdited(!!editing);
+    setShowConfig(!!editing?.defaults && Object.keys(editing.defaults).length > 0);
     setForm(
       editing
         ? {
             itemGroupId: editing.itemGroupId,
             variantValue: editing.variantValue,
+            defaults: { ...(editing.defaults ?? {}) },
             goodsType: editing.goodsType,
             name: editing.name,
             hsnCode: editing.hsnCode,
@@ -591,6 +671,16 @@ function ItemFormModal({
       : '—'
     : editing?.code ?? '—';
 
+  const overrideCount = Object.keys(form.defaults).length;
+
+  const setDefault = (key: string, optionCode: string) =>
+    setForm((f) => {
+      const next = { ...f.defaults };
+      if (optionCode) next[key] = optionCode;
+      else delete next[key];
+      return { ...f, defaults: next };
+    });
+
   const axis = selectedGroup?.variantAxis ?? null;
   // A group bound to a coded option group releases codes from the datasheet's
   // own values; an unbound axis is typed.
@@ -615,6 +705,7 @@ function ItemFormModal({
         ...f,
         itemGroupId: id,
         variantValue: '',
+        defaults: {},
         name: nameEdited || !g ? f.name : '',
       };
     });
@@ -643,6 +734,7 @@ function ItemFormModal({
           itemGroupId: form.itemGroupId,
           decodificationMasterId: selectedGroup.decodificationMasterId,
           variantValue: form.variantValue.trim(),
+          defaults: Object.keys(form.defaults).length ? form.defaults : undefined,
           goodsType: form.goodsType,
           name: form.name.trim(),
           hsnCode: form.hsnCode,
@@ -658,6 +750,7 @@ function ItemFormModal({
     const updated: ItemCode = {
       ...editing,
       variantValue: form.variantValue.trim(),
+      defaults: Object.keys(form.defaults).length ? form.defaults : undefined,
       goodsType: form.goodsType,
       name: form.name.trim(),
       hsnCode: form.hsnCode,
@@ -786,6 +879,80 @@ function ItemFormModal({
                 : `Composed from the group name and ${(axis?.label ?? 'variant').toLowerCase()}.`
             }
           />
+          {selectedGroup && configurableRows.length > 0 && (
+            <div className="sm:col-span-2">
+              <button
+                type="button"
+                onClick={() => setShowConfig((v) => !v)}
+                className="flex w-full items-center justify-between rounded-lg border border-surface-200 bg-surface-50 px-3 py-2 text-left hover:bg-surface-100"
+              >
+                <span>
+                  <span className="text-sm font-medium text-surface-800">
+                    Standard configuration
+                  </span>
+                  <span className="ml-2 text-xs text-surface-500">
+                    {overrideCount
+                      ? `${overrideCount} differ${overrideCount === 1 ? 's' : ''} from the datasheet`
+                      : 'Follows the datasheet defaults'}
+                  </span>
+                </span>
+                {showConfig ? (
+                  <ChevronDown className="h-4 w-4 text-surface-400" />
+                ) : (
+                  <ChevronRight className="h-4 w-4 text-surface-400" />
+                )}
+              </button>
+
+              {showConfig && (
+                <div className="mt-2 space-y-2 rounded-lg border border-surface-200 p-3">
+                  <p className="text-xs text-surface-500">
+                    What this code is built to when nothing else is stated on a line. Leave a
+                    group on the datasheet default unless this code is genuinely standardised
+                    on something else.
+                  </p>
+                  {configurableRows.map((row) =>
+                    row.kind === 'select' ? (
+                      <div
+                        key={row.id}
+                        className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] items-center gap-3"
+                      >
+                        <span className="truncate text-[13px] text-surface-700" title={row.label}>
+                          {row.label}
+                        </span>
+                        <select
+                          className="input h-8 text-sm"
+                          value={form.defaults[row.key] ?? ''}
+                          onChange={(e) => setDefault(row.key, e.target.value)}
+                        >
+                          <option value="">
+                            Datasheet default
+                            {row.options.find((o) => o.isDefault)
+                              ? ` — ${row.options.find((o) => o.isDefault)?.label}`
+                              : ' — none'}
+                          </option>
+                          {row.options.map((o) => (
+                            <option key={o.code} value={o.code}>
+                              {o.code} — {o.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ) : null
+                  )}
+                  {overrideCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setForm((f) => ({ ...f, defaults: {} }))}
+                      className="text-xs text-surface-500 underline hover:text-surface-800"
+                    >
+                      Reset all to the datasheet
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           <SelectField
             label="HSN Code"
             required

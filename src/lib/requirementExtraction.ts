@@ -1,6 +1,25 @@
-import type { InboxEmail, LineItem, Quotation, SalesOrder } from '@/types';
-import { ITEM_CODES } from '@/data/itemCodes';
+import type {
+  DecodificationMaster,
+  InboxEmail,
+  ItemCode,
+  ItemGroup,
+  LineDecodification,
+  LineItem,
+  Quotation,
+  SalesOrder,
+} from '@/types';
 import { inquiryIdOfEmail } from '@/lib/inquiry';
+import type { LineMatch } from '@/lib/itemMatch';
+import { matchLineToItem } from '@/lib/itemMatch';
+import { applyRulesOnChange, initLineDecodification } from '@/lib/decodification';
+import { composeModelNo } from '@/lib/itemCoding';
+import {
+  PART_FIELDS,
+  masterCoveredFields,
+  masterFieldSeed,
+  masterSelectionFor,
+  subsumedFields,
+} from '@/lib/masterDatasheet';
 import type { Domain } from '@/lib/requirementFields';
 import { FIELD_BY_KEY, FIELD_SPECS, REQUIRED_FIELDS, fieldLabel, missingKeysOf, validateFields } from '@/lib/requirementFields';
 
@@ -26,17 +45,53 @@ import { FIELD_BY_KEY, FIELD_SPECS, REQUIRED_FIELDS, fieldLabel, missingKeysOf, 
 // email as `requirementEdits` / `requirementConfirmed` and are layered on top
 // here. That keeps the derivation pure while letting a saved datasheet move the
 // card, the missing count and the overall accuracy with it.
+//
+// Every line is also read against the ITEM MASTER (lib/itemMatch): which
+// released item code the customer's wording names, what that code's
+// decodification number is at the build being quoted, and what the family is
+// actually offered in. That coupling is what makes a line quotable rather than
+// merely understood — it is where the price, the model number and the option
+// list come from, and it is why nothing in the construction half of the
+// datasheet is invented once a line resolves to a code. A human's own item pick
+// and option choices live on the email as `requirementItemMatch` /
+// `requirementOptions` and are layered the same way.
 // ---------------------------------------------------------------------------
 
 export type RequirementStatus = 'confirmed' | 'needs_review' | 'error';
+
+/** The Item Master, as the extraction reads an enquiry against it. */
+export interface MasterCatalog {
+  groups: ItemGroup[];
+  /** Already narrowed to what a document may quote — see quotableItems(). */
+  codes: ItemCode[];
+  masters: DecodificationMaster[];
+}
 
 export interface RequirementItem {
   id: string;
   lineNo: number;
   /** Item Master name where the line resolves, else the enquiry's own wording. */
   name: string;
+  /** The enquiry's own wording, always — what the customer actually wrote. */
+  sourceName: string;
   /** Flowtech item code when the line matches the catalogue. */
   code: string;
+  /** How the line reads against the Item Master, with the runners-up. */
+  match: LineMatch;
+  /** A human picked this item code themselves — the match is settled. */
+  matchedByUser: boolean;
+  /** Released item code id, '' when the line resolves to no code. */
+  itemId: string;
+  itemGroupId: string;
+  /** Catalogue list price of the matched code, for the quotation seed. */
+  unitPrice: number | null;
+  /**
+   * The line configured against its family's decodification master. Null when
+   * the line matches no item code — there is nothing to configure.
+   */
+  decodification: LineDecodification | null;
+  /** The composed decodification number, '' when unmatched. */
+  modelNo: string;
   /** Instrument tag number, or a tag range when the line covers several units. */
   tag: string;
   /** Service / application the tag sits on. */
@@ -58,6 +113,13 @@ export interface RequirementItem {
    * correction can be seen as a divergence from what the customer actually sent.
    */
   sourceFields: Record<string, string>;
+  /**
+   * What the matched family is offered as by default — our standard build,
+   * read off its decodification master. These are not gaps: the enquiry not
+   * naming a wetted material means it accepts the standard one, and the
+   * drawer says so rather than showing the field as unstated.
+   */
+  standardFields: Record<string, string>;
   /** Required field keys the enquiry never stated. */
   missingKeys: string[];
   /** Those keys as datasheet labels — the gap before this line can be quoted. */
@@ -83,6 +145,10 @@ export interface RequirementExtraction {
   needsReview: number;
   errors: number;
   missingTotal: number;
+  /** Lines that resolve to a released item code — the quotable ones. */
+  matched: number;
+  /** Lines with no item code: no price, no decodification, nothing to quote. */
+  unmatched: number;
 }
 
 // What a tagged line actually sits on. Kept domain-separate: an instrument tag
@@ -212,6 +278,19 @@ function pick<T>(pool: T[], seed: number): T {
   return pool[Math.abs(seed) % pool.length];
 }
 
+/**
+ * Only the entries a reading actually asserts. An empty value is the ABSENCE of
+ * a reading, so it must never be merged over one that has something to say.
+ */
+function stated(fields: Record<string, string>, drop: string[] = []): Record<string, string> {
+  const out: Record<string, string> = {};
+  const skip = new Set(drop);
+  for (const [key, value] of Object.entries(fields)) {
+    if (!skip.has(key) && value.trim()) out[key] = value;
+  }
+  return out;
+}
+
 /** "40 Nos" / "6" / "2 Sets" → quantity + unit. Null quantity = unreadable. */
 function parseQuantity(raw: string): { quantity: number | null; unit: string } {
   const m = raw.trim().match(/^([\d,.]+)\s*(.*)$/);
@@ -229,14 +308,78 @@ function splitRow(email: InboxEmail, key: string): string[] {
     .filter(Boolean);
 }
 
-/** The catalogue entry a line's wording refers to, when it refers to one. */
-function matchItem(name: string) {
-  const n = name.toLowerCase();
-  return (
-    ITEM_CODES.find((it) => it.name.toLowerCase() === n) ??
-    ITEM_CODES.find((it) => n.includes(it.name.toLowerCase()) || it.name.toLowerCase().includes(n)) ??
-    null
-  );
+/**
+ * The line as the Item Master reads it, with a human's own pick honoured over
+ * the automatic match. Picking an item code is a statement of fact about what
+ * is being quoted, so it is never re-derived away.
+ */
+function resolveMatch(
+  wording: string,
+  catalog: MasterCatalog,
+  chosenItemId: string | undefined
+): { match: LineMatch; matchedByUser: boolean } {
+  const match = matchLineToItem(wording, catalog.groups, catalog.codes, catalog.masters);
+  if (!chosenItemId) return { match, matchedByUser: false };
+
+  const item = catalog.codes.find((c) => c.id === chosenItemId);
+  if (!item) return { match, matchedByUser: false };
+  const group = catalog.groups.find((g) => g.id === item.itemGroupId) ?? null;
+  return {
+    matchedByUser: true,
+    match: {
+      ...match,
+      item,
+      group,
+      master: catalog.masters.find((m) => m.id === group?.decodificationMasterId) ?? null,
+      quality: 'exact',
+      score: 100,
+      reason: `Item code set by hand — ${item.code} · ${item.name}.`,
+      // The automatic candidates stay available: changing the pick again should
+      // not mean re-deriving the list from a wording that never named it.
+      suggestions: match.suggestions.filter((s) => s.item.id !== item.id),
+    },
+  };
+}
+
+/**
+ * The line configured against its family's datasheet: the master's defaults,
+ * then the item code's own standard configuration, then the human's datasheet
+ * corrections pushed back onto the option groups they answer, then any option
+ * group the human set directly in the breakdown.
+ *
+ * The order is the order of authority. A correction typed into the shared
+ * datasheet ("wetted parts: SS 316L") has to move the decodification number, or
+ * the quotation would go out describing a build nobody agreed to; an option set
+ * directly in the breakdown is the most specific statement of all and wins.
+ */
+function configureLine(
+  group: ItemGroup,
+  master: DecodificationMaster,
+  item: ItemCode,
+  datasheetEdits: Record<string, string> | undefined,
+  optionEdits: Record<string, string> | undefined
+): LineDecodification {
+  let line = initLineDecodification(group, master, item);
+  let values = line.values;
+
+  // The rules run off the change, then the change is re-asserted: a conditional
+  // default must not overwrite the very selection that triggered it.
+  const push = (rowKey: string, optionCode: string) => {
+    const ruled = applyRulesOnChange(master, { ...values, [rowKey]: { optionCode } }, rowKey).values;
+    values = { ...ruled, [rowKey]: { optionCode } };
+  };
+
+  for (const [fieldKey, value] of Object.entries(datasheetEdits ?? {})) {
+    if (!value.trim()) continue;
+    const hit = masterSelectionFor(master, fieldKey, value);
+    if (hit) push(hit.rowKey, hit.optionCode);
+  }
+  for (const [rowKey, optionCode] of Object.entries(optionEdits ?? {})) {
+    if (optionCode) push(rowKey, optionCode);
+  }
+
+  line = { ...line, values };
+  return { ...line, composedModelNo: composeModelNo(group, master, values, line.components) };
 }
 
 // ---------------------------------------------------------------------------
@@ -343,7 +486,9 @@ const SIZES = ['25 NB', '40 NB', '50 NB', '80 NB', '100 NB', '150 NB', '200 NB']
 function seedFields(
   seed: number,
   domain: Domain,
-  base: { name: string; tag: string; service: string; instrumentType: string; quantity: number | null }
+  base: { name: string; tag: string; service: string; instrumentType: string; quantity: number | null },
+  /** Field keys the item master answers — never invented, never blanked here. */
+  masterBacked: Set<string>
 ): Record<string, string> {
   const isSteam = /steam/i.test(base.service);
   const isGas = /nitrogen|air|gas/i.test(base.service);
@@ -424,6 +569,11 @@ function seedFields(
   // Nothing that cannot apply to this kind of line is ever presented as read.
   for (const key of NOT_APPLICABLE[domain]) fields[key] = '';
 
+  // Whatever the item master answers is not the AI's to invent. A metal tube
+  // rotameter is offered in SS 304 / SS 316 / SS 316L, and guessing Hastelloy
+  // here would put a material in the datasheet that the family is not built in.
+  for (const key of masterBacked) fields[key] = '';
+
   // Enquiries are written by people: alongside the required fields they skip,
   // plenty of optional detail is simply never mentioned. Blanking a stable slice
   // of it keeps the datasheet honestly incomplete — and editable.
@@ -468,12 +618,15 @@ function sourceLines(email: InboxEmail, quotations: Quotation[], salesOrders: Sa
 export function requirementExtraction(
   email: InboxEmail,
   quotations: Quotation[],
-  salesOrders: SalesOrder[]
+  salesOrders: SalesOrder[],
+  catalog: MasterCatalog
 ): RequirementExtraction | null {
   const lines = sourceLines(email, quotations, salesOrders);
   if (!lines.length) return null;
 
   const edits = email.requirementEdits ?? {};
+  const picks = email.requirementItemMatch ?? {};
+  const optionEdits = email.requirementOptions ?? {};
   const confirmedIds = new Set(email.requirementConfirmed ?? []);
 
   // The enquiry's own weak spots drag the whole reading down: every extraction
@@ -484,12 +637,10 @@ export function requirementExtraction(
   const items: RequirementItem[] = [];
   lines.forEach((line, i) => {
     const lineSeed = hash(`${email.id}#${i}#${line.name}`);
-    const match = matchItem(line.name);
     const { quantity, unit } = parseQuantity(line.quantityRaw);
     // Item codes no longer carry a trade category — domainOf falls back to
     // reading the line's own wording, which is what unmatched lines need anyway.
     const domain = domainOf(line.name, '');
-    const name = match?.name ?? line.name;
 
     // How an instrument enquiry is actually written: a handful of instruments
     // are listed tag by tag, each with its own datasheet, while a large count —
@@ -510,7 +661,23 @@ export function requirementExtraction(
       const id = `${email.id}-req-${items.length + 1}`;
       const { tag, service } = tagAndService(line.name, domain, lineSeed, span, perTag ? k : 0);
       const lineQuantity = perTag ? 1 : quantity;
-      const instrumentType = pick(MODELS[domain], seed >> 2);
+
+      // --- The Item Master half of the line ---------------------------------
+      const { match, matchedByUser } = resolveMatch(line.name, catalog, picks[id]);
+      const name = match.item?.name ?? line.name;
+      // A matched line is configured against its own family's datasheet; only an
+      // unmatched one still needs a model invented for it.
+      const decodification =
+        match.item && match.group && match.master
+          ? configureLine(match.group, match.master, match.item, edits[id], optionEdits[id])
+          : null;
+      const standardFields = stated(
+        match.master && decodification ? masterFieldSeed(match.master, decodification.values) : {},
+        NOT_APPLICABLE[domain]
+      );
+      const instrumentType = match.group
+        ? [match.group.name, match.item?.variantValue].filter(Boolean).join(' · ')
+        : pick(MODELS[domain], seed >> 2);
 
       // How well the AI read THIS line, before anyone touched it.
       const rawConfidence = clamp(base - 26 + (seed % 34), 35, 99);
@@ -528,11 +695,29 @@ export function requirementExtraction(
           ? 2
           : 3;
 
-      const seeded = seedFields(seed, domain, { name, tag, service, instrumentType, quantity: lineQuantity });
+      // What this family's datasheet owns — including the fields it codes but
+      // ships no default for, which are still not the AI's to invent.
+      const covered = masterCoveredFields(match.master);
+      // A part the family does not have cannot be specified: no electrode row
+      // means no electrodes, and offering a material for one is fiction. Nor
+      // can a field the family already answers elsewhere be restated — an
+      // invented flange rating beside a coded "ASA 150 # RF" is a contradiction.
+      const absentParts = match.item
+        ? [...PART_FIELDS.filter((k) => !covered.has(k)), ...subsumedFields(match.master)]
+        : [];
+      const seeded = seedFields(
+        seed,
+        domain,
+        { name, tag, service, instrumentType, quantity: lineQuantity },
+        new Set([...covered, ...absentParts])
+      );
       // Rotate the required pool rather than sampling it, so the fields blanked
       // are always distinct and the count on the card matches the list under it.
-      const pool = REQUIRED_FIELDS[domain];
-      const from = seed % pool.length;
+      // Fields the family already answers are skipped: leaving one out would
+      // invent a gap the catalogue has already closed.
+      const answered = new Set([...Object.keys(standardFields), ...absentParts]);
+      const pool = REQUIRED_FIELDS[domain].filter((key) => !answered.has(key));
+      const from = pool.length ? seed % pool.length : 0;
       for (const key of [...pool.slice(from), ...pool.slice(0, from)].slice(0, seededMissing)) {
         seeded[key] = '';
       }
@@ -553,8 +738,10 @@ export function requirementExtraction(
         }
       }
 
+      // Three readings, in order of authority: what the family is offered as,
+      // what this enquiry actually stated, and what a human has since corrected.
       const edit = edits[id];
-      const fields = edit ? { ...seeded, ...edit } : seeded;
+      const fields = { ...seeded, ...standardFields, ...stated(seeded), ...(edit ?? {}) };
       const edited = Boolean(edit);
       const confirmedByUser = confirmedIds.has(id);
 
@@ -598,7 +785,15 @@ export function requirementExtraction(
         id,
         lineNo: items.length + 1,
         name,
-        code: match?.code ?? '',
+        sourceName: line.name,
+        code: match.item?.code ?? '',
+        match,
+        matchedByUser,
+        itemId: match.item?.id ?? '',
+        itemGroupId: match.group?.id ?? '',
+        unitPrice: match.item?.unitPrice ?? null,
+        decodification,
+        modelNo: decodification?.composedModelNo ?? '',
         tag: fields.tag || tag,
         service: fields.service || service,
         domain,
@@ -609,6 +804,7 @@ export function requirementExtraction(
         confidence,
         fields,
         sourceFields: seeded,
+        standardFields,
         missingKeys,
         missingFields: missingKeys.map((key) => fieldLabel(FIELD_BY_KEY[key], domain)),
         invalid,
@@ -632,5 +828,7 @@ export function requirementExtraction(
     needsReview,
     errors,
     missingTotal: items.reduce((s, it) => s + it.missingKeys.length, 0),
+    matched: items.filter((it) => it.itemId).length,
+    unmatched: items.filter((it) => !it.itemId).length,
   };
 }

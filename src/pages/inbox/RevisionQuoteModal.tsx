@@ -5,7 +5,8 @@ import type { InboxEmail, LineItem, Quotation, RequestedChange } from '@/types';
 import { Button, Modal, SelectField, TextAreaField, TextField } from '@/components/ui';
 import { DocumentLetterhead } from '@/components/DocumentLetterhead';
 import { useApp } from '@/context/AppContext';
-import { ITEM_CODES } from '@/data/itemCodes';
+import { useMasterCatalog } from '@/lib/useMasterCatalog';
+import { catalogueDecodification } from '@/pages/inbox/QuotationBuilderModal';
 import { officeName } from '@/data/offices';
 import { emailSignature } from '@/lib/brand';
 import { classNames, computeTotals, formatINR, lineTotal } from '@/lib/format';
@@ -68,6 +69,7 @@ export function RevisionQuoteModal({
   onClose: () => void;
 }) {
   const { updateQuotation, updateEmail, addToast, can, currentUser } = useApp();
+  const catalog = useMasterCatalog();
 
   const canEdit = can('quotations', 'edit');
   const changes = email.requestedChanges ?? [];
@@ -112,7 +114,7 @@ export function RevisionQuoteModal({
   const removeLine = (id: string) => setItems((rows) => rows.filter((it) => it.id !== id));
 
   const addLine = () => {
-    const src = ITEM_CODES.find((it) => it.id === addId);
+    const src = catalog.codes.find((it) => it.id === addId);
     if (!src) return;
     setItems((rows) => [
       ...rows,
@@ -127,6 +129,9 @@ export function RevisionQuoteModal({
         unitPrice: src.unitPrice,
         discountPct: 0,
         taxPct,
+        // A line added by hand carries the same configured build as one the
+        // enquiry produced — its family's standard, at a real model number.
+        ...catalogueDecodification(src.id, catalog),
       },
     ]);
     setAddId('');
@@ -387,7 +392,7 @@ export function RevisionQuoteModal({
                     aria-label="Select catalogue item to add"
                   >
                     <option value="">Add catalogue item…</option>
-                    {ITEM_CODES.filter((it) => it.active).map((it) => (
+                    {catalog.codes.map((it) => (
                       <option key={it.id} value={it.id}>
                         {it.code} · {it.name}
                       </option>

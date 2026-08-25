@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { AlertTriangle, CheckCircle2, ChevronRight, Columns2, Columns3, ListChecks, OctagonAlert, Tag } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronRight, Columns2, Columns3, ListChecks, OctagonAlert, Package, PackageSearch, Tag } from 'lucide-react';
 import type { InboxEmail } from '@/types';
 import type { RequirementItem, RequirementStatus } from '@/lib/requirementExtraction';
 import { requirementExtraction } from '@/lib/requirementExtraction';
+import { MATCH_QUALITY_LABEL } from '@/lib/itemMatch';
+import { useMasterCatalog } from '@/lib/useMasterCatalog';
 import { RequirementDetailDrawer } from '@/pages/inbox/RequirementDetailDrawer';
 import { RequirementMatrixModal } from '@/pages/inbox/RequirementMatrixModal';
 import { RequirementCompareModal } from '@/pages/inbox/RequirementCompareModal';
 import { StatusBadge } from '@/components/ui';
-import { classNames } from '@/lib/format';
+import { classNames, formatINR } from '@/lib/format';
 import { useApp } from '@/context/AppContext';
 import type { BadgeTone } from '@/lib/labels';
 
@@ -85,6 +87,7 @@ function confidenceClass(confidence: number): string {
 
 export function RequirementExtractionPanel({ email }: { email: InboxEmail }) {
   const { quotations, salesOrders } = useApp();
+  const catalog = useMasterCatalog();
   const [activeId, setActiveId] = useState<string | null>(null);
   // The comparison matrix. Held separately from `activeId` because the drawer
   // opens ON TOP of the matrix: correcting a line found by comparison should
@@ -95,7 +98,7 @@ export function RequirementExtractionPanel({ email }: { email: InboxEmail }) {
   // mounted underneath, so Back hands the review straight back to it.
   const [compareOpen, setCompareOpen] = useState(false);
 
-  const extraction = requirementExtraction(email, quotations, salesOrders);
+  const extraction = requirementExtraction(email, quotations, salesOrders, catalog);
   // Looked up rather than held: the open line is re-derived on every render, so
   // a datasheet saved in the drawer is reflected by the drawer itself as well as
   // by the card behind it.
@@ -186,6 +189,20 @@ export function RequirementExtractionPanel({ email }: { email: InboxEmail }) {
             <span className={extraction.missingTotal ? 'text-amber-700' : undefined}>
               {extraction.missingTotal} missing {extraction.missingTotal === 1 ? 'field' : 'fields'}
             </span>
+          </p>
+          {/* An unmapped line has no item code, so no price and no
+              decodification number — a separate failure from an incomplete
+              datasheet, and the one that stops a quotation dead. */}
+          <p className="mt-1 flex items-center gap-1.5 text-[11px] text-surface-600">
+            <Package className="h-3 w-3 flex-none text-surface-400" />
+            <span className={extraction.unmatched ? 'font-semibold text-amber-700' : undefined}>
+              {extraction.matched} of {extraction.items.length} mapped to the item master
+            </span>
+            {extraction.unmatched > 0 && (
+              <span className="text-surface-500">
+                · {extraction.unmatched} {extraction.unmatched === 1 ? 'line needs' : 'lines need'} an item code
+              </span>
+            )}
           </p>
         </div>
       </div>
@@ -318,7 +335,34 @@ function RequirementCard({
         <ChevronRight className="h-3.5 w-3.5 flex-none text-surface-300 transition group-hover:translate-x-0.5 group-hover:text-surface-500" />
       </div>
 
-      {/* 2 — tag / application. A confirmed line carries its numbers here too,
+      {/* 2 — the Item Master line. What this is quoted AS, and at what number.
+          A line that resolves to no item code has no price and nothing an ERP
+          can receive, so it says so here rather than only inside the drawer. */}
+      {item.itemId ? (
+        <p className="mt-1 flex items-center gap-1.5 text-[11px] leading-4">
+          <Package className="h-3 w-3 flex-none text-surface-400" />
+          <span className="flex-none rounded bg-surface-100 px-1 font-mono text-[10px] font-semibold text-surface-700">
+            {item.code}
+          </span>
+          <span className="min-w-0 flex-1 truncate font-mono text-[10px] text-surface-400" title={item.modelNo}>
+            {item.modelNo}
+          </span>
+          {item.unitPrice !== null && (
+            <span className="flex-none tabular-nums text-surface-500">{formatINR(item.unitPrice)}</span>
+          )}
+        </p>
+      ) : (
+        <p className="mt-1 flex items-center gap-1.5 text-[11px] leading-4 text-amber-700">
+          <PackageSearch className="h-3 w-3 flex-none" />
+          <span className="min-w-0 truncate font-medium">
+            {MATCH_QUALITY_LABEL[item.match.quality]}
+            {item.match.suggestions.length > 0 &&
+              ` — ${item.match.suggestions.length} suggestion${item.match.suggestions.length === 1 ? '' : 's'}`}
+          </span>
+        </p>
+      )}
+
+      {/* 3 — tag / application. A confirmed line carries its numbers here too,
           which is the whole of its remaining story. */}
       <p className="mt-1 flex items-center gap-1.5 text-[11px] leading-4 text-surface-500">
         <Tag className="h-3 w-3 flex-none" />
@@ -337,7 +381,7 @@ function RequirementCard({
 
       {!collapsed && (
         <>
-          {/* 3 — quantity, confidence, how much is still unstated */}
+          {/* 4 — quantity, confidence, how much is still unstated */}
           <div className="mt-1 flex flex-wrap items-center gap-x-3 text-[11px] leading-4">
             {qty}
             {confidence}
@@ -346,7 +390,7 @@ function RequirementCard({
             </span>
           </div>
 
-          {/* 4 — which fields, by name: the actual work the card is asking for */}
+          {/* 5 — which fields, by name: the actual work the card is asking for */}
           {item.errorNote && (
             <p className="mt-1 flex items-start gap-1 text-[11px] leading-4 text-rose-700" title={item.errorNote}>
               <OctagonAlert className="mt-px h-3 w-3 flex-none" />

@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { AlertTriangle, CircleAlert, Tag } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, CircleAlert, Package, Tag } from 'lucide-react';
 import type { InboxEmail } from '@/types';
 import type { RequirementItem } from '@/lib/requirementExtraction';
 import type { Domain, FieldSpec } from '@/lib/requirementFields';
@@ -13,6 +13,13 @@ import {
 import { Button, Drawer, SectionCard, StatusBadge } from '@/components/ui';
 import { classNames } from '@/lib/format';
 import { useApp } from '@/context/AppContext';
+import { RequirementItemPanel } from '@/pages/inbox/RequirementItemPanel';
+import {
+  PART_FIELDS,
+  masterCoveredFields,
+  masterFieldOptions,
+  subsumedFields,
+} from '@/lib/masterDatasheet';
 
 /**
  * Single Line-item Detail — the datasheet behind one extracted enquiry line.
@@ -46,6 +53,35 @@ export function RequirementDetailDrawer({
   const [draft, setDraft] = useState<Record<string, string>>(item.fields);
 
   const set = (key: string, value: string) => setDraft((d) => ({ ...d, [key]: value }));
+
+  // Mapping the line to a different item code, or changing one of its option
+  // groups, re-derives what the family is offered as — and the datasheet has to
+  // follow, or it would keep describing the build that was replaced. Only the
+  // fields the user has NOT touched are re-seeded: half-typed work is theirs.
+  //
+  // The dirty set is computed HERE and not inside a setDraft updater: React runs
+  // an updater during the next render, by which point the baseline it would
+  // compare against has already moved on and every field reads as hand-edited.
+  const derived = `${item.itemId}|${item.modelNo}`;
+  const lastDerived = useRef(derived);
+  useEffect(() => {
+    if (lastDerived.current === derived) return;
+    lastDerived.current = derived;
+    const next = { ...item.fields };
+    for (const key of Object.keys({ ...baseline, ...draft })) {
+      if ((baseline[key] ?? '') !== (draft[key] ?? '')) next[key] = draft[key] ?? '';
+    }
+    setDraft(next);
+    setBaseline(item.fields);
+  }, [derived, item.fields, baseline, draft]);
+
+  // A part the matched family does not have — and a field it already states
+  // through another one — cannot be specified separately on this line.
+  const covered = useMemo(() => masterCoveredFields(item.match.master), [item.match.master]);
+  const subsumed = useMemo(() => new Set(subsumedFields(item.match.master)), [item.match.master]);
+  const absent = (key: string) =>
+    Boolean(item.itemId) &&
+    ((PART_FIELDS.includes(key) && !covered.has(key)) || subsumed.has(key));
 
   // Validated live, so a corrected value stops being red as it is typed rather
   // than only once it is saved.
@@ -149,6 +185,10 @@ export function RequirementDetailDrawer({
           </p>
         )}
 
+        {/* The Item Master half of the line comes first: which catalogue item is
+            being quoted decides what the rest of this datasheet can even say. */}
+        <RequirementItemPanel email={email} item={item} />
+
         {REQUIREMENT_SECTIONS.map((section) => {
           const grouped = section.fields.filter((f) => f.group);
           const plain = section.fields.filter((f) => !f.group);
@@ -165,6 +205,14 @@ export function RequirementDetailDrawer({
                     unit={unitOf(spec, draft)}
                     missing={missingKeys.has(spec.key)}
                     error={invalid[spec.key]}
+                    // Where the family has an opinion, it is the only opinion:
+                    // offering Hastelloy on a rotameter that is built in three
+                    // stainless grades would produce a quotation we cannot make.
+                    masterOptions={masterFieldOptions(item.match.master, spec.key)}
+                    standard={item.standardFields[spec.key]}
+                    stated={Boolean((item.sourceFields[spec.key] ?? '').trim())}
+                    notApplicable={absent(spec.key)}
+                    familyName={item.match.group?.name}
                     onChange={(v) => set(spec.key, v)}
                   />
                 ))}
@@ -246,6 +294,11 @@ function DatasheetField({
   unit,
   missing,
   error,
+  masterOptions,
+  standard,
+  stated,
+  notApplicable,
+  familyName,
   onChange,
 }: {
   spec: FieldSpec;
@@ -254,14 +307,38 @@ function DatasheetField({
   unit: string;
   missing: boolean;
   error?: string;
+  /** What the matched family is actually offered in, when it constrains this. */
+  masterOptions?: string[] | null;
+  /** The family's standard build for this field. */
+  standard?: string;
+  /** The enquiry itself stated a value here. */
+  stated?: boolean;
+  /** The matched family has no such part — nothing can be specified. */
+  notApplicable?: boolean;
+  familyName?: string;
   onChange: (v: string) => void;
 }) {
   const label = fieldLabel(spec, domain);
+  // Standing on the family's default is not the same as the customer having
+  // said so, and the difference is worth a quotation: the second is a
+  // commitment, the first is an assumption nobody has confirmed.
+  const fromStandard = !stated && !!standard && value === standard;
   const tone = error
     ? 'border-rose-400 bg-rose-50/70 focus:border-rose-500 focus:ring-rose-500/20'
     : missing
     ? 'border-amber-300 bg-amber-50/70 focus:border-amber-500 focus:ring-amber-500/20'
     : '';
+
+  if (notApplicable) {
+    return (
+      <div className={classNames(spec.wide && 'sm:col-span-2 xl:col-span-3')}>
+        <p className="truncate text-[11px] font-medium leading-4 text-surface-400">{label}</p>
+        <p className="mt-1 truncate rounded-lg border border-dashed border-surface-200 bg-surface-50 px-2.5 py-1.5 text-[12px] text-surface-400">
+          Not applicable{familyName ? ` to a ${familyName.toLowerCase()}` : ''}
+        </p>
+      </div>
+    );
+  }
 
   // A standalone datasheet flag still reads as a flag, not as a text box.
   if (spec.kind === 'toggle') {
@@ -280,20 +357,25 @@ function DatasheetField({
       </label>
       <div className="relative mt-1">
         {spec.kind === 'select' ? (
-          <select
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            className={classNames('input appearance-none pr-7', tone)}
-          >
-            <option value="">Not stated</option>
-            {fieldOptions(spec, domain).map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
-            {/* An edited value the option list does not carry still has to show. */}
-            {value && !fieldOptions(spec, domain).includes(value) && <option value={value}>{value}</option>}
-          </select>
+          (() => {
+            const options = masterOptions ?? fieldOptions(spec, domain);
+            return (
+              <select
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+                className={classNames('input appearance-none pr-7', tone)}
+              >
+                <option value="">Not stated</option>
+                {options.map((o) => (
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
+                ))}
+                {/* An edited value the option list does not carry still has to show. */}
+                {value && !options.includes(value) && <option value={value}>{value}</option>}
+              </select>
+            );
+          })()
         ) : (
           <input
             type="text"
@@ -317,6 +399,11 @@ function DatasheetField({
         </p>
       ) : missing ? (
         <p className="mt-1 text-[11px] text-amber-700">Not stated in the enquiry</p>
+      ) : fromStandard ? (
+        <p className="mt-1 flex items-center gap-1 text-[11px] text-surface-400">
+          <Package className="h-3 w-3 flex-none" />
+          Item master standard — not stated in the enquiry
+        </p>
       ) : null}
     </div>
   );

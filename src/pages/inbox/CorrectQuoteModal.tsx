@@ -4,7 +4,8 @@ import { AlertTriangle, Eye, Paperclip, Plus, Save, Trash2, Wand2, X } from 'luc
 import type { InboxEmail, LineItem, Quotation, SalesOrder } from '@/types';
 import { Button, Modal } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
-import { ITEM_CODES } from '@/data/itemCodes';
+import { useMasterCatalog } from '@/lib/useMasterCatalog';
+import { catalogueDecodification } from '@/pages/inbox/QuotationBuilderModal';
 import { officeName } from '@/data/offices';
 import { emailSignature } from '@/lib/brand';
 import { classNames, formatINR, lineTotal } from '@/lib/format';
@@ -47,6 +48,7 @@ export function CorrectQuoteModal({
   onClose: () => void;
 }) {
   const { updateQuotation, updateEmail, addToast, currentUser, can } = useApp();
+  const catalog = useMasterCatalog();
   const canEdit = can('quotations', 'edit');
 
   const [items, setItems] = useState<LineItem[]>(() => quote.items.map(clone));
@@ -93,7 +95,7 @@ export function CorrectQuoteModal({
     setItems((rows) => rows.map((it) => (it.id === id ? { ...it, ...patch } : it)));
   const removeLine = (id: string) => setItems((rows) => rows.filter((it) => it.id !== id));
   const addLine = () => {
-    const src = ITEM_CODES.find((it) => it.id === addId);
+    const src = catalog.codes.find((it) => it.id === addId);
     if (!src) return;
     setItems((rows) => [
       ...rows,
@@ -108,6 +110,9 @@ export function CorrectQuoteModal({
         unitPrice: src.unitPrice,
         discountPct: 0,
         taxPct: 18,
+        // A line added by hand carries the same configured build as one the
+        // enquiry produced — its family's standard, at a real model number.
+        ...catalogueDecodification(src.id, catalog),
       },
     ]);
     setAddId('');
@@ -337,7 +342,7 @@ export function CorrectQuoteModal({
                   aria-label="Select catalogue item to add"
                 >
                   <option value="">Add catalogue item…</option>
-                  {ITEM_CODES.filter((it) => it.active).map((it) => (
+                  {catalog.codes.map((it) => (
                     <option key={it.id} value={it.id}>
                       {it.code} · {it.name}
                     </option>

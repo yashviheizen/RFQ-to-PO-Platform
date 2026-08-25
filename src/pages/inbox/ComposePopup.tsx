@@ -15,7 +15,6 @@ import { Button, Modal } from '@/components/ui';
 import { DocumentLetterhead } from '@/components/DocumentLetterhead';
 import { SalesOrderDocument } from '@/components/sales-order/SalesOrderDocument';
 import { useApp } from '@/context/AppContext';
-import { ITEM_CODES } from '@/data/itemCodes';
 import { officeName } from '@/data/offices';
 import { emailSignature } from '@/lib/brand';
 import { classNames, computeTotals, formatINR, lineTotal } from '@/lib/format';
@@ -92,7 +91,7 @@ export function ComposePopup({
   poVerification?: boolean;
   onClose: () => void;
 }) {
-  const { updateEmail, updateQuotation, updateSalesOrder, addEmail, addToast, canInbox, currentUser, parties } =
+  const { updateEmail, updateQuotation, updateSalesOrder, addEmail, addToast, canInbox, currentUser, parties, itemCodes } =
     useApp();
 
   const canSend = canInbox('send');
@@ -815,7 +814,7 @@ export function ComposePopup({
               shippingAddress: snap.shippingAddress,
             }
           : salesOrder;
-        const resolved = resolveSalesOrder(soForDoc, { parties, catalog: ITEM_CODES });
+        const resolved = resolveSalesOrder(soForDoc, { parties, catalog: itemCodes });
         return (
           <Modal
             open={showPreview}

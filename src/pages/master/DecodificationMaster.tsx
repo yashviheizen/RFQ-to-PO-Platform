@@ -16,12 +16,14 @@ import {
   type FilterChip,
 } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
-import type { DecodificationMaster, SpecOption } from '@/types';
+import type { DecodificationMaster, ItemGroup, SpecOption } from '@/types';
 import { classNames, downloadCSV } from '@/lib/format';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import { IconBtn } from './ItemMaster';
 import { DecodificationEditor } from './DecodificationEditor';
 import { TRAIT_LABEL } from '@/lib/decoder';
+import { applyDefaults } from '@/lib/decodification';
+import { composeModelNo } from '@/lib/itemCoding';
 import { blankMaster, cloneMasterForGroup, templateCandidates } from '@/lib/masterTemplates';
 import { NewProductFamily } from './NewProductFamily';
 
@@ -50,7 +52,7 @@ export default function DecodificationMasterPage() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [viewingId, setViewingId] = useState<string | null>(null);
-  const [decoding, setDecoding] = useState(false);
+  const [decoding, setDecoding] = useState<string | null>(null);
   const [editing, setEditing] = useState<DecodificationMaster | null>(null);
   const [creatingFor, setCreatingFor] = useState<string>('');
   const [templateId, setTemplateId] = useState<string>('');
@@ -242,13 +244,22 @@ export default function DecodificationMasterPage() {
     {
       key: 'actions',
       header: 'Actions',
-      width: '92px',
+      width: '118px',
       align: 'right',
       sticky: 'right',
       render: (r) => (
         <div className="flex items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
           <IconBtn title="View" onClick={() => setViewingId(r.id)}>
             <Eye className="h-4 w-4" />
+          </IconBtn>
+          <IconBtn
+            title="Break down this family's decodification"
+            onClick={() => {
+              const g = groupById.get(r.itemGroupId);
+              if (g) setDecoding(composeModelNo(g, r, applyDefaults(r), []));
+            }}
+          >
+            <ScanSearch className="h-4 w-4" />
           </IconBtn>
           {can('decodification_master', 'edit') && (
             <IconBtn title="Edit" onClick={() => setEditing(r)}>
@@ -273,7 +284,7 @@ export default function DecodificationMasterPage() {
             <Button
               variant="secondary"
               leftIcon={<ScanSearch className="h-4 w-4" />}
-              onClick={() => setDecoding(true)}
+              onClick={() => setDecoding('')}
             >
               Decode a number
             </Button>
@@ -386,6 +397,8 @@ export default function DecodificationMasterPage() {
         subtitle={viewing ? `v${viewing.version} · ${groupById.get(viewing.itemGroupId)?.modelPrefix ?? ''}` : ''}
         size="xl"
       >
+        {viewing && <ModelNoPattern master={viewing} group={groupById.get(viewing.itemGroupId)} />}
+
         {viewing?.blocks.map((block) => (
           <div key={block.id} className="mb-6">
             {viewing.blocks.length > 1 && (
@@ -505,7 +518,11 @@ export default function DecodificationMasterPage() {
 
       <NewProductFamily open={wizard} onClose={() => setWizard(false)} />
 
-      <DecodeModal open={decoding} onClose={() => setDecoding(false)} />
+      <DecodeModal
+        open={decoding !== null}
+        initial={decoding ?? ''}
+        onClose={() => setDecoding(null)}
+      />
 
       <DecodificationEditor
         open={!!editing}
@@ -514,5 +531,91 @@ export default function DecodificationMasterPage() {
         onClose={() => setEditing(null)}
       />
     </>
+  );
+}
+
+/**
+ * The whole decodification number this family builds: the model prefix, then
+ * every option group that contributes a code, in position order. The option
+ * lists further down say what each position can hold; this says what the
+ * number is made of, which is the thing you cannot see by scrolling forty rows.
+ */
+function ModelNoPattern({
+  master,
+  group,
+}: {
+  master: DecodificationMaster;
+  group?: ItemGroup;
+}) {
+  const rows = master.blocks
+    .flatMap((b) => b.rows)
+    .flatMap((r) => (r.kind === 'select' && r.codePosition !== undefined ? [r] : []))
+    .sort((a, b) => (a.codePosition ?? 0) - (b.codePosition ?? 0));
+
+  const components = master.blocks
+    .flatMap((b) => b.rows)
+    .flatMap((r) => (r.kind === 'components' ? r.options.filter((o) => o.isDefault) : []));
+
+  if (!group) return null;
+  const head = group.modelPrefix.replace(/-+$/, '');
+  const example = composeModelNo(group, master, applyDefaults(master), []);
+
+  return (
+    <div className="mb-5 rounded-lg border border-surface-200">
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-surface-100 bg-surface-50 px-3 py-2">
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-surface-500">
+          Decodification number
+        </span>
+        <span className="text-[11px] text-surface-400">
+          {head} + {rows.length} position{rows.length === 1 ? '' : 's'}
+          {components.length > 0 && ` + ${components.length} standard component${components.length === 1 ? '' : 's'}`}
+        </span>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1 px-3 py-2.5">
+        <span className="rounded bg-surface-800 px-1.5 py-1 font-mono text-[11px] font-medium text-white">
+          {head}
+        </span>
+        {rows.map((row) =>
+          row.kind === 'select' ? (
+            <span key={row.id} className="flex items-center gap-1">
+              <span className="font-mono text-surface-300">-</span>
+              <span
+                title={`${row.options.length} options${row.contact ? ` · ${row.contact === 'wetted' ? 'wetted' : 'non-wetted'}` : ''}`}
+                className={classNames(
+                  'rounded border px-1.5 py-1 text-[11px]',
+                  row.contact === 'wetted'
+                    ? 'border-blue-200 bg-blue-50 text-blue-800'
+                    : 'border-surface-200 bg-white text-surface-600'
+                )}
+              >
+                <span className="mr-1 font-mono text-[10px] text-surface-400">
+                  {row.codePosition}
+                </span>
+                {row.label}
+              </span>
+            </span>
+          ) : null
+        )}
+        {components.map((c) => (
+          <span key={c.code} className="flex items-center gap-1">
+            <span className="font-mono text-surface-300">-</span>
+            <span
+              title="Supplied as standard"
+              className="rounded border border-amber-200 bg-amber-50 px-1.5 py-1 text-[11px] text-amber-800"
+            >
+              {c.label}
+            </span>
+          </span>
+        ))}
+      </div>
+
+      <div className="border-t border-surface-100 px-3 py-2">
+        <div className="mb-0.5 text-[10px] uppercase tracking-wide text-surface-400">
+          At datasheet defaults
+        </div>
+        <div className="break-all font-mono text-[12px] text-surface-700">{example}</div>
+      </div>
+    </div>
   );
 }
