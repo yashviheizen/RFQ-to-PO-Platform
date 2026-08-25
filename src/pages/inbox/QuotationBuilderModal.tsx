@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Eye, FileText, Paperclip, Plus, Save, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Eye, FileText, Paperclip, Plus, Save, Trash2, X } from 'lucide-react';
 import type { InboxEmail, LineItem, OutgoingDraft, Quotation } from '@/types';
 import type { MasterCatalog, RequirementExtraction, RequirementItem } from '@/lib/requirementExtraction';
 import { Button, Modal, SelectField, TextField } from '@/components/ui';
@@ -223,6 +223,22 @@ export function QuotationBuilderModal({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+          {/* A line the enquiry produced but the Item Master never claimed has
+              no code, no list price and no decodification number. It can still
+              be quoted — but at a rate somebody types, against a description
+              rather than a product, so it is named before the table not after. */}
+          {seededFromExtraction && (extraction?.unmatched ?? 0) > 0 && (
+            <p className="mb-2 flex items-start gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] leading-4 text-amber-800">
+              <AlertTriangle className="mt-px h-4 w-4 flex-none" />
+              <span>
+                {extraction?.unmatched} of {extraction?.items.length} enquiry{' '}
+                {extraction?.unmatched === 1 ? 'line maps' : 'lines map'} to no item code. Those
+                lines carry no catalogue price or decodification number — map them in the
+                extraction panel, or price them by hand below.
+              </span>
+            </p>
+          )}
+
           {/* Line items */}
           <section>
             <h3 className="mb-1.5 text-[14px] font-semibold text-surface-800">Quotation Items</h3>

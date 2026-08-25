@@ -16,6 +16,7 @@ import type { RequirementItem } from '@/lib/requirementExtraction';
 import { MATCH_QUALITY_LABEL, type MatchQuality } from '@/lib/itemMatch';
 import { codedRows } from '@/lib/masterDatasheet';
 import { initLineDecodification } from '@/lib/decodification';
+import { optionLabel } from '@/lib/itemCoding';
 import { suitabilityFlags, TRAIT_LABEL, wettedParts } from '@/lib/decoder';
 import { ModelNo } from '@/components/ui/ModelNo';
 import { SectionCard, StatusBadge } from '@/components/ui';
@@ -235,6 +236,7 @@ export function RequirementItemPanel({
         {picking && (
           <ItemPicker
             suggestions={match.suggestions}
+            totalCandidates={match.totalCandidates}
             catalog={catalog}
             search={search}
             onSearch={setSearch}
@@ -309,6 +311,7 @@ export function RequirementItemPanel({
                 label={row.label}
                 options={row.options}
                 wettedPart={row.contact === 'wetted'}
+                ambiguous={row.options.filter((o) => o.isDefault).length > 1}
                 value={decodification.values[row.key]?.optionCode ?? ''}
                 changed={
                   (decodification.values[row.key]?.optionCode ?? '') !==
@@ -347,6 +350,7 @@ function OptionRow({
   options,
   value,
   wettedPart,
+  ambiguous,
   changed,
   pinned,
   onChange,
@@ -356,6 +360,8 @@ function OptionRow({
   options: SpecOption[];
   value: string;
   wettedPart: boolean;
+  /** The family marks more than one option as standard — a real decision. */
+  ambiguous: boolean;
   changed: boolean;
   pinned: boolean;
   onChange: (code: string) => void;
@@ -377,13 +383,27 @@ function OptionRow({
             wet
           </span>
         )}
+        {/* The datasheet marks two options as standard here, so the one shown
+            was taken in list order, not decided. Saying so is the difference
+            between a default and a coin-flip nobody was told about. */}
+        {ambiguous && (
+          <span
+            title="This family marks more than one option as standard — confirm which applies before quoting"
+            className="flex-none rounded bg-amber-100 px-1 text-[9px] font-semibold uppercase text-amber-700"
+          >
+            pick
+          </span>
+        )}
       </span>
       {/* The variant axis is what the item code IS. Changing it here would mean
           quoting a different code under this one's name, so it is shown, not
           offered — the item picker above is the way to move it. */}
       {pinned ? (
         <span className="truncate rounded-lg bg-surface-100 px-2 py-1 text-[11px] font-medium text-surface-700">
-          {options.find((o) => o.code === value)?.label ?? '—'}
+          {(() => {
+            const opt = options.find((o) => o.code === value);
+            return opt ? optionLabel(opt) : '—';
+          })()}
         </span>
       ) : (
         <select
@@ -395,7 +415,7 @@ function OptionRow({
           <option value="">Not selected</option>
           {options.map((o) => (
             <option key={o.code} value={o.code}>
-              {o.label}
+              {optionLabel(o)}
             </option>
           ))}
         </select>
@@ -420,6 +440,7 @@ function OptionRow({
  */
 function ItemPicker({
   suggestions,
+  totalCandidates,
   catalog,
   search,
   onSearch,
@@ -427,6 +448,8 @@ function ItemPicker({
   onPick,
 }: {
   suggestions: RequirementItem['match']['suggestions'];
+  /** Candidates before the display cap — so the trim can be admitted. */
+  totalCandidates: number;
   catalog: ReturnType<typeof useMasterCatalog>;
   search: string;
   onSearch: (v: string) => void;
@@ -441,12 +464,14 @@ function ItemPicker({
       .slice(0, 12);
   }, [catalog.codes, q]);
 
+  const hidden = Math.max(0, totalCandidates - suggestions.length);
+
   return (
     <div className="mt-2.5 rounded-xl border border-surface-200 bg-surface-50/70 p-2">
       {!q && suggestions.length > 0 && (
         <>
           <p className="px-1 pb-1 text-[10px] font-semibold uppercase tracking-wide text-surface-400">
-            Suggested from the enquiry wording
+            Nearest to the enquiry wording
           </p>
           <div className="space-y-1">
             {suggestions.map((s) => (
@@ -465,13 +490,21 @@ function ItemPicker({
                   </span>
                   <span className="block truncate text-[10px] text-surface-500">{s.reason}</span>
                 </span>
-                <span className="flex-none text-[10px] font-semibold tabular-nums text-surface-400">
-                  {s.score}%
-                </span>
+                {/* What separates this row from the one above it. A score would
+                    read the same on every row of a same-family list and say
+                    nothing; "above the DN65 asked" is the reason to pick it. */}
+                {s.delta && (
+                  <span className="flex-none text-[10px] text-surface-400">{s.delta}</span>
+                )}
                 {s.item.id === currentId && <Check className="h-3.5 w-3.5 flex-none text-emerald-600" />}
               </button>
             ))}
           </div>
+          {hidden > 0 && (
+            <p className="px-1 pt-1 text-[10px] text-surface-400">
+              {hidden} further {hidden === 1 ? 'code' : 'codes'} not shown — search below.
+            </p>
+          )}
         </>
       )}
 

@@ -8,6 +8,23 @@ import type {
   SpecValue,
 } from '@/types';
 
+/**
+ * How an option reads when it has to stand on its own.
+ *
+ * A datasheet option's note is not a footnote — it is often the only thing that
+ * separates it from its neighbour. A rotameter's process connection standard
+ * lists "BSP" twice, male and female, distinguished purely by a note of "M" or
+ * "F"; a DP transmitter lists "5 MTR Capillary" three times for 1", 2" and 3"
+ * flanges. Printing the bare label puts two identical rows in a dropdown, makes
+ * the second unreachable by name, and lets a coin-flip decide which code lands
+ * in the decodification number. Anywhere an option is offered or looked up by
+ * what it says, it says this.
+ */
+export function optionLabel(option: { label: string; note?: string }): string {
+  const note = option.note?.trim();
+  return note ? `${option.label} (${note})` : option.label;
+}
+
 /** 'VTFM' + 14 -> 'VTFM-0014'. Zero-padded to 4 (invariant R3). */
 export function formatItemCode(prefix: string, sequence: number): string {
   return `${prefix}-${String(sequence).padStart(4, '0')}`;

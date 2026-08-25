@@ -1,4 +1,4 @@
-import { composeModelNo, variantOptionFor } from '@/lib/itemCoding';
+import { composeModelNo, optionLabel, variantOptionFor } from '@/lib/itemCoding';
 import type {
   ComponentOption,
   DecodificationMaster,
@@ -244,10 +244,9 @@ export function toItemTechnical(
               if (sub.kind !== 'field' && sub.kind !== 'select') return '';
               const v = picked.values[sub.key];
               if (!v) return '';
-              const text =
-                sub.kind === 'select'
-                  ? sub.options.find((so) => so.code === v.optionCode)?.label ?? v.text ?? ''
-                  : v.text ?? '';
+              const chosen =
+                sub.kind === 'select' ? sub.options.find((so) => so.code === v.optionCode) : null;
+              const text = chosen ? optionLabel(chosen) : v.text ?? '';
               return text.trim() ? `${sub.label}: ${text.trim()}` : '';
             })
             .filter(Boolean);
@@ -262,10 +261,9 @@ export function toItemTechnical(
       }
       const value = line.values[row.key];
       if (!value) continue;
-      const text =
-        row.kind === 'select'
-          ? row.options.find((o) => o.code === value.optionCode)?.label ?? value.text ?? ''
-          : value.text ?? '';
+      const picked =
+        row.kind === 'select' ? row.options.find((o) => o.code === value.optionCode) : null;
+      const text = picked ? optionLabel(picked) : value.text ?? '';
       if (!text.trim()) continue;
       const target = section.toUpperCase().includes('DOCUMENT') ? documents : specs;
       target.push({ id: nextId(), label: row.label, value: text });

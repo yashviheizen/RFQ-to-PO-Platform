@@ -18,6 +18,7 @@ import {
   masterCoveredFields,
   masterFieldSeed,
   masterSelectionFor,
+  subsumedFields,
 } from '@/lib/masterDatasheet';
 import type { Domain } from '@/lib/requirementFields';
 import { FIELD_BY_KEY, FIELD_SPECS, REQUIRED_FIELDS, fieldLabel, missingKeysOf, validateFields } from '@/lib/requirementFields';
@@ -698,8 +699,12 @@ export function requirementExtraction(
       // ships no default for, which are still not the AI's to invent.
       const covered = masterCoveredFields(match.master);
       // A part the family does not have cannot be specified: no electrode row
-      // means no electrodes, and offering a material for one is fiction.
-      const absentParts = match.item ? PART_FIELDS.filter((k) => !covered.has(k)) : [];
+      // means no electrodes, and offering a material for one is fiction. Nor
+      // can a field the family already answers elsewhere be restated — an
+      // invented flange rating beside a coded "ASA 150 # RF" is a contradiction.
+      const absentParts = match.item
+        ? [...PART_FIELDS.filter((k) => !covered.has(k)), ...subsumedFields(match.master)]
+        : [];
       const seeded = seedFields(
         seed,
         domain,

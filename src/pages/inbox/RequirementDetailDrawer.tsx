@@ -14,7 +14,12 @@ import { Button, Drawer, SectionCard, StatusBadge } from '@/components/ui';
 import { classNames } from '@/lib/format';
 import { useApp } from '@/context/AppContext';
 import { RequirementItemPanel } from '@/pages/inbox/RequirementItemPanel';
-import { PART_FIELDS, masterCoveredFields, masterFieldOptions } from '@/lib/masterDatasheet';
+import {
+  PART_FIELDS,
+  masterCoveredFields,
+  masterFieldOptions,
+  subsumedFields,
+} from '@/lib/masterDatasheet';
 
 /**
  * Single Line-item Detail — the datasheet behind one extracted enquiry line.
@@ -70,10 +75,13 @@ export function RequirementDetailDrawer({
     setBaseline(item.fields);
   }, [derived, item.fields, baseline, draft]);
 
-  // A part the matched family does not have cannot be specified on this line.
+  // A part the matched family does not have — and a field it already states
+  // through another one — cannot be specified separately on this line.
   const covered = useMemo(() => masterCoveredFields(item.match.master), [item.match.master]);
+  const subsumed = useMemo(() => new Set(subsumedFields(item.match.master)), [item.match.master]);
   const absent = (key: string) =>
-    Boolean(item.itemId) && PART_FIELDS.includes(key) && !covered.has(key);
+    Boolean(item.itemId) &&
+    ((PART_FIELDS.includes(key) && !covered.has(key)) || subsumed.has(key));
 
   // Validated live, so a corrected value stops being red as it is typed rather
   // than only once it is saved.

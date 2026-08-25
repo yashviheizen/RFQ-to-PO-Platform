@@ -8,9 +8,13 @@ import type { ItemCode, ItemGroup, SizeStandard } from '@/types';
 // having typed the size identically.
 
 /**
- * Nominal bore for common thread sizes, in millimetres. Both spellings of the
- * fractional sizes are listed: sheets write 1 1/2" and 1.5" for the same thread,
- * and reading the second as a bare 1 would size it at 25 mm instead of 40.
+ * Nominal bore for inch-denominated sizes, in millimetres — threads at the
+ * small end, pipe sizes above them. Both spellings of the fractional sizes are
+ * listed: sheets write 1 1/2" and 1.5" for the same size, and reading the
+ * second as a bare 1 would call it 25 mm instead of 40.
+ *
+ * The larger sizes earn their place: an enquiry saying 6" is asking for the
+ * 150 NB plate, and with the table stopping at 4" it matched nothing at all.
  */
 const THREAD_MM: Record<string, number> = {
   '1/4': 8,
@@ -27,8 +31,20 @@ const THREAD_MM: Record<string, number> = {
   '1 1/2': 40,
   '1.5': 40,
   '2': 50,
+  '2 1/2': 65,
+  '2.5': 65,
   '3': 80,
   '4': 100,
+  '5': 125,
+  '6': 150,
+  '8': 200,
+  '10': 250,
+  '12': 300,
+  '14': 350,
+  '16': 400,
+  '18': 450,
+  '20': 500,
+  '24': 600,
 };
 
 export interface ParsedSize {

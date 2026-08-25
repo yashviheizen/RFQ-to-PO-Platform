@@ -1,4 +1,5 @@
 import type { DecodificationMaster, SpecRow, SpecValue } from '@/types';
+import { optionLabel } from '@/lib/itemCoding';
 
 // ---------------------------------------------------------------------------
 // Reading the requirement datasheet through the item's own decodification master
@@ -93,7 +94,7 @@ export function masterFieldOptions(
   if (!master) return null;
   const row = masterRowFor(master, fieldKey);
   if (!row) return null;
-  const labels = row.options.filter((o) => !o.requiresText).map((o) => o.label);
+  const labels = row.options.filter((o) => !o.requiresText).map(optionLabel);
   return labels.length ? Array.from(new Set(labels)) : null;
 }
 
@@ -114,7 +115,7 @@ export function masterFieldSeed(
     if (!row) continue;
     const chosen = values[row.key]?.optionCode;
     const opt = row.options.find((o) => o.code === chosen);
-    if (opt) out[key] = opt.label;
+    if (opt) out[key] = optionLabel(opt);
   }
   return out;
 }
@@ -133,7 +134,7 @@ export function masterSelectionFor(
   const row = masterRowFor(master, fieldKey);
   if (!row) return null;
   const wanted = label.trim().toLowerCase();
-  const opt = row.options.find((o) => o.label.trim().toLowerCase() === wanted);
+  const opt = row.options.find((o) => optionLabel(o).trim().toLowerCase() === wanted);
   return opt ? { rowKey: row.key, optionCode: opt.code } : null;
 }
 
@@ -167,3 +168,24 @@ export const PART_FIELDS: string[] = [
   'linerMaterial',
   'flowTubeMoc',
 ];
+
+/**
+ * Fields already answered by another one the master DOES code, keyed by the
+ * field they are answered by.
+ *
+ * "ASA 150 # RF" is a flange standard AND its rating; printing a separately
+ * invented "Flange rating: PN25" beside it put two contradictory statements
+ * about the same flange on one datasheet. Eighteen of the thirty-two families
+ * code the standard and nothing else, so this is the common case, not an edge.
+ */
+const SUBSUMED_BY: Record<string, string> = {
+  connectionRating: 'connectionStandard',
+};
+
+/** Fields this family states through another field, and must not restate. */
+export function subsumedFields(master: DecodificationMaster | null): string[] {
+  if (!master) return [];
+  return Object.entries(SUBSUMED_BY)
+    .filter(([field, by]) => !masterRowFor(master, field) && !!masterRowFor(master, by))
+    .map(([field]) => field);
+}

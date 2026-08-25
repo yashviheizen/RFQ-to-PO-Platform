@@ -1,5 +1,5 @@
 import type { DecodificationMaster, ItemCode, ItemGroup } from '@/types';
-import { sameNominalSize } from '@/lib/size';
+import { parseSize, sameNominalSize } from '@/lib/size';
 
 // ---------------------------------------------------------------------------
 // Reading an enquiry line against the Item Master
@@ -34,6 +34,20 @@ export interface ItemSuggestion {
   score: number;
   /** Why this candidate is here — shown next to it in the picker. */
   reason: string;
+  /**
+   * How this variant differs from what was asked for, in the axis's own terms
+   * ("one size up", "0-15 MTRS vs 0-20m"). Empty when the axis carries no
+   * magnitude to compare — "Small / Medium / Large" has no nearer and further.
+   */
+  delta: string;
+}
+
+/** A candidate mid-scoring, before it is ranked and trimmed for display. */
+interface Candidate extends ItemSuggestion {
+  variantHit: number;
+  familyScore: number;
+  /** |ln(a/b)| between the magnitudes; null when either carries no number. */
+  distance: number | null;
 }
 
 export interface LineMatch {
@@ -46,8 +60,10 @@ export interface LineMatch {
   /** 0–100 — how much of the wording the match accounts for. */
   score: number;
   reason: string;
-  /** Other codes worth offering, best first, excluding `item`. */
+  /** Other codes worth offering, nearest first, excluding `item`. */
   suggestions: ItemSuggestion[];
+  /** How many candidates existed before `suggestions` was trimmed for display. */
+  totalCandidates: number;
 }
 
 const EMPTY: LineMatch = {
@@ -58,7 +74,18 @@ const EMPTY: LineMatch = {
   score: 0,
   reason: 'No product family in the Item Master matches this wording.',
   suggestions: [],
+  totalCandidates: 0,
 };
+
+/** How many candidates the picker shows before "and N more". */
+const SUGGESTION_LIMIT = 8;
+
+/**
+ * A family this far below the best still reads as the same product. Set tight:
+ * it exists so two families the wording names EQUALLY well can be separated by
+ * their variants, not so a loosely related family can outrank a named one.
+ */
+const FAMILY_TIE = 6;
 
 /** Words that describe the enquiry, not the product. */
 const NOISE = new Set([
@@ -156,10 +183,66 @@ function variantText(line: string, group: ItemGroup): string {
     .trim();
 }
 
+// --- Reading a variant value ------------------------------------------------
+// Catalogues and customers write the same quantity differently: "0-20 MTRS" and
+// "0-20m", "350 MM" and "350mm", "2 inch" and 2". Two jobs need that reconciled
+// — deciding whether a variant IS the one asked for, and ranking the ones that
+// are not by how near they come.
+
+/** Unit spellings collapsed to one token. Longest first: mm before m. */
+const UNIT_WORDS: [RegExp, string][] = [
+  [/\b(?:millimet(?:er|re)s?|mms?)\b/g, 'mm'],
+  [/\b(?:met(?:er|re)s?|mtrs?|m)\b/g, 'm'],
+  [/\b(?:inch(?:es)?|")/g, 'in'],
+  [/\bkgs?\/cm2?\b/g, 'kgcm2'],
+];
+
+/** A variant value reduced to what it actually says, spelling aside. */
+function canonical(value: string): string {
+  let s = value.trim().toLowerCase();
+  for (const [re, to] of UNIT_WORDS) s = s.replace(re, to);
+  return s.replace(/[^a-z0-9]/g, '');
+}
+
+/** Multipliers to a common base, so 1 MPa can be compared with 250 KPa. */
+const UNIT_SCALE: [RegExp, number][] = [
+  [/^mpa$/, 1e6],
+  [/^kpa$/, 1e3],
+  [/^pa$/, 1],
+  [/^bar$/, 1e5],
+  [/^kgcm2g?$/, 98066],
+  [/^mm$/, 0.001],
+  [/^m$/, 1],
+  [/^in$/, 0.0254],
+];
+
+/**
+ * How big a variant value is, on its own axis. Ranges take their top end, since
+ * that is what sizes an instrument: "0-20 MTRS" is a 20 metre probe, "10 KPa -
+ * 1 MPa" is a 1 MPa cell. Null when the value carries no number at all, which
+ * is the honest answer for "Small" or "Flanged".
+ */
+function magnitude(value: string): number | null {
+  let s = value.trim().toLowerCase();
+  for (const [re, to] of UNIT_WORDS) s = s.replace(re, to);
+  const parts = [...s.matchAll(/(\d+(?:\.\d+)?)\s*([a-z0-9/]*)/g)];
+  if (!parts.length) return null;
+  let best: number | null = null;
+  for (const [, num, rawUnit] of parts) {
+    const n = Number(num);
+    if (!Number.isFinite(n)) continue;
+    const scale = UNIT_SCALE.find(([re]) => re.test(rawUnit))?.[1] ?? 1;
+    const scaled = n * scale;
+    if (best === null || scaled > best) best = scaled;
+  }
+  return best;
+}
+
 /**
  * Does this released code's variant value answer the leftover wording? Size
  * axes compare by nominal bore so "100 NB" finds a code catalogued as DN100;
- * every other axis is a literal read, because "0 to 50 Bar" means what it says.
+ * every other axis is read literally once spelling is normalised, because
+ * "0 to 50 Bar" means what it says.
  */
 function variantScore(group: ItemGroup, code: ItemCode, rest: string): number {
   const v = code.variantValue.trim().toLowerCase();
@@ -169,12 +252,102 @@ function variantScore(group: ItemGroup, code: ItemCode, rest: string): number {
   if (r === v) return 100;
   if (group.variantAxis.kind === 'size' && sameNominalSize(code.variantValue, rest)) return 95;
   if (r.includes(v)) return 85;
-  // "10 kpa - 1 mpa" against "10 KPa - 1 MPa" once punctuation and spacing are
-  // stripped — the same value, typed differently.
-  const squash = (s: string) => s.replace(/[^a-z0-9]/g, '');
-  if (squash(r) === squash(v)) return 92;
-  if (squash(r).includes(squash(v))) return 80;
+  // "0-20m" against "0-20 MTRS" — the same range, typed the way a customer
+  // types it rather than the way the catalogue prints it.
+  const cr = canonical(r);
+  const cv = canonical(v);
+  if (cr === cv) return 92;
+  if (cr.includes(cv)) return 80;
   return 0;
+}
+
+/**
+ * How far a candidate sits from what the enquiry asked for, as a ratio of the
+ * two magnitudes. Null when either side carries no number — an axis of "Small /
+ * Medium / Large" has no near and far, and guessing one would rank the list on
+ * nothing.
+ */
+function variantDistance(group: ItemGroup, code: ItemCode, rest: string): number | null {
+  if (group.variantAxis.kind === 'size') {
+    const a = parseSize(code.variantValue).nominalMm;
+    const b = parseSize(rest).nominalMm;
+    if (a !== undefined && b !== undefined) return Math.abs(Math.log(a / b));
+  }
+  const a = magnitude(code.variantValue);
+  const b = magnitude(rest);
+  if (a === null || b === null || a <= 0 || b <= 0) return null;
+  return Math.abs(Math.log(a / b));
+}
+
+function candidateReason(group: ItemGroup, item: ItemCode, variantHit: number): string {
+  const axis = group.variantAxis.label.toLowerCase();
+  return variantHit
+    ? `${group.name} · ${axis} ${item.variantValue}`
+    : `${group.name} · ${axis}`;
+}
+
+/**
+ * How a candidate differs from what the enquiry asked for, said plainly. This
+ * replaces the percentage the picker used to print beside every row: on a list
+ * where each entry scored the same 70%, the number carried no information at
+ * all, while "one size up" is the whole reason to pick one row over another.
+ */
+function describeDelta(
+  group: ItemGroup,
+  item: ItemCode,
+  /** What the ENQUIRY asked for, read against the family it named. Candidates
+   *  from other families are compared with the same phrase, so the wording of a
+   *  runner-up's own leftover ("the radar 0-20m asked") never leaks in. */
+  asked: string,
+  variantHit: number
+): string {
+  if (!asked.trim()) return '';
+  if (variantHit >= 92) return 'as asked';
+  const size = group.variantAxis.kind === 'size';
+  const a = size ? parseSize(item.variantValue).nominalMm ?? null : magnitude(item.variantValue);
+  const b = size ? parseSize(asked).nominalMm ?? null : magnitude(asked);
+  if (a === null || b === null || a <= 0 || b <= 0) return '';
+  if (a === b) return 'as asked';
+  return `${a > b ? 'above' : 'below'} the ${asked.trim()} asked`;
+}
+
+/**
+ * Order the candidates the way someone chooses between them.
+ *
+ * The matched family leads as a block: a nearby size in the right family beats
+ * an exact one in the wrong family, and offering the wrong technology first is
+ * the mistake worth making hardest to make. Within it the nearest variant comes
+ * first, so an enquiry for a 0-12 m probe is offered 0-10 and 0-15 before 0-6.
+ *
+ * Everything after that block is every OTHER family interleaved by nearness
+ * rather than family by family. Grouping them by family instead buried the one
+ * row a "0-20 m" enquiry most needed — the only 0-20 m transmitter we make —
+ * under eight nearer-family variants that were all short of the range.
+ *
+ * Ranking happens BEFORE the display cap, so the cap can never hide the answer:
+ * an enquiry for 6" was previously offered six sizes in code order and the
+ * exact 150 NB fell off the end of the list.
+ */
+function rankSuggestions(candidates: Candidate[], preferredGroupId: string): ItemSuggestion[] {
+  const near = (a: Candidate, b: Candidate) => {
+    if (b.variantHit !== a.variantHit) return b.variantHit - a.variantHit;
+    if (a.distance !== null && b.distance !== null && a.distance !== b.distance) {
+      return a.distance - b.distance;
+    }
+    if ((a.distance === null) !== (b.distance === null)) return a.distance === null ? 1 : -1;
+    return 0;
+  };
+  const ordered = [...candidates].sort((a, b) => {
+    const own = Number(b.group.id === preferredGroupId) - Number(a.group.id === preferredGroupId);
+    if (own) return own;
+    const byNearness = near(a, b);
+    if (byNearness) return byNearness;
+    if (a.group.id !== b.group.id) return b.familyScore - a.familyScore;
+    return a.item.code.localeCompare(b.item.code);
+  });
+  return ordered
+    .slice(0, SUGGESTION_LIMIT)
+    .map(({ variantHit: _v, familyScore: _f, distance: _d, ...rest }) => rest);
 }
 
 /**
@@ -207,7 +380,10 @@ export function matchLineToItem(
   // what actually separates them.
   const top = families.filter((f) => f.score >= families[0].score - 20).slice(0, 4);
 
-  const scored: (ItemSuggestion & { variantHit: number })[] = [];
+  // What the enquiry asked for, read against the family it names most clearly.
+  const asked = variantText(text, families[0].group);
+
+  const scored: Candidate[] = [];
   for (const { group, score: fScore } of top) {
     const rest = variantText(text, group);
     for (const item of codes.filter((c) => c.itemGroupId === group.id)) {
@@ -215,27 +391,38 @@ export function matchLineToItem(
       // Family carries most of the weight: quoting the right family in the wrong
       // size is a correction, quoting the wrong family is a different product.
       const score = Math.round(fScore * 0.7 + variantHit * 0.3);
-      const reason = variantHit
-        ? `${group.name} · ${group.variantAxis.label} ${item.variantValue}`
-        : `${group.name} — other ${group.variantAxis.label.toLowerCase()}`;
-      scored.push({ item, group, score, reason, variantHit });
+      scored.push({
+        item,
+        group,
+        score,
+        reason: candidateReason(group, item, variantHit),
+        delta: describeDelta(group, item, asked, variantHit),
+        variantHit,
+        familyScore: fScore,
+        distance: variantDistance(group, item, rest),
+      });
     }
   }
-  scored.sort((a, b) => b.score - a.score || a.item.code.localeCompare(b.item.code));
-  const suggestions: ItemSuggestion[] = scored.map(({ variantHit: _hit, ...rest }) => rest);
 
-  // A code only wins when the leftover wording actually named its variant — and
-  // the winner is taken across every candidate family, not just the top-scoring
-  // one. "Pressure transmitter 0 to 50 Bar" names two families equally well; the
-  // one that actually catalogues that range is the answer.
-  const winner = scored.find((s) => s.variantHit > 0) ?? null;
+  // A code only wins when the leftover wording actually named its variant. The
+  // winner may come from a family other than the top-scoring one, but ONLY from
+  // one the wording names just as well: "Pressure transmitter 0 to 50 Bar" reads
+  // two families identically and the range settles it, whereas "Radar level
+  // transmitter 0-20m" names radar outright — a hydrostatic transmitter that
+  // happens to be built in that range is not what was asked for.
+  const eligible = scored.filter((s) => s.familyScore >= families[0].score - FAMILY_TIE);
+  const winner =
+    eligible
+      .filter((s) => s.variantHit > 0)
+      .sort((a, b) => b.variantHit - a.variantHit || b.score - a.score)[0] ?? null;
 
   if (!winner) {
     const best = families[0];
     const master = masters.find((m) => m.id === best.group.decodificationMasterId) ?? null;
     const rest = variantText(text, best.group);
-    const tied = families.filter((f) => f.score === best.score).length;
+    const tied = families.filter((f) => f.score >= best.score - FAMILY_TIE);
     const inGroup = scored.filter((s) => s.group.id === best.group.id).length;
+    const suggestions = rankSuggestions(scored, best.group.id);
     return {
       item: null,
       group: best.group,
@@ -244,18 +431,21 @@ export function matchLineToItem(
       score: Math.round(best.score * 0.7),
       reason: !inGroup
         ? `${best.group.name} matched, but it has no released item codes yet.`
-        : tied > 1
-        ? `${tied} product families read the same from this wording. No released code answers "${
+        : tied.length > 1
+        ? `${tied.length} product families read the same from this wording — ${tied
+            .map((f) => f.group.name)
+            .join(', ')}. None has a released code for "${
             rest || 'the stated variant'
-          }" — pick the family and variant below.`
+          }"; the nearest are below.`
         : `${best.group.name} matched, but no released code answers "${rest || 'the stated variant'}". ${inGroup} ${
             inGroup === 1 ? 'variant is' : 'variants are'
-          } catalogued.`,
-      suggestions: suggestions.slice(0, 6),
+          } catalogued — nearest first below.`,
+      suggestions,
+      totalCandidates: scored.length,
     };
   }
 
-  const familyHit = families.find((f) => f.group.id === winner.group.id)?.score ?? 0;
+  const familyHit = winner.familyScore;
   const quality: MatchQuality =
     familyHit >= 95 && winner.variantHit >= 95 ? 'exact' : winner.score >= 75 ? 'strong' : 'partial';
 
@@ -269,7 +459,11 @@ export function matchLineToItem(
       quality === 'exact'
         ? `Exact match on ${winner.group.name} + ${winner.group.variantAxis.label.toLowerCase()} ${winner.item.variantValue}.`
         : `Matched ${winner.group.name} · ${winner.item.variantValue} (${winner.score}% confidence). Check before quoting.`,
-    suggestions: suggestions.filter((s) => s.item.id !== winner.item.id).slice(0, 6),
+    suggestions: rankSuggestions(
+      scored.filter((s) => s.item.id !== winner.item.id),
+      winner.group.id
+    ),
+    totalCandidates: scored.length - 1,
   };
 }
 
