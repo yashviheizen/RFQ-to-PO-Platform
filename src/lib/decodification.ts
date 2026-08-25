@@ -129,6 +129,18 @@ export function initLineDecodification(
     const res = applyRulesOnChange(master, values, rule.whenKey);
     values = res.values;
   }
+  // A released code may standardise on something other than the datasheet
+  // default. Its choices propagate through the rules like any other change,
+  // but what the code states explicitly is final — a rule must not overwrite
+  // the configuration the code was released with.
+  const overrides = Object.entries(item?.defaults ?? {});
+  if (overrides.length) {
+    for (const [key, optionCode] of overrides) {
+      values = applyRulesOnChange(master, { ...values, [key]: { optionCode } }, key).values;
+    }
+    for (const [key, optionCode] of overrides) values[key] = { optionCode };
+  }
+
   // The item code already fixes its group's axis — a code for 0 to 50 Bar must
   // not open showing the master's default range.
   const pinned = item ? variantOptionFor(group, master, item.variantValue) : null;

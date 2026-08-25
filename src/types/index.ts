@@ -301,6 +301,13 @@ export interface ItemCode {
   /** This code's position on its group's axis — 'DN50', '0 to 50 Bar', '3 Nos.'. */
   variantValue: string;
   goodsType: GoodsType;
+  /**
+   * What this released code standardises on, where it differs from the
+   * datasheet default — option-group key to option code. A finished good is a
+   * configured product, not just a size: two codes in the same family can be
+   * built to different standard materials. Groups left out follow the master.
+   */
+  defaults?: Record<string, string>;
   /** Composed from the group name and the variant; overridable. */
   name: string;
   hsnCode: string;

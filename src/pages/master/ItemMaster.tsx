@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Plus, Pencil, Eye, Download, Power, Sparkles, ScanSearch, Search } from 'lucide-react';
+import { ChevronDown, ChevronRight, Plus, Pencil, Eye, Download, Power, Sparkles, ScanSearch, Search } from 'lucide-react';
 import { PageHeader } from '@/layout/PageHeader';
 import {
   Button,
@@ -44,6 +44,8 @@ import { FamilyOverview } from './FamilyOverview';
 interface ItemCodeDraft {
   itemGroupId: string;
   variantValue: string;
+  /** Option groups this code standardises differently from the datasheet. */
+  defaults: Record<string, string>;
   goodsType: GoodsType;
   name: string;
   hsnCode: string;
@@ -55,6 +57,7 @@ interface ItemCodeDraft {
 const emptyDraft = (): ItemCodeDraft => ({
   itemGroupId: '',
   variantValue: '',
+  defaults: {},
   goodsType: 'finished',
   name: '',
   hsnCode: '',
@@ -276,17 +279,6 @@ export default function ItemMaster() {
         </div>
       );
     } },
-    {
-      key: 'decodification',
-      header: 'Decodification No.',
-      width: '260px',
-      sortValue: (r) => decoded.byItem.get(r.id) ?? '',
-      render: (r) => {
-        const no = decoded.byItem.get(r.id);
-        if (!no) return <span className="text-surface-300">—</span>;
-        return <ModelNo value={no} varying={decoded.varying.get(r.itemGroupId)} />;
-      },
-    },
     { key: 'goods', header: 'Goods', width: '116px', sortValue: (r) => r.goodsType, render: (r) => r.goodsType === 'finished' ? <StatusBadge tone="green" label="Finished" /> : <StatusBadge tone="amber" label="Semi-finished" /> },
     { key: 'hsn', header: 'HSN', width: '76px', render: (r) => <span className="text-surface-500">{r.hsnCode}</span> },
     { key: 'unit', header: 'Unit', width: '68px', render: (r) => r.unit },
@@ -614,16 +606,44 @@ function ItemFormModal({
   const [errors, setErrors] = useState<Record<string, string>>({});
   // The name follows the group and the variant until someone edits it.
   const [nameEdited, setNameEdited] = useState(false);
+  const [showConfig, setShowConfig] = useState(false);
+
+  /**
+   * Coded option groups this code may standardise differently. The axis is
+   * excluded: that one is settled by the variant, not by configuration.
+   *
+   * Declared here, above the early return, because hooks have to run on every
+   * render — the group it reads is resolved from form state, which is already
+   * available at this point.
+   */
+  const configurableRows = useMemo(() => {
+    const group = (isNew ? groups : allGroups).find((g) => g.id === form.itemGroupId) ?? null;
+    const master = group
+      ? masters.find((m) => m.id === group.decodificationMasterId) ?? null
+      : null;
+    if (!master) return [];
+    const axisKey = group?.variantAxis.masterKey;
+    return master.blocks
+      .flatMap((b) => b.rows)
+      .filter((r) => r.kind === 'select' && r.codePosition !== undefined && r.key !== axisKey)
+      .sort((a, b) =>
+        a.kind === 'select' && b.kind === 'select'
+          ? (a.codePosition ?? 0) - (b.codePosition ?? 0)
+          : 0
+      );
+  }, [form.itemGroupId, isNew, groups, allGroups, masters]);
 
   useEffect(() => {
     if (!open) return;
     setErrors({});
     setNameEdited(!!editing);
+    setShowConfig(!!editing?.defaults && Object.keys(editing.defaults).length > 0);
     setForm(
       editing
         ? {
             itemGroupId: editing.itemGroupId,
             variantValue: editing.variantValue,
+            defaults: { ...(editing.defaults ?? {}) },
             goodsType: editing.goodsType,
             name: editing.name,
             hsnCode: editing.hsnCode,
@@ -651,6 +671,16 @@ function ItemFormModal({
       : '—'
     : editing?.code ?? '—';
 
+  const overrideCount = Object.keys(form.defaults).length;
+
+  const setDefault = (key: string, optionCode: string) =>
+    setForm((f) => {
+      const next = { ...f.defaults };
+      if (optionCode) next[key] = optionCode;
+      else delete next[key];
+      return { ...f, defaults: next };
+    });
+
   const axis = selectedGroup?.variantAxis ?? null;
   // A group bound to a coded option group releases codes from the datasheet's
   // own values; an unbound axis is typed.
@@ -675,6 +705,7 @@ function ItemFormModal({
         ...f,
         itemGroupId: id,
         variantValue: '',
+        defaults: {},
         name: nameEdited || !g ? f.name : '',
       };
     });
@@ -703,6 +734,7 @@ function ItemFormModal({
           itemGroupId: form.itemGroupId,
           decodificationMasterId: selectedGroup.decodificationMasterId,
           variantValue: form.variantValue.trim(),
+          defaults: Object.keys(form.defaults).length ? form.defaults : undefined,
           goodsType: form.goodsType,
           name: form.name.trim(),
           hsnCode: form.hsnCode,
@@ -718,6 +750,7 @@ function ItemFormModal({
     const updated: ItemCode = {
       ...editing,
       variantValue: form.variantValue.trim(),
+      defaults: Object.keys(form.defaults).length ? form.defaults : undefined,
       goodsType: form.goodsType,
       name: form.name.trim(),
       hsnCode: form.hsnCode,
@@ -846,6 +879,80 @@ function ItemFormModal({
                 : `Composed from the group name and ${(axis?.label ?? 'variant').toLowerCase()}.`
             }
           />
+          {selectedGroup && configurableRows.length > 0 && (
+            <div className="sm:col-span-2">
+              <button
+                type="button"
+                onClick={() => setShowConfig((v) => !v)}
+                className="flex w-full items-center justify-between rounded-lg border border-surface-200 bg-surface-50 px-3 py-2 text-left hover:bg-surface-100"
+              >
+                <span>
+                  <span className="text-sm font-medium text-surface-800">
+                    Standard configuration
+                  </span>
+                  <span className="ml-2 text-xs text-surface-500">
+                    {overrideCount
+                      ? `${overrideCount} differ${overrideCount === 1 ? 's' : ''} from the datasheet`
+                      : 'Follows the datasheet defaults'}
+                  </span>
+                </span>
+                {showConfig ? (
+                  <ChevronDown className="h-4 w-4 text-surface-400" />
+                ) : (
+                  <ChevronRight className="h-4 w-4 text-surface-400" />
+                )}
+              </button>
+
+              {showConfig && (
+                <div className="mt-2 space-y-2 rounded-lg border border-surface-200 p-3">
+                  <p className="text-xs text-surface-500">
+                    What this code is built to when nothing else is stated on a line. Leave a
+                    group on the datasheet default unless this code is genuinely standardised
+                    on something else.
+                  </p>
+                  {configurableRows.map((row) =>
+                    row.kind === 'select' ? (
+                      <div
+                        key={row.id}
+                        className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] items-center gap-3"
+                      >
+                        <span className="truncate text-[13px] text-surface-700" title={row.label}>
+                          {row.label}
+                        </span>
+                        <select
+                          className="input h-8 text-sm"
+                          value={form.defaults[row.key] ?? ''}
+                          onChange={(e) => setDefault(row.key, e.target.value)}
+                        >
+                          <option value="">
+                            Datasheet default
+                            {row.options.find((o) => o.isDefault)
+                              ? ` — ${row.options.find((o) => o.isDefault)?.label}`
+                              : ' — none'}
+                          </option>
+                          {row.options.map((o) => (
+                            <option key={o.code} value={o.code}>
+                              {o.code} — {o.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ) : null
+                  )}
+                  {overrideCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setForm((f) => ({ ...f, defaults: {} }))}
+                      className="text-xs text-surface-500 underline hover:text-surface-800"
+                    >
+                      Reset all to the datasheet
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           <SelectField
             label="HSN Code"
             required
