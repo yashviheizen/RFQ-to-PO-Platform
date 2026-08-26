@@ -10,6 +10,8 @@ import {
   RotateCcw,
   Search,
   Sparkles,
+  Wrench,
+  XCircle,
 } from 'lucide-react';
 import type { InboxEmail, ProductLimitation, SpecOption } from '@/types';
 import type { RequirementItem } from '@/lib/requirementExtraction';
@@ -18,6 +20,7 @@ import { codedRows } from '@/lib/masterDatasheet';
 import { initLineDecodification } from '@/lib/decodification';
 import { optionLabel } from '@/lib/itemCoding';
 import { suitabilityFlags, TRAIT_LABEL, wettedParts } from '@/lib/decoder';
+import { LIMITATION_RANK } from '@/lib/limitations';
 import { ModelNo } from '@/components/ui/ModelNo';
 import { SectionCard, StatusBadge } from '@/components/ui';
 import { classNames, formatINR } from '@/lib/format';
@@ -67,7 +70,22 @@ const KIND_META: Record<
     icon: <Info className="mt-px h-3.5 w-3.5 flex-none" />,
     label: 'Recommendation',
   },
+  not_suitable: {
+    tone: 'border-rose-200 bg-rose-50 text-rose-700',
+    icon: <XCircle className="mt-px h-3.5 w-3.5 flex-none" />,
+    label: 'Not suitable for',
+  },
+  installation: {
+    tone: 'border-surface-200 bg-surface-50 text-surface-700',
+    icon: <Wrench className="mt-px h-3.5 w-3.5 flex-none" />,
+    label: 'Installation',
+  },
 };
+
+// The guide gives a family up to two dozen rules. Most are read once at
+// design-in; what a reviewer needs on the line is whatever could stop the
+// quote, so lead with those and fold the rest away.
+const COLLAPSED_LIMIT = 3;
 
 export function RequirementItemPanel({
   email,
@@ -81,6 +99,7 @@ export function RequirementItemPanel({
   const [picking, setPicking] = useState(false);
   const [search, setSearch] = useState('');
   const [showAllOptions, setShowAllOptions] = useState(false);
+  const [showAllRules, setShowAllRules] = useState(false);
 
   const { match, decodification } = item;
   const master = match.master;
@@ -113,12 +132,13 @@ export function RequirementItemPanel({
   // applies only to the code that was actually matched.
   const limitations = useMemo(
     () =>
-      productLimitations.filter(
-        (l) =>
-          l.active &&
-          ((l.scope === 'group' && l.targetId === item.itemGroupId) ||
-            (l.scope === 'item' && l.targetId === item.itemId))
-      ),
+      productLimitations
+        .filter(
+          (l) =>
+            l.active &&
+            (l.itemGroupId === item.itemGroupId || l.itemCodeId === item.itemId)
+        )
+        .sort((a, b) => LIMITATION_RANK[a.kind] - LIMITATION_RANK[b.kind]),
     [productLimitations, item.itemGroupId, item.itemId]
   );
 
@@ -249,7 +269,7 @@ export function RequirementItemPanel({
       {/* --- What the choice means for this service ------------------------- */}
       {(flags.length > 0 || limitations.length > 0) && (
         <div className="mt-2.5 space-y-1.5">
-          {limitations.map((l) => {
+          {(showAllRules ? limitations : limitations.slice(0, COLLAPSED_LIMIT)).map((l) => {
             const meta = KIND_META[l.kind];
             return (
               <p
@@ -258,7 +278,8 @@ export function RequirementItemPanel({
               >
                 {meta.icon}
                 <span>
-                  <span className="font-semibold">{meta.label}: {l.title}</span> — {l.detail}
+                  <span className="font-semibold">{meta.label}: {l.title}</span>
+                  {l.detail !== l.title && <> — {l.detail}</>}
                   {l.suggestedAlternative && (
                     <span className="block opacity-90">Alternative: {l.suggestedAlternative}</span>
                   )}
@@ -266,6 +287,17 @@ export function RequirementItemPanel({
               </p>
             );
           })}
+          {limitations.length > COLLAPSED_LIMIT && (
+            <button
+              type="button"
+              onClick={() => setShowAllRules((v) => !v)}
+              className="text-[11px] font-medium text-brand-700 hover:underline"
+            >
+              {showAllRules
+                ? 'Show fewer rules'
+                : `Show ${limitations.length - COLLAPSED_LIMIT} more rules for this family`}
+            </button>
+          )}
           {flags.map((f, i) => (
             <p
               key={`${f.rowLabel}-${i}`}

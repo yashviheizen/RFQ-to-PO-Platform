@@ -321,20 +321,51 @@ export interface ItemCode {
 // — deliberately NOT the catalogue, which may be out of date. Maintained here
 // rather than in PDFs so it can be updated, retired and linked to the group or
 // item code it constrains.
-export type LimitationKind = 'limitation' | 'restriction' | 'recommendation';
-export type LimitationScope = 'group' | 'item';
+export type LimitationKind =
+  | 'limitation'
+  | 'restriction'
+  | 'recommendation'
+  | 'not_suitable'
+  | 'installation';
+
+/**
+ * How to read minValue/maxValue/textValue. `max_only` is an upper bound with no
+ * stated floor, distinct from `lte` on a parameter that has one; `categorical`
+ * and `fixed` carry their bound in textValue.
+ */
+export type LimitOperator =
+  | 'gte'
+  | 'gt'
+  | 'lte'
+  | 'lt'
+  | 'range'
+  | 'max_only'
+  | 'fixed'
+  | 'categorical'
+  | 'unspecified';
 
 export interface ProductLimitation {
   id: string;
-  scope: LimitationScope;
-  targetId: string; // ItemGroup.id or ItemCode.id, per scope
+  // Exactly one target. This replaces { scope, targetId }, where the two could
+  // disagree and nothing caught it.
+  itemGroupId?: string;
+  itemCodeId?: string;
   kind: LimitationKind;
   title: string;
   detail: string;
   /** The parameter it constrains — 'Operating temperature', 'Flow range'. */
   parameter?: string;
-  minValue?: string;
-  maxValue?: string;
+  /**
+   * The condition the limit applies under — a phase ('Liquid'), a construction
+   * ('PTFE-Lined'), a flow band ('WE < 10,000 LPH'). Free text: the guide's
+   * qualifiers are not a closed set.
+   */
+  qualifier?: string;
+  operator?: LimitOperator;
+  minValue?: number;
+  maxValue?: number;
+  /** The bound when it is not a number — 'VERTICAL ONLY', 'FIXED at 300 mm'. */
+  textValue?: string;
   unit?: string;
   /** What to offer instead when this rules a product out. */
   suggestedAlternative?: string;
@@ -343,6 +374,41 @@ export interface ProductLimitation {
   active: boolean;
   updatedAt: string;
   updatedBy: string;
+}
+
+// ---------- Flow sizing ----------
+// The flow-range tables the limitation guide defers to for "is this size right
+// for the duty". One row per publishable size band; a size may appear more than
+// once per group, so there is no natural key beyond the authored order.
+export type FlowUnit = 'm3_hr' | 'lpm' | 'lph' | 'kg_hr';
+export type Phase = 'liquid' | 'gas' | 'steam' | 'solid';
+
+export interface FlowSizingRange {
+  id: string;
+  itemGroupId: string;
+  phase?: Phase;
+  /** 'SS 316 Float', 'PTFE-Lined' — which construction this band belongs to. */
+  variant?: string;
+  sizeLabel: string;
+  /** Parsed out of sizeLabel for ordering; null when the label is not a bore. */
+  sizeNominalMm?: number;
+  connectionType?: string;
+  bodyDia?: string;
+  /** The steam tables band by pressure — 'Pressure', 2 (barg). */
+  conditionLabel?: string;
+  conditionValue?: number;
+  minFlow: number;
+  maxFlow: number;
+  flowUnit: FlowUnit;
+  // Canonical volumetric, for comparing bands across units. Absent on steam
+  // rows: kg/h is a mass flow and needs the density below to convert.
+  minM3h?: number;
+  maxM3h?: number;
+  temperatureC?: number;
+  densityKgM3?: number;
+  /** Authored order within the group, across all of its source tables. */
+  seq: number;
+  note?: string;
 }
 
 // What a quotation/SO line stores. Definitions live in the master; the line
