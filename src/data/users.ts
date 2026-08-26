@@ -1,6 +1,6 @@
 import type { User } from '@/types';
 import { cloneFeature, deriveLegacyPermissions, deriveInbox } from '@/lib/featurePermissions';
-import { ROLE_BY_ID } from './roles';
+import { DEVELOPER_ROLE_ID, ROLE_BY_ID } from './roles';
 
 // Build a seed employee from an assigned role definition. The granular feature
 // permissions start as the role's default template (the single source of truth
@@ -206,6 +206,22 @@ export const USERS: User[] = [
     reportingManager: 'usr-001',
     roleId: 'role-sales-executive',
     officeId: '',
+    active: true,
+  }),
+  // Developer — the internal maintenance account. Not a member of any sales
+  // office: it exists to keep the platform running, never to work an inquiry,
+  // so it carries no office assignment and appears in no office roster.
+  seed({
+    id: 'usr-dev',
+    employeeCode: 'EMP-0014',
+    fullName: 'Platform Developer',
+    email: 'developer@flowtech-instruments.com',
+    phone: '+91 80000 10014',
+    department: 'Administration',
+    designation: 'Maintenance Engineer',
+    roleId: DEVELOPER_ROLE_ID,
+    officeId: '',
+    assignmentDate: '2024-02-01',
     active: true,
   }),
 ];

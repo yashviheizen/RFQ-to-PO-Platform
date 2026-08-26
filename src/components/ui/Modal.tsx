@@ -3,12 +3,15 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { classNames } from '@/lib/format';
 
-type Size = 'sm' | 'md' | 'lg' | 'xl';
+type Size = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 const sizeClass: Record<Size, string> = {
   sm: 'max-w-md',
   md: 'max-w-lg',
   lg: 'max-w-2xl',
   xl: 'max-w-4xl',
+  // A pasted spreadsheet is as wide as the sheet it came from; a 4xl dialog
+  // would put every column behind a horizontal scrollbar.
+  full: 'max-w-[min(1500px,96vw)]',
 };
 
 export function Modal({

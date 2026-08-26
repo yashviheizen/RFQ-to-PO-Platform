@@ -11,6 +11,7 @@ import {
   Inbox,
   ArrowLeftRight,
   BarChart3,
+  ShieldCheck,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -34,6 +35,12 @@ export interface NavItem {
   module: ModuleKey | ModuleKey[]; // module(s) that gate visibility (view)
   children?: NavChild[];
   special?: 'inbox'; // gated on inbox permissions instead of the module matrix
+  /**
+   * Reachable only by an ADMIN-category role, on top of the usual module gate.
+   * Administration decides who can sign in and what every role may do, so a
+   * section View alone is not enough to open it (see lib/administration.ts).
+   */
+  adminOnly?: boolean;
 }
 
 export const NAV: NavItem[] = [
@@ -56,7 +63,7 @@ export const NAV: NavItem[] = [
     key: 'master',
     label: 'Master',
     icon: Landmark,
-    module: ['item_group_master', 'item_master', 'decodification_master', 'product_limitations', 'party_master', 'employee_master', 'office_master', 'hsn_master', 'tc_master'],
+    module: ['item_group_master', 'item_master', 'decodification_master', 'product_limitations', 'party_master', 'office_master', 'hsn_master', 'tc_master'],
     children: [
       { section: 'Products', label: 'Item Group Master', to: '/master/item-groups' },
       { section: 'Products', label: 'Item Master', to: '/master/items' },
@@ -65,7 +72,6 @@ export const NAV: NavItem[] = [
       { section: 'Commercial', label: 'Party Master', to: '/master/parties' },
       { section: 'Commercial', label: 'HSN Master', to: '/master/hsn' },
       { section: 'Commercial', label: 'T&C Master', to: '/master/terms' },
-      { section: 'Organisation', label: 'Employee Master', to: '/master/employees' },
       { section: 'Organisation', label: 'Sales Office Master', to: '/master/offices' },
     ],
   },
@@ -106,6 +112,22 @@ export const NAV: NavItem[] = [
     module: 'mis_reports',
     children: [{ label: 'MIS Reports', to: '/management/mis' }],
   },
+  // Administration — the platform's own controls: who its users are, what their
+  // roles may do, and which mailboxes it collects from. Sales Office Master
+  // stays under Master → Organisation: an office is a business record, not a
+  // platform control.
+  {
+    key: 'administration',
+    label: 'Administration',
+    icon: ShieldCheck,
+    module: ['employee_master', 'role_management', 'email_management'],
+    adminOnly: true,
+    children: [
+      { label: 'Employee Master', to: '/administration/employees' },
+      { label: 'Role Management', to: '/administration/roles' },
+      { label: 'Email Management', to: '/administration/email' },
+    ],
+  },
 ];
 
 // Map every nav child route -> the fine-grained featurePermissions SECTION that
@@ -119,7 +141,6 @@ export const CHILD_SECTION: Record<string, string> = {
   '/master/decodification': 'decodification_master',
   '/master/limitations': 'product_limitations',
   '/master/parties': 'party_master',
-  '/master/employees': 'employee_master',
   '/master/offices': 'office_master',
   '/master/hsn': 'hsn_master',
   '/master/terms': 'tc_master',
@@ -131,6 +152,9 @@ export const CHILD_SECTION: Record<string, string> = {
   '/sales-orders/revisions': 'so_revision',
   '/sales-orders/create': 'so_create',
   '/management/mis': 'mis_reports',
+  '/administration/employees': 'employee_master',
+  '/administration/roles': 'role_management',
+  '/administration/email': 'email_management',
 };
 
 export const ICONS = {

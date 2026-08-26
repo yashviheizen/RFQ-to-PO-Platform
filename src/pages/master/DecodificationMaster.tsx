@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Droplet, Eye, Download, Check, Pencil, Plus, ScanSearch } from 'lucide-react';
+import { Droplet, Eye, Download, Check, Pencil, Plus, ScanSearch, ClipboardPaste } from 'lucide-react';
 import { PageHeader } from '@/layout/PageHeader';
 import {
   Button,
@@ -26,6 +26,7 @@ import { applyDefaults } from '@/lib/decodification';
 import { composeModelNo } from '@/lib/itemCoding';
 import { blankMaster, cloneMasterForGroup, templateCandidates } from '@/lib/masterTemplates';
 import { NewProductFamily } from './NewProductFamily';
+import { DecodificationBulkPaste } from './DecodificationBulkPaste';
 
 function countRows(m: DecodificationMaster) {
   let fields = 0;
@@ -57,6 +58,7 @@ export default function DecodificationMasterPage() {
   const [creatingFor, setCreatingFor] = useState<string>('');
   const [templateId, setTemplateId] = useState<string>('');
   const [wizard, setWizard] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [params, setParams] = useSearchParams();
 
   const templates = useMemo(
@@ -293,6 +295,15 @@ export default function DecodificationMasterPage() {
                 New Product Family
               </Button>
             )}
+            {can('decodification_master', 'create') && (
+              <Button
+                variant="secondary"
+                leftIcon={<ClipboardPaste className="h-4 w-4" />}
+                onClick={() => setBulkOpen(true)}
+              >
+                Bulk Paste from Excel
+              </Button>
+            )}
             {can('decodification_master', 'download') && (
               <Button variant="secondary" leftIcon={<Download className="h-4 w-4" />} onClick={exportCSV}>
                 Export CSV
@@ -517,6 +528,7 @@ export default function DecodificationMasterPage() {
       </Modal>
 
       <NewProductFamily open={wizard} onClose={() => setWizard(false)} />
+      <DecodificationBulkPaste open={bulkOpen} onClose={() => setBulkOpen(false)} />
 
       <DecodeModal
         open={decoding !== null}

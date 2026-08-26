@@ -9,7 +9,7 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
-import { Button, Modal, TextField } from '@/components/ui';
+import { Button, FieldWrap, Modal, TextField } from '@/components/ui';
 import type {
   ComponentOption,
   DecodificationMaster,
@@ -275,6 +275,9 @@ export function DecodificationEditor({
   const [dirty, setDirty] = useState(false);
   const [search, setSearch] = useState('');
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  // Blocks fold too — a master with a sub-assembly block is two datasheets
+  // stacked, and you are almost always editing one of them.
+  const [blocksShut, setBlocksShut] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (open && master) {
@@ -287,6 +290,7 @@ export function DecodificationEditor({
       for (const b of master.blocks)
         for (const s of groupIntoSections(b.rows)) if (s.head) next[s.head.id] = true;
       setCollapsed(next);
+      setBlocksShut({});
     }
   }, [open, master]);
 
@@ -403,13 +407,19 @@ export function DecodificationEditor({
       if (d.blocks.length > 1) d.blocks = d.blocks.filter((b) => b.id !== blockId);
     });
 
-  const setAllCollapsed = (v: boolean) =>
+  const setAllCollapsed = (v: boolean) => {
     setCollapsed(() => {
       const next: Record<string, boolean> = {};
       for (const b of draft.blocks)
         for (const s of groupIntoSections(b.rows)) if (s.head) next[s.head.id] = v;
       return next;
     });
+    setBlocksShut(() => {
+      const next: Record<string, boolean> = {};
+      for (const b of draft.blocks) next[b.id] = v;
+      return next;
+    });
+  };
 
   const rowProps = (b: SpecBlock, row: SpecRow) => ({
     row,
@@ -447,11 +457,42 @@ export function DecodificationEditor({
       }
     >
       <div className="space-y-3">
-        <TextField
-          label="Master name"
-          value={draft.name}
-          onChange={(e) => edit((d) => { d.name = e.target.value; })}
-        />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <TextField
+            label="Master name"
+            value={draft.name}
+            onChange={(e) => edit((d) => { d.name = e.target.value; })}
+          />
+          <FieldWrap label="Find a row">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-surface-400" />
+              <input
+                className="input pl-8 text-sm"
+                placeholder="Filter rows by label, code or option…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+          </FieldWrap>
+          <FieldWrap label="Sections">
+            <div className="flex items-center gap-2">
+              <Button
+                className="flex-1"
+                variant="secondary"
+                onClick={() => setAllCollapsed(false)}
+              >
+                Expand all
+              </Button>
+              <Button
+                className="flex-1"
+                variant="secondary"
+                onClick={() => setAllCollapsed(true)}
+              >
+                Collapse all
+              </Button>
+            </div>
+          </FieldWrap>
+        </div>
 
         {stats.ambiguous.length > 0 && (
           <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2">
@@ -466,29 +507,32 @@ export function DecodificationEditor({
           </div>
         )}
 
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-surface-400" />
-            <input
-              className="input h-8 pl-8 text-sm"
-              placeholder="Filter rows by label, code or option…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-          <Button size="sm" variant="secondary" onClick={() => setAllCollapsed(false)}>
-            Expand all
-          </Button>
-          <Button size="sm" variant="secondary" onClick={() => setAllCollapsed(true)}>
-            Collapse all
-          </Button>
-        </div>
-
         {draft.blocks.map((b) => {
           const sections = groupIntoSections(b.rows);
+          // A filter has to reach every match, so searching forces blocks open.
+          const blockOpen = query ? true : !blocksShut[b.id];
           return (
             <div key={b.id} className="rounded-lg border border-surface-200">
-              <div className="flex items-center gap-2 border-b border-surface-200 bg-surface-50 px-3 py-2">
+              <div
+                className={classNames(
+                  'flex items-center gap-2 bg-surface-50 px-3 py-2',
+                  blockOpen && 'border-b border-surface-200'
+                )}
+              >
+                <button
+                  type="button"
+                  disabled={!!query}
+                  title={blockOpen ? 'Collapse block' : 'Expand block'}
+                  aria-expanded={blockOpen}
+                  onClick={() => setBlocksShut((c) => ({ ...c, [b.id]: blockOpen }))}
+                  className="rounded p-1 text-surface-400 hover:bg-surface-200 disabled:opacity-40"
+                >
+                  {blockOpen ? (
+                    <ChevronDown className="h-4 w-4" />
+                  ) : (
+                    <ChevronRight className="h-4 w-4" />
+                  )}
+                </button>
                 <input
                   className="input h-8 flex-1 text-sm font-semibold"
                   value={b.name}
@@ -509,6 +553,8 @@ export function DecodificationEditor({
                 )}
               </div>
 
+              {blockOpen && (
+                <>
               <div
                 className={classNames(
                   ROW_GRID,
@@ -604,6 +650,8 @@ export function DecodificationEditor({
                   </Button>
                 ))}
               </div>
+                </>
+              )}
             </div>
           );
         })}

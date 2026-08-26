@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronDown, ChevronRight, Plus, Pencil, Eye, Download, Power, Sparkles, ScanSearch, Search } from 'lucide-react';
+import { Plus, Pencil, Eye, Download, Power, Sparkles, ScanSearch, Search, ClipboardPaste } from 'lucide-react';
 import { PageHeader } from '@/layout/PageHeader';
 import {
   Button,
@@ -11,6 +11,7 @@ import {
   FilterSelect,
   Pagination,
   Modal,
+  FormSection,
   TextField,
   SelectField,
   Toggle,
@@ -37,7 +38,23 @@ import { itemModelNo, varyingSegments } from '@/lib/decodification';
 import { classNames, downloadCSV, formatINR } from '@/lib/format';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import { NewProductFamily } from './NewProductFamily';
+import { ItemBulkPaste } from './ItemBulkPaste';
 import { FamilyOverview } from './FamilyOverview';
+
+/**
+ * The bands the Add / Edit Item form folds into. Which band each validation
+ * error belongs to is declared here so a failed submit can open the band
+ * holding it — a required field nobody can see is a dead end.
+ */
+type ItemFormBand = 'identity' | 'commercial' | 'config';
+
+const ERROR_BAND: Record<string, ItemFormBand> = {
+  itemGroupId: 'identity',
+  variantValue: 'identity',
+  name: 'identity',
+  hsnCode: 'commercial',
+  unitPrice: 'commercial',
+};
 
 // The editable shape. id and code are never user-supplied — releaseItemCode
 // assigns them from the group's prefix and sequence (invariant R3).
@@ -132,6 +149,7 @@ export default function ItemMaster() {
   const [familyView, setFamilyView] = useState<ItemGroup | null>(null);
   const [params, setParams] = useSearchParams();
   const [lookupOpen, setLookupOpen] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [lookupFamily, setLookupFamily] = useState('');
   const [lookupSize, setLookupSize] = useState('');
 
@@ -356,6 +374,15 @@ export default function ItemMaster() {
               </Button>
             )}
             {can('item_master', 'create') && (
+              <Button
+                variant="secondary"
+                leftIcon={<ClipboardPaste className="h-4 w-4" />}
+                onClick={() => setBulkOpen(true)}
+              >
+                Bulk Paste from Excel
+              </Button>
+            )}
+            {can('item_master', 'create') && (
               <Button variant="primary" leftIcon={<Plus className="h-4 w-4" />} onClick={openNew}>
                 Add Item
               </Button>
@@ -507,6 +534,8 @@ export default function ItemMaster() {
 
       <NewProductFamily open={wizard} onClose={() => setWizard(false)} />
 
+      <ItemBulkPaste open={bulkOpen} onClose={() => setBulkOpen(false)} />
+
       {/* Edit / New modal */}
       <ItemFormModal
         open={formOpen}
@@ -606,7 +635,12 @@ function ItemFormModal({
   const [errors, setErrors] = useState<Record<string, string>>({});
   // The name follows the group and the variant until someone edits it.
   const [nameEdited, setNameEdited] = useState(false);
-  const [showConfig, setShowConfig] = useState(false);
+  const [bands, setBands] = useState<Record<ItemFormBand, boolean>>({
+    identity: true,
+    commercial: true,
+    config: false,
+  });
+  const toggleBand = (k: ItemFormBand) => setBands((b) => ({ ...b, [k]: !b[k] }));
 
   /**
    * Coded option groups this code may standardise differently. The axis is
@@ -637,7 +671,12 @@ function ItemFormModal({
     if (!open) return;
     setErrors({});
     setNameEdited(!!editing);
-    setShowConfig(!!editing?.defaults && Object.keys(editing.defaults).length > 0);
+    setBands({
+      identity: true,
+      commercial: true,
+      // Only worth unfolding when this code already standardises something.
+      config: !!editing?.defaults && Object.keys(editing.defaults).length > 0,
+    });
     setForm(
       editing
         ? {
@@ -672,6 +711,10 @@ function ItemFormModal({
     : editing?.code ?? '—';
 
   const overrideCount = Object.keys(form.defaults).length;
+
+  /** How many outstanding errors sit inside one collapsible band. */
+  const bandErrors = (band: ItemFormBand) =>
+    Object.keys(errors).filter((k) => ERROR_BAND[k] === band).length;
 
   const setDefault = (key: string, optionCode: string) =>
     setForm((f) => {
@@ -721,7 +764,19 @@ function ItemFormModal({
     if (!form.hsnCode.trim()) e.hsnCode = 'HSN code is required';
     if (form.unitPrice <= 0) e.unitPrice = 'Unit price must be greater than 0';
     setErrors(e);
-    return Object.keys(e).length === 0;
+    const failed = Object.keys(e);
+    if (failed.length) {
+      // Never leave an error folded away behind a collapsed heading.
+      setBands((b) => {
+        const next = { ...b };
+        for (const k of failed) {
+          const band = ERROR_BAND[k];
+          if (band) next[band] = true;
+        }
+        return next;
+      });
+    }
+    return failed.length === 0;
   };
 
   const submit = () => {
@@ -768,7 +823,7 @@ function ItemFormModal({
       onClose={onClose}
       title={isNew ? 'Add Item' : 'Edit Item'}
       subtitle={isNew ? 'Release a new finished-good size' : editing?.code}
-      size="lg"
+      size="xl"
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -786,197 +841,216 @@ function ItemFormModal({
           master before releasing item codes.
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <SelectField
-            wrapClassName="sm:col-span-2"
-            label="Item Group"
-            required
-            value={form.itemGroupId}
-            error={errors.itemGroupId}
-            disabled={!isNew}
-            options={(isNew ? groups : allGroups).map((g) => ({
-              value: g.id,
-              label: `${g.name} (${g.prefix})`,
-            }))}
-            placeholder="Select a product family…"
-            onChange={(e) => setGroup(e.target.value)}
-          />
-
-          {selectedGroup && (
-            <div className="rounded-lg border border-surface-200 bg-surface-50 p-3 sm:col-span-2">
-              <DescList
-                items={[
-                  {
-                    label: 'Item Code',
-                    value: <span className="font-medium text-surface-800">{displayCode}</span>,
-                  },
-                  {
-                    label: 'Decodification Master',
-                    value: masterNameOf(selectedGroup.decodificationMasterId),
-                  },
-                ]}
-              />
-              <p className="mt-2 text-xs text-surface-500">
-                Generated from the group prefix and the next number in the series. Not editable.
-              </p>
-            </div>
-          )}
-
-          {axisOptions ? (
+        <div className="space-y-3">
+          <FormSection
+            title="Identity"
+            summary={
+              bandErrors('identity')
+                ? `${bandErrors('identity')} to fix`
+                : selectedGroup
+                  ? `${displayCode} · ${selectedGroup.name}`
+                  : 'Family, size and description'
+            }
+            tone={bandErrors('identity') ? 'alert' : 'default'}
+            open={bands.identity}
+            onToggle={() => toggleBand('identity')}
+            bodyClassName="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 lg:grid-cols-3"
+          >
             <SelectField
-              label={axis?.label ?? 'Variant'}
+              wrapClassName="lg:col-span-2"
+              label="Item Group"
               required
-              value={form.variantValue}
-              error={errors.variantValue}
-              onChange={(e) => setVariant(e.target.value)}
-              options={axisOptions.map((o) => ({ value: o.label, label: `${o.code} — ${o.label}` }))}
-              placeholder={`Select ${(axis?.label ?? 'variant').toLowerCase()}…`}
-              hint="From this family's datasheet"
+              value={form.itemGroupId}
+              error={errors.itemGroupId}
+              disabled={!isNew}
+              options={(isNew ? groups : allGroups).map((g) => ({
+                value: g.id,
+                label: `${g.name} (${g.prefix})`,
+              }))}
+              placeholder="Select a product family…"
+              onChange={(e) => setGroup(e.target.value)}
             />
-          ) : (
+
+            {axisOptions ? (
+              <SelectField
+                label={axis?.label ?? 'Variant'}
+                required
+                value={form.variantValue}
+                error={errors.variantValue}
+                onChange={(e) => setVariant(e.target.value)}
+                options={axisOptions.map((o) => ({ value: o.label, label: `${o.code} — ${o.label}` }))}
+                placeholder={`Select ${(axis?.label ?? 'variant').toLowerCase()}…`}
+                hint="From this family's datasheet"
+              />
+            ) : (
+              <TextField
+                label={axis?.label ?? 'Variant'}
+                required
+                value={form.variantValue}
+                error={errors.variantValue}
+                onChange={(e) => setVariant(e.target.value)}
+                placeholder={axis?.kind === 'size' ? 'e.g. DN50' : 'e.g. 0 to 50 Bar'}
+              />
+            )}
+
+            {selectedGroup && (
+              <div className="rounded-lg border border-surface-200 bg-surface-50 p-3 sm:col-span-2 lg:col-span-3">
+                <DescList
+                  items={[
+                    {
+                      label: 'Item Code',
+                      value: <span className="font-medium text-surface-800">{displayCode}</span>,
+                    },
+                    {
+                      label: 'Decodification Master',
+                      value: masterNameOf(selectedGroup.decodificationMasterId),
+                    },
+                  ]}
+                />
+                <p className="mt-2 text-xs text-surface-500">
+                  Generated from the group prefix and the next number in the series. Not editable.
+                </p>
+              </div>
+            )}
+
             <TextField
-              label={axis?.label ?? 'Variant'}
+              wrapClassName="sm:col-span-2 lg:col-span-3"
+              label="Item Name / Description"
               required
-              value={form.variantValue}
-              error={errors.variantValue}
-              onChange={(e) => setVariant(e.target.value)}
-              placeholder={axis?.kind === 'size' ? 'e.g. DN50' : 'e.g. 0 to 50 Bar'}
+              value={form.name}
+              error={errors.name}
+              onChange={(e) => {
+                setNameEdited(true);
+                set('name', e.target.value);
+              }}
+              placeholder={
+                selectedGroup ? composeItemName(selectedGroup, form.variantValue || '…') : 'Full item description'
+              }
+              hint={
+                nameEdited
+                  ? 'Edited by hand — no longer follows the group and variant.'
+                  : `Composed from the group name and ${(axis?.label ?? 'variant').toLowerCase()}.`
+              }
             />
-          )}
-          <SelectField
-            label="Goods type"
-            required
-            value={form.goodsType}
-            options={[
-              { value: 'finished', label: 'Finished good — sellable on a quotation' },
-              { value: 'semi_finished', label: 'Semi-finished — an input, not quoted' },
-            ]}
-            onChange={(e) => set('goodsType', e.target.value as GoodsType)}
-          />
-          <SelectField
-            label="Unit"
-            required
-            value={form.unit}
-            onChange={(e) => set('unit', e.target.value)}
-            options={UNITS.map((u) => ({ value: u, label: u }))}
-          />
-          <TextField
-            wrapClassName="sm:col-span-2"
-            label="Item Name / Description"
-            required
-            value={form.name}
-            error={errors.name}
-            onChange={(e) => {
-              setNameEdited(true);
-              set('name', e.target.value);
-            }}
-            placeholder={
-              selectedGroup ? composeItemName(selectedGroup, form.variantValue || '…') : 'Full item description'
-            }
-            hint={
-              nameEdited
-                ? 'Edited by hand — no longer follows the group and variant.'
-                : `Composed from the group name and ${(axis?.label ?? 'variant').toLowerCase()}.`
-            }
-          />
-          {selectedGroup && configurableRows.length > 0 && (
-            <div className="sm:col-span-2">
-              <button
-                type="button"
-                onClick={() => setShowConfig((v) => !v)}
-                className="flex w-full items-center justify-between rounded-lg border border-surface-200 bg-surface-50 px-3 py-2 text-left hover:bg-surface-100"
-              >
-                <span>
-                  <span className="text-sm font-medium text-surface-800">
-                    Standard configuration
-                  </span>
-                  <span className="ml-2 text-xs text-surface-500">
-                    {overrideCount
-                      ? `${overrideCount} differ${overrideCount === 1 ? 's' : ''} from the datasheet`
-                      : 'Follows the datasheet defaults'}
-                  </span>
-                </span>
-                {showConfig ? (
-                  <ChevronDown className="h-4 w-4 text-surface-400" />
-                ) : (
-                  <ChevronRight className="h-4 w-4 text-surface-400" />
-                )}
-              </button>
+          </FormSection>
 
-              {showConfig && (
-                <div className="mt-2 space-y-2 rounded-lg border border-surface-200 p-3">
-                  <p className="text-xs text-surface-500">
-                    What this code is built to when nothing else is stated on a line. Leave a
-                    group on the datasheet default unless this code is genuinely standardised
-                    on something else.
-                  </p>
-                  {configurableRows.map((row) =>
-                    row.kind === 'select' ? (
-                      <div
-                        key={row.id}
-                        className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] items-center gap-3"
-                      >
-                        <span className="truncate text-[13px] text-surface-700" title={row.label}>
-                          {row.label}
-                        </span>
-                        <select
-                          className="input h-8 text-sm"
-                          value={form.defaults[row.key] ?? ''}
-                          onChange={(e) => setDefault(row.key, e.target.value)}
-                        >
-                          <option value="">
-                            Datasheet default
-                            {row.options.find((o) => o.isDefault)
-                              ? ` — ${row.options.find((o) => o.isDefault)?.label}`
-                              : ' — none'}
-                          </option>
-                          {row.options.map((o) => (
-                            <option key={o.code} value={o.code}>
-                              {o.code} — {o.label}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    ) : null
-                  )}
-                  {overrideCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setForm((f) => ({ ...f, defaults: {} }))}
-                      className="text-xs text-surface-500 underline hover:text-surface-800"
-                    >
-                      Reset all to the datasheet
-                    </button>
-                  )}
-                </div>
-              )}
+          <FormSection
+            title="Classification & pricing"
+            summary={
+              bandErrors('commercial')
+                ? `${bandErrors('commercial')} to fix`
+                : `${form.goodsType === 'finished' ? 'Finished' : 'Semi-finished'} · ${
+                    form.hsnCode || 'no HSN'
+                  } · ${form.unitPrice > 0 ? formatINR(form.unitPrice) : 'no price'} / ${form.unit}`
+            }
+            tone={bandErrors('commercial') ? 'alert' : 'default'}
+            open={bands.commercial}
+            onToggle={() => toggleBand('commercial')}
+            bodyClassName="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            <SelectField
+              wrapClassName="sm:col-span-2"
+              label="Goods type"
+              required
+              value={form.goodsType}
+              options={[
+                { value: 'finished', label: 'Finished good — sellable on a quotation' },
+                { value: 'semi_finished', label: 'Semi-finished — an input, not quoted' },
+              ]}
+              onChange={(e) => set('goodsType', e.target.value as GoodsType)}
+            />
+            <SelectField
+              label="Unit"
+              required
+              value={form.unit}
+              onChange={(e) => set('unit', e.target.value)}
+              options={UNITS.map((u) => ({ value: u, label: u }))}
+            />
+            <SelectField
+              label="HSN Code"
+              required
+              value={form.hsnCode}
+              error={errors.hsnCode}
+              onChange={(e) => set('hsnCode', e.target.value)}
+              options={hsnOptions}
+              placeholder="Select HSN…"
+            />
+            <TextField
+              label="Unit Price (₹)"
+              required
+              type="number"
+              value={form.unitPrice}
+              error={errors.unitPrice}
+              onChange={(e) => set('unitPrice', Number(e.target.value))}
+            />
+            <div className="flex items-end pb-1">
+              <Toggle
+                checked={form.active}
+                onChange={(v) => set('active', v)}
+                label={form.active ? 'Active' : 'Inactive'}
+              />
             </div>
-          )}
+          </FormSection>
 
-          <SelectField
-            label="HSN Code"
-            required
-            value={form.hsnCode}
-            error={errors.hsnCode}
-            onChange={(e) => set('hsnCode', e.target.value)}
-            options={hsnOptions}
-            placeholder="Select HSN…"
-          />
-          <TextField
-            label="Unit Price (₹)"
-            required
-            type="number"
-            value={form.unitPrice}
-            error={errors.unitPrice}
-            onChange={(e) => set('unitPrice', Number(e.target.value))}
-          />
-          <div className="flex items-end pb-1">
-            <Toggle
-              checked={form.active}
-              onChange={(v) => set('active', v)}
-              label={form.active ? 'Active' : 'Inactive'}
-            />
-          </div>
+          {selectedGroup && configurableRows.length > 0 && (
+            <FormSection
+              title="Standard configuration"
+              summary={
+                overrideCount
+                  ? `${overrideCount} differ${overrideCount === 1 ? 's' : ''} from the datasheet`
+                  : 'Follows the datasheet defaults'
+              }
+              open={bands.config}
+              onToggle={() => toggleBand('config')}
+              bodyClassName="space-y-3 p-3"
+            >
+              <p className="text-xs text-surface-500">
+                What this code is built to when nothing else is stated on a line. Leave a
+                group on the datasheet default unless this code is genuinely standardised
+                on something else.
+              </p>
+              <div className="grid grid-cols-1 gap-x-4 gap-y-2 lg:grid-cols-2">
+                {configurableRows.map((row) =>
+                  row.kind === 'select' ? (
+                    <div
+                      key={row.id}
+                      className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] items-center gap-3"
+                    >
+                      <span className="truncate text-[13px] text-surface-700" title={row.label}>
+                        {row.label}
+                      </span>
+                      <select
+                        className="input h-8 text-sm"
+                        value={form.defaults[row.key] ?? ''}
+                        onChange={(e) => setDefault(row.key, e.target.value)}
+                      >
+                        <option value="">
+                          Datasheet default
+                          {row.options.find((o) => o.isDefault)
+                            ? ` — ${row.options.find((o) => o.isDefault)?.label}`
+                            : ' — none'}
+                        </option>
+                        {row.options.map((o) => (
+                          <option key={o.code} value={o.code}>
+                            {o.code} — {o.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : null
+                )}
+              </div>
+              {overrideCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setForm((f) => ({ ...f, defaults: {} }))}
+                  className="text-xs text-surface-500 underline hover:text-surface-800"
+                >
+                  Reset all to the datasheet
+                </button>
+              )}
+            </FormSection>
+          )}
         </div>
       )}
     </Modal>
