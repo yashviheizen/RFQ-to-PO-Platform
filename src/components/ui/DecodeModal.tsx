@@ -261,7 +261,7 @@ export function DecodeModal({
               <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2">
                 <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-rose-700">
                   <AlertTriangle className="h-3.5 w-3.5" />
-                  Material risk on wetted parts
+                  Material risk on process-contact parts
                 </div>
                 <ul className="space-y-0.5">
                   {flags.map((f, i) => (
@@ -323,12 +323,12 @@ export function DecodeModal({
                       ) : null}
                     </div>
                     <div className="text-right">
-                      {row.contact === 'wetted' ? (
+                      {row.processContact === 'process_contact' ? (
                         <span className="inline-flex items-center gap-1 text-[11px] text-blue-700">
-                          <Droplet className="h-3 w-3" /> Wetted
+                          <Droplet className="h-3 w-3" /> Process contact
                         </span>
-                      ) : row.contact === 'non_wetted' ? (
-                        <span className="text-[11px] text-surface-400">Non-wetted</span>
+                      ) : row.processContact === 'non_process_contact' ? (
+                        <span className="text-[11px] text-surface-400">Non-process contact</span>
                       ) : null}
                     </div>
                   </div>

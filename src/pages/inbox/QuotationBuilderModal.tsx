@@ -11,6 +11,7 @@ import { APP_NAME, emailSignature } from '@/lib/brand';
 import { classNames, computeTotals, formatINR, lineTotal } from '@/lib/format';
 import { useMasterCatalog } from '@/lib/useMasterCatalog';
 import { initLineDecodification, toItemTechnical } from '@/lib/decodification';
+import { computeLinePrice, formatPriceAdjust } from '@/lib/pricing';
 import { ModelNo } from '@/components/ui/ModelNo';
 import { quoteSignature } from './helpers';
 
@@ -81,8 +82,24 @@ export function QuotationBuilderModal({
   const taxed = useMemo(() => items.map((it) => ({ ...it, taxPct })), [items, taxPct]);
   const totals = useMemo(() => computeTotals(taxed, packing), [taxed, packing]);
 
-  const setLine = (id: string, patch: Partial<Pick<LineItem, 'quantity' | 'unitPrice' | 'discountPct'>>) =>
-    setItems((rows) => rows.map((it) => (it.id === id ? { ...it, ...patch } : it)));
+  const setLine = (
+    id: string,
+    patch: Partial<Pick<LineItem, 'quantity' | 'unitPrice' | 'discountPct' | 'priceOverridden'>>
+  ) => setItems((rows) => rows.map((it) => (it.id === id ? { ...it, ...patch } : it)));
+
+  /**
+   * A price typed by hand stops following the configuration. The suggestion is
+   * still shown beside it — the gap between what the options say and what is
+   * being quoted is worth seeing, not hiding — and can be taken back.
+   */
+  const setUnitPrice = (id: string, unitPrice: number) =>
+    setItems((rows) =>
+      rows.map((it) =>
+        it.id === id
+          ? { ...it, unitPrice, priceOverridden: it.pricing ? unitPrice !== it.pricing.suggested : undefined }
+          : it
+      )
+    );
 
   const removeLine = (id: string) => setItems((rows) => rows.filter((it) => it.id !== id));
 
@@ -286,11 +303,34 @@ export function QuotationBuilderModal({
                             type="number"
                             min={0}
                             value={it.unitPrice}
-                            onChange={(e) => setLine(it.id, { unitPrice: Math.max(0, Number(e.target.value)) })}
+                            onChange={(e) => setUnitPrice(it.id, Math.max(0, Number(e.target.value)))}
                             disabled={!canEdit}
                             className="input h-7 w-24 px-1.5 py-0 text-right text-[12px]"
                             aria-label={`Unit price for ${it.description}`}
                           />
+                          {/* What the configuration says the line costs, and how
+                              far the quoted price sits from it. */}
+                          {it.pricing && it.pricing.adjustments.length > 0 && !it.priceOverridden && (
+                            <p
+                              title={it.pricing.adjustments
+                                .map((a) => `${a.detail} ${formatPriceAdjust(a)}`)
+                                .join('\n')}
+                              className="mt-0.5 text-[10px] text-emerald-700"
+                            >
+                              {formatINR(it.pricing.base)} + {it.pricing.adjustments.length} opt
+                            </p>
+                          )}
+                          {it.pricing && it.priceOverridden && (
+                            <button
+                              type="button"
+                              disabled={!canEdit}
+                              onClick={() => setUnitPrice(it.id, it.pricing?.suggested ?? it.unitPrice)}
+                              title="Take the price the configuration works out to"
+                              className="mt-0.5 text-[10px] text-amber-700 hover:underline disabled:no-underline"
+                            >
+                              Overridden · {formatINR(it.pricing.suggested)}
+                            </button>
+                          )}
                         </td>
                         <td className="px-1.5 py-1.5 text-right align-top">
                           <input
@@ -552,14 +592,20 @@ function Row({ label, value }: { label: string; value: string }) {
 export function catalogueDecodification(
   itemId: string,
   catalog: MasterCatalog
-): Pick<LineItem, 'decodification' | 'technical'> {
+): Pick<LineItem, 'decodification' | 'technical' | 'pricing'> {
   const item = catalog.codes.find((c) => c.id === itemId);
   if (!item) return {};
   const group = catalog.groups.find((g) => g.id === item.itemGroupId);
   const master = catalog.masters.find((m) => m.id === item.decodificationMasterId);
   if (!group || !master) return {};
   const decodification = initLineDecodification(group, master, item);
-  return { decodification, technical: toItemTechnical(master, decodification) };
+  return {
+    decodification,
+    technical: toItemTechnical(master, decodification),
+    // Opens at the standard build, so this is the list price with an empty
+    // breakdown — it is the baseline a later change to the line is read against.
+    pricing: computeLinePrice(group, master, item, decodification) ?? undefined,
+  };
 }
 
 /** Lines produced by this builder carry an `ln-req-` id — see seedLines. */
@@ -633,6 +679,13 @@ function seedLines(
       catalog.codes.find((m) => m.id === g.item.itemId) ??
       (prior ? catalog.codes.find((m) => m.id === prior.itemId) : undefined);
     const master = catalog.masters.find((m) => m.id === source?.decodificationMasterId);
+    // Two engines can speak to what the build costs. An adjustment AUTHORED on
+    // the master is a real number someone signed off on, so it outranks the
+    // uplift estimated from the option's label; where the master says nothing,
+    // the estimate is all there is.
+    const configured = g.item.pricing?.adjustments.length
+      ? g.item.pricing.suggested
+      : g.item.configuredPrice;
     return {
       id: `ln-req-${quotation.id}-${i}`,
       itemId: source?.id ?? prior?.itemId ?? '',
@@ -646,9 +699,18 @@ function seedLines(
       // to Hastelloy and the flange to 600#, and the meter being quoted is not
       // the one the list price describes. A price already negotiated on this
       // quotation still outranks it — that number was agreed with a customer.
-      unitPrice: prior?.unitPrice ?? g.item.configuredPrice ?? source?.unitPrice ?? 0,
+      unitPrice: prior?.unitPrice ?? configured ?? source?.unitPrice ?? 0,
       discountPct: prior?.discountPct ?? 0,
       taxPct: prior?.taxPct ?? 18,
+      ...(g.item.pricing
+        ? {
+            pricing: g.item.pricing,
+            // Measured against the number this line was actually built with, so
+            // a line nobody touched never reads as overridden.
+            priceOverridden:
+              prior !== undefined && prior.unitPrice !== (configured ?? g.item.pricing.suggested),
+          }
+        : {}),
       // The configuration agreed on the enquiry line IS what is being quoted.
       // Dropping it here is what used to leave a quotation built from an enquiry
       // with no model number, while every seeded one had one.

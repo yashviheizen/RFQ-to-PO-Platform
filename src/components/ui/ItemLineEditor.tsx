@@ -16,6 +16,7 @@ import {
   masterForItemCode,
   toItemTechnical,
 } from '@/lib/decodification';
+import { computeLinePrice, formatPriceAdjust } from '@/lib/pricing';
 import { sameNominalSize } from '@/lib/size';
 import { DecodificationPanel } from './DecodificationPanel';
 import { Button } from './Button';
@@ -49,6 +50,19 @@ export function ItemLineEditor({
 
   const update = (id: string, patch: Partial<LineItem>) => {
     onChange(items.map((l) => (l.id === id ? { ...l, ...patch } : l)));
+  };
+
+  /**
+   * A price typed by hand stops following the configuration — the person who
+   * typed it knows something the master does not. The suggestion stays visible
+   * beside it and can be taken back.
+   */
+  const setUnitPrice = (id: string, unitPrice: number) => {
+    const line = items.find((l) => l.id === id);
+    update(id, {
+      unitPrice,
+      priceOverridden: line?.pricing ? unitPrice !== line.pricing.suggested : undefined,
+    });
   };
 
   const seedSchedule = (line: Pick<LineItem, 'id' | 'quantity'>): DeliveryScheduleRow[] => [
@@ -135,6 +149,10 @@ export function ItemLineEditor({
       const dec = initLineDecodification(group, master, cat);
       patch.decodification = dec;
       patch.technical = toItemTechnical(master, dec);
+      // Opens at the code's own build, so the price is its list price. The
+      // breakdown is the baseline any later option change is measured against.
+      patch.pricing = computeLinePrice(group, master, cat, dec) ?? undefined;
+      patch.priceOverridden = false;
     } else if (line && !line.technical) {
       patch.technical = defaultItemTechnical({ ...line, ...patch } as LineItem, catalog);
     }
@@ -276,9 +294,31 @@ export function ItemLineEditor({
                       type="number"
                       min={0}
                       value={line.unitPrice}
-                      onChange={(e) => update(line.id, { unitPrice: Math.max(0, Number(e.target.value)) })}
+                      onChange={(e) => setUnitPrice(line.id, Math.max(0, Number(e.target.value)))}
                       className="input w-24 py-1.5 text-right"
                     />
+                    {/* What the configuration works out to, and whether the
+                        quoted price still follows it. */}
+                    {line.pricing && line.pricing.adjustments.length > 0 && !line.priceOverridden && (
+                      <p
+                        title={line.pricing.adjustments
+                          .map((a) => `${a.detail} ${formatPriceAdjust(a)}`)
+                          .join('\n')}
+                        className="mt-0.5 text-right text-[10px] text-emerald-700"
+                      >
+                        {formatINR(line.pricing.base)} + {line.pricing.adjustments.length} opt
+                      </p>
+                    )}
+                    {line.pricing && line.priceOverridden && (
+                      <button
+                        type="button"
+                        onClick={() => setUnitPrice(line.id, line.pricing?.suggested ?? line.unitPrice)}
+                        title="Take the price the configuration works out to"
+                        className="mt-0.5 block w-full text-right text-[10px] text-amber-700 hover:underline"
+                      >
+                        Overridden · {formatINR(line.pricing.suggested)}
+                      </button>
+                    )}
                   </td>
                   <td className="px-2 py-2">
                     <input
@@ -476,9 +516,18 @@ function ItemDetailPanel({
             master={master}
             value={line.decodification}
             item={catalog.find((c) => c.id === line.itemId) ?? null}
-            onChange={(next) =>
-              onPatch({ decodification: next, technical: toItemTechnical(master, next) })
-            }
+            onChange={(next) => {
+              const item = catalog.find((c) => c.id === line.itemId) ?? null;
+              const pricing = computeLinePrice(group, master, item, next);
+              onPatch({
+                decodification: next,
+                technical: toItemTechnical(master, next),
+                pricing: pricing ?? undefined,
+                // A price someone typed themselves is left where they put it;
+                // only a price still following the configuration moves with it.
+                ...(pricing && !line.priceOverridden ? { unitPrice: pricing.suggested } : {}),
+              });
+            }}
           />
         ) : (
           <KeyValueEditor

@@ -117,11 +117,21 @@ export function activeRules(
   });
 }
 
-export function initLineDecodification(
+/**
+ * The build an item code is released — and priced — at: the master's defaults,
+ * settled through the rules, then whatever the code itself standardises on,
+ * then its own variant pinned.
+ *
+ * This is the baseline everything downstream measures against. A line that
+ * differs from it here is a departure from standard, which is what the enquiry
+ * breakdown marks and what the option pricing charges for. Deriving it twice
+ * would let the mark and the charge disagree.
+ */
+export function effectiveDefaults(
   group: ItemGroup,
   master: DecodificationMaster,
   item?: ItemCode | null
-): LineDecodification {
+): Record<string, SpecValue> {
   let values = applyDefaults(master);
   // Seed defaults must satisfy the conditional rules too, or a line would open
   // in a state the master says is invalid.
@@ -146,6 +156,15 @@ export function initLineDecodification(
   const pinned = item ? variantOptionFor(group, master, item.variantValue) : null;
   if (pinned && group.variantAxis.masterKey)
     values = { ...values, [group.variantAxis.masterKey]: { optionCode: pinned.code } };
+  return values;
+}
+
+export function initLineDecodification(
+  group: ItemGroup,
+  master: DecodificationMaster,
+  item?: ItemCode | null
+): LineDecodification {
+  const values = effectiveDefaults(group, master, item);
   const components = defaultComponents(master);
   return {
     masterId: master.id,

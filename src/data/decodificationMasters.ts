@@ -154,7 +154,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -190,7 +190,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -230,7 +230,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -268,7 +268,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -309,7 +309,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -349,7 +349,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted",
+            "processContact": "process_contact",
             "note": "4 Nos"
           },
           {
@@ -371,7 +371,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -411,7 +411,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted",
+            "processContact": "process_contact",
             "note": "Same as Electrode MOC in case of NO Earthing Ring"
           },
           {
@@ -449,7 +449,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -482,7 +482,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -528,7 +528,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -662,7 +662,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -706,7 +706,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -858,7 +858,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -878,7 +878,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -918,7 +918,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -954,7 +954,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -994,7 +994,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -1031,7 +1031,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -1052,7 +1052,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "note": "In MTRs only"
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -1086,7 +1086,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -1156,7 +1156,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -1187,7 +1187,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "components",
@@ -1739,7 +1739,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -1770,7 +1770,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -1802,7 +1802,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -1823,7 +1823,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -1845,7 +1845,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "note": "Default MOC SS 410"
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -1897,7 +1897,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "field",
@@ -2077,7 +2077,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "section",
@@ -2316,7 +2316,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -2404,7 +2404,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "components",
@@ -2531,7 +2531,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "field",
@@ -2790,7 +2790,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -2934,7 +2934,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -2983,7 +2983,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -3291,7 +3291,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -3311,7 +3311,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -3342,7 +3342,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -3377,7 +3377,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "field",
@@ -3544,7 +3544,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -3584,7 +3584,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -3615,7 +3615,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -3649,7 +3649,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "components",
@@ -3943,7 +3943,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -3974,7 +3974,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -4031,7 +4031,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -4101,7 +4101,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -4142,7 +4142,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -4183,7 +4183,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -4234,7 +4234,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -4282,7 +4282,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -4544,7 +4544,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -4584,7 +4584,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -4615,7 +4615,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -4655,7 +4655,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -4705,7 +4705,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -4737,7 +4737,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -4770,7 +4770,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -4807,7 +4807,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "field",
@@ -4869,7 +4869,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -4898,7 +4898,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -4924,7 +4924,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -4954,7 +4954,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -5116,7 +5116,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "field",
@@ -5155,7 +5155,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -5175,7 +5175,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "section",
@@ -5668,7 +5668,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -5699,7 +5699,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -5747,7 +5747,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -5817,7 +5817,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -5858,7 +5858,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -5899,7 +5899,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -5951,7 +5951,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -5999,7 +5999,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "section",
@@ -6076,7 +6076,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -6133,7 +6133,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -6199,7 +6199,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -6256,7 +6256,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -6313,7 +6313,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "section",
@@ -6617,7 +6617,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -6648,7 +6648,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -6696,7 +6696,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -6766,7 +6766,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -6798,7 +6798,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -6830,7 +6830,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -6848,7 +6848,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "field",
@@ -6912,7 +6912,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "section",
@@ -6972,7 +6972,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -7029,7 +7029,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -7095,7 +7095,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -7152,7 +7152,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -7209,7 +7209,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "section",
@@ -7294,7 +7294,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -7314,7 +7314,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -7334,7 +7334,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "section",
@@ -7593,7 +7593,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -7624,7 +7624,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -7705,7 +7705,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -7760,7 +7760,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -7781,7 +7781,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "note": "Default"
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -7843,7 +7843,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -7901,7 +7901,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -7957,7 +7957,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -7977,7 +7977,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -8000,7 +8000,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -8057,7 +8057,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -8115,7 +8115,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "components",
@@ -8246,7 +8246,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           }
         ]
       }
@@ -8381,7 +8381,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -8435,7 +8435,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -8466,7 +8466,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -8507,7 +8507,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -8571,7 +8571,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -8591,7 +8591,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -8619,7 +8619,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -8656,7 +8656,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted",
+            "processContact": "non_process_contact",
             "note": "Only Possible in Flapper Design"
           },
           {
@@ -8704,7 +8704,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -8730,7 +8730,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -8761,7 +8761,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -8826,7 +8826,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -8871,7 +8871,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -8905,7 +8905,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "field",
@@ -8939,7 +8939,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -9152,7 +9152,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -9184,7 +9184,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -9205,7 +9205,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -9245,7 +9245,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -9266,7 +9266,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -9298,7 +9298,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -9324,7 +9324,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -9363,7 +9363,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -9427,7 +9427,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -9472,7 +9472,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -9506,7 +9506,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "field",
@@ -9540,7 +9540,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -9757,7 +9757,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -9788,7 +9788,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -9843,7 +9843,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -9870,7 +9870,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -9919,7 +9919,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -9960,7 +9960,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -9980,7 +9980,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "wetted",
+            "processContact": "process_contact",
             "note": "Remove in PP"
           },
           {
@@ -10050,7 +10050,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted",
+            "processContact": "process_contact",
             "note": "Remove in PP"
           },
           {
@@ -10100,7 +10100,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted",
+            "processContact": "process_contact",
             "note": "Remove in PP"
           },
           {
@@ -10186,7 +10186,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -10220,7 +10220,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "section",
@@ -10440,7 +10440,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -10460,7 +10460,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -10509,7 +10509,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "field",
@@ -10543,7 +10543,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -10592,7 +10592,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -10633,7 +10633,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -10653,7 +10653,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -10673,7 +10673,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -10722,7 +10722,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -10771,7 +10771,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "field",
@@ -10827,7 +10827,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -10861,7 +10861,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -10887,7 +10887,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "section",
@@ -11080,7 +11080,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -11110,7 +11110,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -11141,7 +11141,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -11190,7 +11190,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -11229,7 +11229,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -11283,7 +11283,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -11332,7 +11332,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -11347,7 +11347,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -11389,7 +11389,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -11430,7 +11430,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -11467,7 +11467,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -11499,7 +11499,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -11533,7 +11533,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -11565,7 +11565,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -11597,7 +11597,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -11637,7 +11637,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -11677,7 +11677,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -11726,7 +11726,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -11766,7 +11766,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -11815,7 +11815,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "components",
@@ -12066,7 +12066,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -12115,7 +12115,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -12146,7 +12146,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "section",
@@ -12199,7 +12199,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -12234,7 +12234,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -12266,7 +12266,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -12292,7 +12292,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -12318,7 +12318,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -12394,7 +12394,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -12433,7 +12433,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -12696,7 +12696,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -12745,7 +12745,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -12776,7 +12776,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "field",
@@ -12825,7 +12825,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -12845,7 +12845,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -12865,7 +12865,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -12898,7 +12898,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -12924,7 +12924,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -12950,7 +12950,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -13151,7 +13151,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -13200,7 +13200,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -13231,7 +13231,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "field",
@@ -13259,7 +13259,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -13300,7 +13300,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -13326,7 +13326,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -13352,7 +13352,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -13372,7 +13372,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -13394,7 +13394,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "note": "2NO - 2NC - 2C"
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -13604,7 +13604,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -13663,7 +13663,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -13683,7 +13683,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -13703,7 +13703,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "field",
@@ -13789,7 +13789,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -13864,7 +13864,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -13890,7 +13890,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -13910,7 +13910,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -13970,7 +13970,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "components",
@@ -14140,7 +14140,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -14200,7 +14200,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -14220,7 +14220,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -14240,7 +14240,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "field",
@@ -14321,7 +14321,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -14396,7 +14396,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -14421,7 +14421,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -14481,7 +14481,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "components",
@@ -14663,7 +14663,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -14703,7 +14703,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -14735,7 +14735,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -14824,7 +14824,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -14844,7 +14844,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "field",
@@ -15116,7 +15116,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -15190,7 +15190,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -15241,7 +15241,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -15273,7 +15273,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -15305,7 +15305,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -15330,7 +15330,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -15432,7 +15432,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -15469,7 +15469,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "components",
@@ -15633,7 +15633,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -15679,7 +15679,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -15711,7 +15711,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -15742,7 +15742,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -15774,7 +15774,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -15871,7 +15871,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -15911,7 +15911,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -15945,7 +15945,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -16028,7 +16028,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -16096,7 +16096,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -16146,7 +16146,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "section",
@@ -16290,7 +16290,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -16326,7 +16326,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -16358,7 +16358,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -16389,7 +16389,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -16421,7 +16421,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -16518,7 +16518,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -16558,7 +16558,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -16709,7 +16709,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "isDefault": false
               }
             ],
-            "contact": "non_wetted"
+            "processContact": "non_process_contact"
           },
           {
             "kind": "select",
@@ -16888,7 +16888,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -16928,7 +16928,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -16954,7 +16954,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -16981,7 +16981,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -17004,7 +17004,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -17040,7 +17040,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted"
+            "processContact": "process_contact"
           },
           {
             "kind": "select",
@@ -17074,7 +17074,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 ]
               }
             ],
-            "contact": "non_wetted",
+            "processContact": "non_process_contact",
             "note": "If Applicable"
           },
           {
@@ -17127,7 +17127,7 @@ export const DECODIFICATION_MASTERS: DecodificationMaster[] = [
                 "requiresText": true
               }
             ],
-            "contact": "wetted",
+            "processContact": "process_contact",
             "note": "If Applicable"
           },
           {

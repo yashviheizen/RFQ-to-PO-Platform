@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Circle,
   Droplets,
+  IndianRupee,
   Info,
   Package,
   Pencil,
@@ -24,7 +25,8 @@ import type { RequirementItem } from '@/lib/requirementExtraction';
 import { MATCH_QUALITY_LABEL, type MatchQuality } from '@/lib/itemMatch';
 import { codedRows } from '@/lib/masterDatasheet';
 import { optionLabel } from '@/lib/itemCoding';
-import { suitabilityFlags, TRAIT_LABEL, wettedParts } from '@/lib/decoder';
+import { formatPriceAdjust } from '@/lib/pricing';
+import { processContactParts, suitabilityFlags, TRAIT_LABEL } from '@/lib/decoder';
 import { LIMITATION_RANK } from '@/lib/limitations';
 import { FINDING_LABEL, type FindingLevel } from '@/lib/limitationCheck';
 import { ORIGIN_LABEL } from '@/lib/lineReview';
@@ -143,6 +145,7 @@ export function RequirementItemPanel({
   const [search, setSearch] = useState('');
   const [showAllOptions, setShowAllOptions] = useState(false);
   const [showAllRules, setShowAllRules] = useState(false);
+  const [showPricing, setShowPricing] = useState(false);
 
   const { match, decodification, review } = item;
   const master = match.master;
@@ -158,7 +161,10 @@ export function RequirementItemPanel({
 
   const rows = useMemo(() => (master ? codedRows(master) : []), [master]);
   const flags = useMemo(() => (master ? suitabilityFlags(master, chosen) : []), [master, chosen]);
-  const wetted = useMemo(() => (master ? wettedParts(master, chosen) : []), [master, chosen]);
+  const contactParts = useMemo(
+    () => (master ? processContactParts(master, chosen) : []),
+    [master, chosen]
+  );
 
   // The family's rules that had nothing to say about this line's datasheet.
   // They are still the guide, so they stay readable — just not in the way of
@@ -262,6 +268,11 @@ export function RequirementItemPanel({
   };
 
   const changedCount = Object.keys(optionEdits).length + Object.keys(customOptions).length;
+  // What the master's own authored adjustments add to the list price. Zero
+  // where the master carries none, and the label-estimated `configuredPrice`
+  // is then the only thing that can speak to what the build costs.
+  const uplift = item.pricing ? item.pricing.suggested - item.pricing.base : 0;
+  const configuredPrice = uplift !== 0 ? item.pricing!.suggested : item.configuredPrice;
 
   return (
     <SectionCard
@@ -290,9 +301,21 @@ export function RequirementItemPanel({
               <span className="truncate text-[13px] font-semibold text-surface-900">
                 {item.itemId ? item.name : item.sourceName}
               </span>
-              {item.configuredPrice !== null && (
+              {configuredPrice !== null && (
                 <span className="text-[12px] font-semibold tabular-nums text-surface-600">
-                  {formatINR(item.configuredPrice)}
+                  {formatINR(configuredPrice)}
+                </span>
+              )}
+              {/* The list price is what the code is released at; the line is
+                  quoted at what it was configured to. Showing the uplift beside
+                  the figure is what stops it reading as a price that changed
+                  for no stated reason. */}
+              {uplift !== 0 && item.pricing && (
+                <span
+                  title={`List ${formatINR(item.pricing.base)} + ${formatINR(uplift)} of options`}
+                  className="rounded bg-emerald-50 px-1 py-px text-[10px] font-semibold text-emerald-700"
+                >
+                  incl. {formatINR(uplift)} options
                 </span>
               )}
             </p>
@@ -536,20 +559,63 @@ export function RequirementItemPanel({
               Decodification breakdown
               <span className="ml-1.5 font-normal normal-case tracking-normal text-surface-400">
                 {rows.length} coded {rows.length === 1 ? 'position' : 'positions'}
-                {wetted.length > 0 && ` · ${wetted.length} wetted`}
+                {contactParts.length > 0 && ` · ${contactParts.length} in contact`}
               </span>
             </p>
-            {changedCount > 0 && (
-              <button
-                type="button"
-                onClick={resetOptions}
-                className="inline-flex items-center gap-1 rounded-lg border border-surface-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-surface-600 hover:bg-surface-50"
-              >
-                <RotateCcw className="h-3 w-3" />
-                Reset {changedCount} option {changedCount === 1 ? 'change' : 'changes'}
-              </button>
-            )}
+            <div className="flex items-center gap-1.5">
+              {item.pricing && item.pricing.adjustments.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowPricing((v) => !v)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
+                >
+                  <IndianRupee className="h-3 w-3" />
+                  {formatINR(uplift)} from {item.pricing.adjustments.length}{' '}
+                  {item.pricing.adjustments.length === 1 ? 'option' : 'options'}
+                  <ChevronDown
+                    className={classNames('h-3 w-3 transition-transform', showPricing && 'rotate-180')}
+                  />
+                </button>
+              )}
+              {changedCount > 0 && (
+                <button
+                  type="button"
+                  onClick={resetOptions}
+                  className="inline-flex items-center gap-1 rounded-lg border border-surface-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-surface-600 hover:bg-surface-50"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Reset {changedCount} option {changedCount === 1 ? 'change' : 'changes'}
+                </button>
+              )}
+            </div>
           </div>
+
+          {/* Itemised, because "the price went up" is not a thing anyone can
+              check. Every rupee here names the option that put it there. */}
+          {showPricing && item.pricing && (
+            <div className="mt-1.5 overflow-hidden rounded-xl border border-emerald-200 bg-emerald-50/50">
+              <div className="flex items-center justify-between px-2.5 py-1 text-[11px] text-emerald-900">
+                <span>List price · {item.code}</span>
+                <span className="font-mono tabular-nums">{formatINR(item.pricing.base)}</span>
+              </div>
+              {item.pricing.adjustments.map((a) => (
+                <div
+                  key={`${a.key}-${a.detail}`}
+                  className="flex items-center justify-between gap-2 border-t border-emerald-100 px-2.5 py-1 text-[11px] text-emerald-900"
+                >
+                  <span className="min-w-0 truncate" title={a.note ?? `${a.label} — ${a.detail}`}>
+                    {a.label} — <span className="font-medium">{a.detail}</span>
+                    <span className="ml-1 font-mono text-emerald-700">{formatPriceAdjust(a)}</span>
+                  </span>
+                  <span className="flex-none font-mono tabular-nums">{formatINR(a.amount)}</span>
+                </div>
+              ))}
+              <div className="flex items-center justify-between border-t border-emerald-200 bg-emerald-100/60 px-2.5 py-1 text-[11px] font-semibold text-emerald-900">
+                <span>Configured unit price</span>
+                <span className="font-mono tabular-nums">{formatINR(item.pricing.suggested)}</span>
+              </div>
+            </div>
+          )}
 
           <div className="mt-1.5 overflow-hidden rounded-xl border border-surface-200">
             {(showAllOptions ? rows : rows.slice(0, 8)).map((row, i) => (
@@ -558,7 +624,7 @@ export function RequirementItemPanel({
                 position={row.codePosition ?? i + 1}
                 label={row.label}
                 options={row.options}
-                wettedPart={row.contact === 'wetted'}
+                processContactPart={row.processContact === 'process_contact'}
                 ambiguous={row.options.filter((o) => o.isDefault).length > 1}
                 value={decodification.values[row.key]?.optionCode ?? ''}
                 custom={customOptions[row.key]}
@@ -708,7 +774,7 @@ function OptionRow({
   options,
   value,
   custom,
-  wettedPart,
+  processContactPart,
   ambiguous,
   changed,
   pinned,
@@ -721,7 +787,7 @@ function OptionRow({
   value: string;
   /** A sales user's own option on this group, priced by hand. */
   custom?: CustomOption;
-  wettedPart: boolean;
+  processContactPart: boolean;
   /** The family marks more than one option as standard — a real decision. */
   ambiguous: boolean;
   changed: boolean;
@@ -729,9 +795,12 @@ function OptionRow({
   onChange: (code: string) => void;
   onCustom: (custom: CustomOption | null) => void;
 }) {
+  // Only a departure from the item code's own build is charged, which is
+  // exactly what `changed` already means here.
+  const adjust = changed ? options.find((o) => o.code === value)?.priceAdjust : undefined;
   return (
     <div className="border-b border-surface-100 px-2 py-1 last:border-b-0 odd:bg-surface-50/40">
-      <div className="grid grid-cols-[28px_minmax(0,1fr)_minmax(0,150px)_44px] items-center gap-2">
+      <div className="grid grid-cols-[28px_minmax(0,1fr)_minmax(0,150px)_44px_54px] items-center gap-2">
         <span className="text-center text-[10px] font-semibold tabular-nums text-surface-400">
           {position}
         </span>
@@ -739,12 +808,12 @@ function OptionRow({
           <span className="truncate" title={label}>
             {label}
           </span>
-          {wettedPart && (
+          {processContactPart && (
             <span
-              title="Wetted part — in contact with the medium"
+              title="In contact with the process medium — its material has to survive the service"
               className="flex-none rounded bg-sky-100 px-1 text-[9px] font-semibold uppercase text-sky-700"
             >
-              wet
+              contact
             </span>
           )}
           {/* The datasheet marks two options as standard here, so the one shown
@@ -805,6 +874,18 @@ function OptionRow({
           )}
         >
           {custom ? 'SPL' : value || '—'}
+        </span>
+        {/* What this departure costs, beside the choice that causes it — a price
+            visible only in the total is one nobody weighs while choosing. */}
+        <span
+          title={
+            adjust
+              ? adjust.note ?? 'Added to the unit price for taking this over the standard option'
+              : undefined
+          }
+          className="text-right font-mono text-[10px] font-semibold text-emerald-700"
+        >
+          {adjust ? formatPriceAdjust(adjust) : ''}
         </span>
       </div>
 
