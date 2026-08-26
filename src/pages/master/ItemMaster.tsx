@@ -488,39 +488,16 @@ export default function ItemMaster() {
       />
 
       {/* View modal */}
-      <Modal open={!!viewing} onClose={() => setViewing(null)} title={viewing?.name} subtitle={viewing?.code} size="lg">
-        {viewing && (
-          <DescList
-            items={[
-              { label: 'Item Code', value: viewing.code },
-              { label: 'Item Group', value: groupName(viewing.itemGroupId) },
-              {
-                label: groupById.get(viewing.itemGroupId)?.variantAxis.label ?? 'Variant',
-                value: viewing.variantValue,
-              },
-              {
-                label: 'Decodification No.',
-                value: decoded.byItem.get(viewing.id) ? (
-                  <ModelNo
-                    value={decoded.byItem.get(viewing.id) as string}
-                    varying={decoded.varying.get(viewing.itemGroupId)}
-                  />
-                ) : (
-                  '—'
-                ),
-              },
-              { label: 'HSN Code', value: viewing.hsnCode },
-              { label: 'Unit', value: viewing.unit },
-              { label: 'Unit Price', value: formatINR(viewing.unitPrice) },
-              {
-                label: 'Status',
-                value: <StatusBadge tone={viewing.active ? 'green' : 'gray'} label={viewing.active ? 'Active' : 'Inactive'} />,
-              },
-              { label: 'Description', value: viewing.name },
-            ]}
-          />
-        )}
-      </Modal>
+      <ItemViewModal
+        item={viewing}
+        onClose={() => setViewing(null)}
+        groupName={viewing ? groupName(viewing.itemGroupId) : ''}
+        axisLabel={
+          (viewing && groupById.get(viewing.itemGroupId)?.variantAxis.label) || 'Variant'
+        }
+        modelNo={(viewing && decoded.byItem.get(viewing.id)) || null}
+        varying={viewing ? decoded.varying.get(viewing.itemGroupId) : undefined}
+      />
 
       <FamilyOverview
         group={familyView}
@@ -599,6 +576,118 @@ export function IconBtn({
     >
       {children}
     </button>
+  );
+}
+
+/**
+ * Read-only view of one item code. The same three bands as the edit form, in the
+ * same order, so the two screens read alike: what the code IS first, what it
+ * costs second, and the sixty-character decodification number folded away until
+ * asked for — it is the one field that used to push this dialog past the fold.
+ */
+function ItemViewModal({
+  item,
+  onClose,
+  groupName,
+  axisLabel,
+  modelNo,
+  varying,
+}: {
+  item: ItemCode | null;
+  onClose: () => void;
+  groupName: string;
+  axisLabel: string;
+  modelNo: string | null;
+  varying?: Set<number>;
+}) {
+  const [bands, setBands] = useState({ identity: true, commercial: true, decode: false });
+  const toggle = (k: keyof typeof bands) => setBands((b) => ({ ...b, [k]: !b[k] }));
+
+  // Each item opens at the same starting shape rather than inheriting whatever
+  // the previous one was left folded to.
+  useEffect(() => {
+    if (item) setBands({ identity: true, commercial: true, decode: false });
+  }, [item?.id]);
+
+  return (
+    <Modal
+      open={!!item}
+      onClose={onClose}
+      title={item?.name}
+      subtitle={item?.code}
+      size="lg"
+      fitViewport
+    >
+      {item && (
+        <div className="space-y-2">
+          <FormSection
+            title="Identity"
+            summary={`${item.code} · ${groupName}`}
+            open={bands.identity}
+            onToggle={() => toggle('identity')}
+            bodyClassName="p-3"
+          >
+            <DescList
+              items={[
+                { label: 'Item Code', value: item.code },
+                { label: 'Item Group', value: groupName },
+                { label: axisLabel, value: item.variantValue },
+                {
+                  label: 'Status',
+                  value: (
+                    <StatusBadge
+                      tone={item.active ? 'green' : 'gray'}
+                      label={item.active ? 'Active' : 'Inactive'}
+                    />
+                  ),
+                },
+              ]}
+            />
+            <div className="mt-3 border-t border-surface-100 pt-2">
+              <div className="text-[11px] font-medium uppercase tracking-wide text-surface-400">
+                Description
+              </div>
+              <p className="mt-0.5 text-[12px] text-surface-800">{item.name}</p>
+            </div>
+          </FormSection>
+
+          <FormSection
+            title="Classification &amp; pricing"
+            summary={`${item.hsnCode} · ${formatINR(item.unitPrice)} / ${item.unit}`}
+            open={bands.commercial}
+            onToggle={() => toggle('commercial')}
+            bodyClassName="p-3"
+          >
+            <DescList
+              items={[
+                { label: 'HSN Code', value: item.hsnCode },
+                { label: 'Unit', value: item.unit },
+                { label: 'Unit Price', value: formatINR(item.unitPrice) },
+              ]}
+            />
+          </FormSection>
+
+          <FormSection
+            title="Decodification"
+            summary={modelNo ? 'Model number from the datasheet defaults' : 'Not decoded'}
+            open={bands.decode}
+            onToggle={() => toggle('decode')}
+            bodyClassName="p-3"
+          >
+            <div className="text-[11px] font-medium uppercase tracking-wide text-surface-400">
+              Decodification No.
+            </div>
+            <div className="mt-1">
+              {modelNo ? (
+                <ModelNo value={modelNo} varying={varying} />
+              ) : (
+                <span className="text-[12px] text-surface-800">—</span>
+              )}
+            </div>
+          </FormSection>
+        </div>
+      )}
+    </Modal>
   );
 }
 
@@ -824,6 +913,7 @@ function ItemFormModal({
       title={isNew ? 'Add Item' : 'Edit Item'}
       subtitle={isNew ? 'Release a new finished-good size' : editing?.code}
       size="xl"
+      fitViewport
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -841,7 +931,7 @@ function ItemFormModal({
           master before releasing item codes.
         </p>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           <FormSection
             title="Identity"
             summary={
@@ -854,7 +944,7 @@ function ItemFormModal({
             tone={bandErrors('identity') ? 'alert' : 'default'}
             open={bands.identity}
             onToggle={() => toggleBand('identity')}
-            bodyClassName="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 lg:grid-cols-3"
+            bodyClassName="grid grid-cols-1 gap-x-3 gap-y-2.5 p-3 sm:grid-cols-2 lg:grid-cols-3"
           >
             <SelectField
               wrapClassName="lg:col-span-2"
@@ -894,22 +984,21 @@ function ItemFormModal({
             )}
 
             {selectedGroup && (
-              <div className="rounded-lg border border-surface-200 bg-surface-50 p-3 sm:col-span-2 lg:col-span-3">
-                <DescList
-                  items={[
-                    {
-                      label: 'Item Code',
-                      value: <span className="font-medium text-surface-800">{displayCode}</span>,
-                    },
-                    {
-                      label: 'Decodification Master',
-                      value: masterNameOf(selectedGroup.decodificationMasterId),
-                    },
-                  ]}
-                />
-                <p className="mt-2 text-xs text-surface-500">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-lg border border-surface-200 bg-surface-50 px-3 py-2 text-[12px] sm:col-span-2 lg:col-span-3">
+                <span className="text-[11px] font-medium uppercase tracking-wide text-surface-400">
+                  Item Code
+                </span>
+                <span className="font-medium text-surface-800">{displayCode}</span>
+                <span className="text-surface-300">·</span>
+                <span className="text-[11px] font-medium uppercase tracking-wide text-surface-400">
+                  Decodification Master
+                </span>
+                <span className="text-surface-800">
+                  {masterNameOf(selectedGroup.decodificationMasterId)}
+                </span>
+                <span className="w-full text-xs text-surface-500">
                   Generated from the group prefix and the next number in the series. Not editable.
-                </p>
+                </span>
               </div>
             )}
 
@@ -946,7 +1035,7 @@ function ItemFormModal({
             tone={bandErrors('commercial') ? 'alert' : 'default'}
             open={bands.commercial}
             onToggle={() => toggleBand('commercial')}
-            bodyClassName="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 lg:grid-cols-3"
+            bodyClassName="grid grid-cols-1 gap-x-3 gap-y-2.5 p-3 sm:grid-cols-2 lg:grid-cols-3"
           >
             <SelectField
               wrapClassName="sm:col-span-2"
@@ -1002,14 +1091,19 @@ function ItemFormModal({
               }
               open={bands.config}
               onToggle={() => toggleBand('config')}
-              bodyClassName="space-y-3 p-3"
+              bodyClassName="space-y-2 p-3"
             >
               <p className="text-xs text-surface-500">
                 What this code is built to when nothing else is stated on a line. Leave a
                 group on the datasheet default unless this code is genuinely standardised
                 on something else.
               </p>
-              <div className="grid grid-cols-1 gap-x-4 gap-y-2 lg:grid-cols-2">
+              {/*
+                A flowmeter datasheet carries twenty-odd coded groups. Unfolded in
+                full they were a second screenful under the form; capped, they
+                scroll here and the Save button stays where it was.
+              */}
+              <div className="grid max-h-[min(17rem,34vh)] grid-cols-1 gap-x-4 gap-y-2 overflow-y-auto pr-1 lg:grid-cols-2">
                 {configurableRows.map((row) =>
                   row.kind === 'select' ? (
                     <div

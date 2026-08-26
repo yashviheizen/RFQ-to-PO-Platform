@@ -124,6 +124,7 @@ export function DecodeModal({
       title="Decode a model number"
       subtitle="Read a number back to the product, then change any part of it"
       size="xl"
+      fitViewport
       footer={
         <>
           {result.group && (
@@ -207,7 +208,7 @@ export function DecodeModal({
                 <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-surface-500">
                   Already quoted
                 </div>
-                <div className="divide-y divide-surface-100 overflow-hidden rounded-lg border border-surface-200">
+                <div className="max-h-52 divide-y divide-surface-100 overflow-y-auto rounded-lg border border-surface-200">
                   {inUse.map((x) => (
                     <button
                       key={x.no}
@@ -272,7 +273,8 @@ export function DecodeModal({
               </div>
             )}
 
-            <div className="divide-y divide-surface-100 overflow-hidden rounded-lg border border-surface-200">
+            {/* Twenty coded groups used to run well past the fold; they scroll here. */}
+            <div className="max-h-[min(20rem,40vh)] divide-y divide-surface-100 overflow-y-auto rounded-lg border border-surface-200">
               {rows.map((row) => {
                 if (row.kind !== 'select') return null;
                 const picked = result.values[row.key]?.optionCode ?? '';

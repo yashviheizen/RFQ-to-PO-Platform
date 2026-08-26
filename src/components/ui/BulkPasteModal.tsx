@@ -214,6 +214,7 @@ export function BulkPasteModal({
       title={title}
       subtitle={subtitle}
       size="full"
+      fitViewport
       footer={
         summary ? (
           <>

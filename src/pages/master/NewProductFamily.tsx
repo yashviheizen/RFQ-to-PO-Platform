@@ -205,6 +205,7 @@ export function NewProductFamily({
       title="New Product Family"
       subtitle="Register the family, its datasheet and its first sizes in one go"
       size="xl"
+      fitViewport
       footer={
         <>
           <Button variant="secondary" onClick={step === 0 ? onClose : () => setStep((s) => s - 1)}>
@@ -385,15 +386,33 @@ export function NewProductFamily({
             )}
           </div>
 
-          <div className="overflow-hidden rounded-lg border border-surface-200">
+          {/*
+            Releasing every value off the datasheet can drop twenty rows in here.
+            They scroll under a pinned header instead of growing the dialog. The
+            header is sticky on the cells, not on <thead>: a collapsed-border
+            table leaves a sliver of the scrolled row above a sticky <thead>.
+          */}
+          <div className="max-h-[min(19rem,38vh)] overflow-y-auto rounded-lg border border-surface-200">
             <table className="w-full text-sm">
-              <thead className="bg-surface-50 text-xs uppercase tracking-wide text-surface-500">
+              <thead className="text-xs uppercase tracking-wide text-surface-500">
                 <tr>
-                  <th className="w-28 px-2 py-2 text-left">Code</th>
-                  <th className="w-40 px-2 py-2 text-left">{axis.label || 'Variant'}</th>
-                  <th className="px-2 py-2 text-left">Name (optional)</th>
-                  <th className="w-32 px-2 py-2 text-right">Unit Price</th>
-                  <th className="w-8" />
+                  {[
+                    { label: 'Code', className: 'w-28 text-left' },
+                    { label: axis.label || 'Variant', className: 'w-40 text-left' },
+                    { label: 'Name (optional)', className: 'text-left' },
+                    { label: 'Unit Price', className: 'w-32 text-right' },
+                    { label: '', className: 'w-8' },
+                  ].map((h, i) => (
+                    <th
+                      key={i}
+                      className={classNames(
+                        'sticky top-0 z-10 bg-surface-50 px-2 py-2 shadow-[inset_0_-1px_0_#e5e5e2]',
+                        h.className
+                      )}
+                    >
+                      {h.label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface-100">

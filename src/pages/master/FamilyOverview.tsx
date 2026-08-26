@@ -17,6 +17,15 @@ import {
 type Tab = 'items' | 'datasheet' | 'rules';
 
 /**
+ * Every tab scrolls inside this well instead of growing the dialog: a 46-row
+ * datasheet no longer pushes the modal several screens tall — the rows scroll
+ * under their own pinned header. The cap is about nine or ten rows, and short
+ * tabs still shrink to fit rather than leaving an empty box. 55vh keeps the
+ * whole dialog on screen on a laptop.
+ */
+const WELL = 'max-h-[min(22rem,55vh)] overflow-y-auto';
+
+/**
  * Everything about one product family in a single view — its released item
  * codes, the datasheet they all inherit, and the rules that govern selling
  * them. Previously these lived on three separate pages.
@@ -106,8 +115,9 @@ export function FamilyOverview({
       title={group.name}
       subtitle={`${category?.name ?? '—'} · ${group.prefix} series · next ${nextItemCode(group)}`}
       size="xl"
+      fitViewport
     >
-      <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg bg-surface-50 px-3 py-2 text-sm">
+      <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-surface-50 px-3 py-1.5 text-[12px]">
         <span className="text-surface-600">
           <b className="text-surface-800">{finished.length}</b> finished
         </span>
@@ -137,14 +147,14 @@ export function FamilyOverview({
         {!master && <StatusBadge tone="amber" label="No datasheet authored" />}
       </div>
 
-      <div className="mb-3 flex gap-1 border-b border-surface-200">
+      <div className="mb-2 flex gap-1 border-b border-surface-200">
         {TABS.map((t) => (
           <button
             key={t.key}
             type="button"
             onClick={() => setTab(t.key)}
             className={classNames(
-              '-mb-px border-b-2 px-3 py-2 text-sm',
+              '-mb-px border-b-2 px-3 py-1.5 text-[13px]',
               tab === t.key
                 ? 'border-brand-500 font-medium text-brand-700'
                 : 'border-transparent text-surface-500 hover:text-surface-700'
@@ -162,16 +172,31 @@ export function FamilyOverview({
               No item codes released yet for this family.
             </p>
           ) : (
-            <div className="overflow-hidden rounded-lg border border-surface-200">
+            <div className={classNames(WELL, 'rounded-lg border border-surface-200')}>
               <table className="w-full text-sm">
-                <thead className="bg-surface-50 text-xs uppercase tracking-wide text-surface-500">
+                <thead className="text-xs uppercase tracking-wide text-surface-500">
                   <tr>
-                    <th className="px-3 py-2 text-left">Code</th>
-                    <th className="px-3 py-2 text-left">{group.variantAxis.label}</th>
-                    <th className="px-3 py-2 text-left">Decodification No.</th>
-                    <th className="px-3 py-2 text-left">Goods</th>
-                    <th className="px-3 py-2 text-right">Unit Price</th>
-                    <th className="px-3 py-2 text-left">Status</th>
+                    {[
+                      { label: 'Code', align: 'text-left' },
+                      { label: group.variantAxis.label, align: 'text-left' },
+                      { label: 'Decodification No.', align: 'text-left' },
+                      { label: 'Goods', align: 'text-left' },
+                      { label: 'Unit Price', align: 'text-right' },
+                      { label: 'Status', align: 'text-left' },
+                    ].map((h) => (
+                      <th
+                        key={h.label}
+                        className={classNames(
+                          // Sticky sits on the cells rather than the <thead>: a
+                          // collapsed-border table leaves a sliver of the
+                          // scrolled row showing above a sticky <thead>.
+                          'sticky top-0 z-10 bg-surface-50 px-3 py-2 shadow-[inset_0_-1px_0_#e5e5e2]',
+                          h.align
+                        )}
+                      >
+                        {h.label}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-surface-100">
@@ -238,92 +263,103 @@ export function FamilyOverview({
                   </Button>
                 )}
               </div>
-              {master.blocks.map((b) => (
-                <div key={b.id} className="mb-3">
-                  {master.blocks.length > 1 && (
-                    <h4 className="mb-1 text-sm font-semibold text-surface-800">{b.name}</h4>
-                  )}
-                  <div className="divide-y divide-surface-100 rounded-lg border border-surface-200">
-                    {b.rows.map((row) => {
-                      if (row.kind === 'section')
-                        return (
-                          <div
-                            key={row.id}
-                            className="bg-surface-50 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-surface-500"
-                          >
-                            {row.label}
-                          </div>
-                        );
-                      if (row.kind === 'field')
-                        return (
-                          <div
-                            key={row.id}
-                            className="flex items-center justify-between px-3 py-1.5 text-sm"
-                          >
-                            <span className="text-surface-700">{row.label}</span>
-                            <span className="text-surface-500">
-                              {row.control === 'boolean' ? 'Yes / No' : row.defaultValue || '—'}
-                            </span>
-                          </div>
-                        );
-                      return (
-                        <div key={row.id} className="px-3 py-1.5">
-                          <div className="mb-1 flex items-center gap-2 text-sm text-surface-700">
-                            <span>{row.label}</span>
-                            {row.kind === 'components' && (
-                              <span className="chip text-[11px]">components</span>
-                            )}
-                          </div>
-                          <div className="flex flex-wrap gap-1">
-                            {row.options.map((o: SpecOption) => (
-                              <span
-                                key={o.code}
-                                className={classNames(
-                                  'chip text-[11px]',
-                                  o.isDefault && 'ring-1 ring-brand-400'
-                                )}
-                              >
-                                <span className="font-medium">{o.code}</span> — {o.label}
+              <div className={classNames(WELL, 'rounded-lg border border-surface-200')}>
+                {master.blocks.map((b) => (
+                  <div key={b.id} className="border-t border-surface-200 first:border-t-0">
+                    {master.blocks.length > 1 && (
+                      <h4 className="sticky top-0 z-20 border-b border-surface-200 bg-white px-3 py-1.5 text-sm font-semibold text-surface-800">
+                        {b.name}
+                      </h4>
+                    )}
+                    <div className="divide-y divide-surface-100">
+                      {b.rows.map((row) => {
+                        if (row.kind === 'section')
+                          return (
+                            <div
+                              key={row.id}
+                              className={classNames(
+                                // Pinned under the block name so you always know
+                                // which part of the sheet you are looking at.
+                                'sticky z-10 bg-surface-50 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-surface-500',
+                                master.blocks.length > 1 ? 'top-[34px]' : 'top-0'
+                              )}
+                            >
+                              {row.label}
+                            </div>
+                          );
+                        if (row.kind === 'field')
+                          return (
+                            <div
+                              key={row.id}
+                              className="flex items-center justify-between px-3 py-1.5 text-sm"
+                            >
+                              <span className="text-surface-700">{row.label}</span>
+                              <span className="text-surface-500">
+                                {row.control === 'boolean' ? 'Yes / No' : row.defaultValue || '—'}
                               </span>
-                            ))}
+                            </div>
+                          );
+                        return (
+                          <div key={row.id} className="px-3 py-1.5">
+                            <div className="mb-1 flex items-center gap-2 text-sm text-surface-700">
+                              <span>{row.label}</span>
+                              {row.kind === 'components' && (
+                                <span className="chip text-[11px]">components</span>
+                              )}
+                            </div>
+                            <div className="flex flex-wrap gap-1">
+                              {row.options.map((o: SpecOption) => (
+                                <span
+                                  key={o.code}
+                                  className={classNames(
+                                    'chip text-[11px]',
+                                    o.isDefault && 'ring-1 ring-brand-400'
+                                  )}
+                                >
+                                  <span className="font-medium">{o.code}</span> — {o.label}
+                                </span>
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </>
           )}
         </div>
       )}
 
       {tab === 'rules' && (
-        <div className="space-y-2">
+        <>
           {rules.length === 0 ? (
             <p className="py-6 text-center text-sm text-surface-500">
               No limitations or restrictions recorded for this family.
             </p>
           ) : (
-            rules.map((r) => (
-              <div key={r.id} className="rounded-lg border border-surface-200 p-3">
-                <div className="mb-1 flex items-center gap-2">
-                  <StatusBadge tone={LIMITATION_TONE[r.kind]} label={LIMITATION_LABEL[r.kind]} />
-                  <span className="font-medium text-surface-800">{r.title}</span>
-                  {!r.active && <StatusBadge tone="gray" label="Retired" />}
+            <div className={classNames(WELL, 'space-y-2 pr-1')}>
+              {rules.map((r) => (
+                <div key={r.id} className="rounded-lg border border-surface-200 p-3">
+                  <div className="mb-1 flex items-center gap-2">
+                    <StatusBadge tone={LIMITATION_TONE[r.kind]} label={LIMITATION_LABEL[r.kind]} />
+                    <span className="font-medium text-surface-800">{r.title}</span>
+                    {!r.active && <StatusBadge tone="gray" label="Retired" />}
+                  </div>
+                  {r.detail !== r.title && <p className="text-sm text-surface-600">{r.detail}</p>}
+                  {(r.parameter || r.suggestedAlternative || formatBound(r)) && (
+                    <p className="mt-1 text-xs text-surface-500">
+                      {r.parameter && <>Parameter: {r.parameter}. </>}
+                      {formatBound(r) && <>Bound: {formatBound(r)}. </>}
+                      {r.suggestedAlternative && <>Alternative: {r.suggestedAlternative}</>}
+                    </p>
+                  )}
                 </div>
-                {r.detail !== r.title && <p className="text-sm text-surface-600">{r.detail}</p>}
-                {(r.parameter || r.suggestedAlternative || formatBound(r)) && (
-                  <p className="mt-1 text-xs text-surface-500">
-                    {r.parameter && <>Parameter: {r.parameter}. </>}
-                    {formatBound(r) && <>Bound: {formatBound(r)}. </>}
-                    {r.suggestedAlternative && <>Alternative: {r.suggestedAlternative}</>}
-                  </p>
-                )}
-              </div>
-            ))
+              ))}
+            </div>
           )}
-        </div>
+        </>
       )}
     </Modal>
   );

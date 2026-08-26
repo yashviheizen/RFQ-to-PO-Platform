@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ChevronDown,
@@ -170,6 +170,24 @@ const TRAIT_TONE: Record<MaterialTrait, string> = {
  * How this material behaves in service. Only consulted on wetted groups, where
  * it drives the warning a quotation user sees before the quote goes out.
  */
+/**
+ * The editor body scrolls inside the dialog, so a popover anchored below its
+ * trigger gets clipped once the trigger is near the bottom of that scroller.
+ * Measure the room left inside the nearest scrolling ancestor and let the
+ * caller flip the popover above the trigger when it will not fit.
+ */
+function roomBelow(el: HTMLElement) {
+  let limit = window.innerHeight;
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const oy = getComputedStyle(p).overflowY;
+    if (oy === 'auto' || oy === 'scroll') {
+      limit = Math.min(limit, p.getBoundingClientRect().bottom);
+      break;
+    }
+  }
+  return limit - el.getBoundingClientRect().bottom;
+}
+
 function TraitPicker({
   traits,
   onChange,
@@ -178,15 +196,21 @@ function TraitPicker({
   onChange: (next: MaterialTrait[]) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [dropUp, setDropUp] = useState(false);
+  const anchor = useRef<HTMLDivElement>(null);
   const toggle = (t: MaterialTrait) =>
     onChange(traits.includes(t) ? traits.filter((x) => x !== t) : [...traits, t]);
 
   return (
-    <div className="relative">
+    <div className="relative" ref={anchor}>
       <button
         type="button"
         title={traits.length ? traits.map((t) => TRAIT_LABEL[t]).join(', ') : 'Tag how this material behaves in service'}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          // ~190px of menu; flip it up when that will not clear the scroller.
+          if (!open && anchor.current) setDropUp(roomBelow(anchor.current) < 200);
+          setOpen((v) => !v);
+        }}
         className={classNames(
           'flex h-7 w-full items-center justify-center gap-1 rounded-md border px-1.5 text-[11px] font-medium transition-colors',
           traits.length
@@ -204,7 +228,12 @@ function TraitPicker({
             className="fixed inset-0 z-10 cursor-default"
             onClick={() => setOpen(false)}
           />
-          <div className="absolute right-0 top-8 z-20 w-52 rounded-lg border border-surface-200 bg-white p-1 shadow-lg">
+          <div
+            className={classNames(
+              'absolute right-0 z-20 w-52 rounded-lg border border-surface-200 bg-white p-1 shadow-lg',
+              dropUp ? 'bottom-full mb-1' : 'top-8'
+            )}
+          >
             {ALL_TRAITS.map((t) => (
               <button
                 key={t}
@@ -229,12 +258,12 @@ function TraitPicker({
 }
 
 /** A section heading plus the rows that follow it, so 40 flat rows read as 8 groups. */
-interface Section {
+export interface Section {
   head: SpecRow | null;
   rows: SpecRow[];
 }
 
-function groupIntoSections(rows: SpecRow[]): Section[] {
+export function groupIntoSections(rows: SpecRow[]): Section[] {
   const out: Section[] = [];
   for (const row of rows) {
     if (row.kind === 'section' || !out.length) {
@@ -442,6 +471,7 @@ export function DecodificationEditor({
       title={`Edit — ${draft.name}`}
       subtitle={`v${draft.version} · ${stats.rows} rows · ${stats.options} options · ${stats.positions} in the model number`}
       size="xl"
+      fitViewport
       footer={
         <>
           <span className="mr-auto text-xs text-surface-500">
@@ -456,8 +486,8 @@ export function DecodificationEditor({
         </>
       }
     >
-      <div className="space-y-3">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="space-y-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           <TextField
             label="Master name"
             value={draft.name}
@@ -675,8 +705,10 @@ function RowTools({
   onInsert: (kind: SpecRow['kind']) => void;
 }) {
   const [menu, setMenu] = useState(false);
+  const [dropUp, setDropUp] = useState(false);
+  const anchor = useRef<HTMLDivElement>(null);
   return (
-    <div className="relative flex items-center">
+    <div className="relative flex items-center" ref={anchor}>
       <button type="button" title="Move up" onClick={() => onMove(-1)} className="rounded p-1 text-surface-400 hover:bg-surface-100">
         <ChevronUp className="h-4 w-4" />
       </button>
@@ -686,7 +718,11 @@ function RowTools({
       <button
         type="button"
         title="Insert a row below this one"
-        onClick={() => setMenu((v) => !v)}
+        onClick={() => {
+          // ~140px of menu; flip it up when that will not clear the scroller.
+          if (!menu && anchor.current) setDropUp(roomBelow(anchor.current) < 150);
+          setMenu((v) => !v);
+        }}
         className="rounded p-1 text-surface-400 hover:bg-surface-100"
       >
         <CornerDownRight className="h-4 w-4" />
@@ -699,7 +735,12 @@ function RowTools({
             className="fixed inset-0 z-10 cursor-default"
             onClick={() => setMenu(false)}
           />
-          <div className="absolute right-8 top-6 z-20 w-40 rounded-lg border border-surface-200 bg-white py-1 shadow-lg">
+          <div
+            className={classNames(
+              'absolute right-8 z-20 w-40 rounded-lg border border-surface-200 bg-white py-1 shadow-lg',
+              dropUp ? 'bottom-full mb-1' : 'top-6'
+            )}
+          >
             {(['section', 'field', 'select', 'components'] as const).map((k) => (
               <button
                 key={k}
