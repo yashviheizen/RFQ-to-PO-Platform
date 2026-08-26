@@ -1119,6 +1119,14 @@ export interface InboxEmail {
   // Decodification options set by hand on a line, keyed by requirement-item id →
   // the master's option-group key → the option code chosen.
   requirementOptions?: Record<string, Record<string, string>>;
+  // An option a sales user typed themselves, on a group the decodification
+  // master does not offer it on, with the price they are quoting it at. Keyed by
+  // requirement-item id -> option-group key.
+  requirementCustomOptions?: Record<string, Record<string, { label: string; price: number }>>;
+  // Deviations, limitation warnings and custom prices a human has accepted on a
+  // line. Keyed by requirement-item id -> acknowledgement keys. The keys carry
+  // the value they vouch for, so changing a selection retires its own tick.
+  requirementAcknowledged?: Record<string, string[]>;
   validationFailed?: boolean; // commercial validation failed (e.g. PO vs quote mismatch)
   draft?: OutgoingDraft;
   draftSaved: boolean;

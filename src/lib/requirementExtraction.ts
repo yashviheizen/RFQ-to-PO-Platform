@@ -5,21 +5,27 @@ import type {
   ItemGroup,
   LineDecodification,
   LineItem,
+  ProductLimitation,
   Quotation,
   SalesOrder,
+  SpecValue,
 } from '@/types';
 import { inquiryIdOfEmail } from '@/lib/inquiry';
 import type { LineMatch } from '@/lib/itemMatch';
 import { matchLineToItem } from '@/lib/itemMatch';
 import { applyRulesOnChange, initLineDecodification } from '@/lib/decodification';
-import { composeModelNo } from '@/lib/itemCoding';
+import { composeModelNo, optionLabel } from '@/lib/itemCoding';
 import {
   PART_FIELDS,
   masterCoveredFields,
   masterFieldSeed,
+  masterRowFor,
   masterSelectionFor,
   subsumedFields,
 } from '@/lib/masterDatasheet';
+import type { CustomOption } from '@/lib/linePricing';
+import type { LineReview } from '@/lib/lineReview';
+import { reviewLine } from '@/lib/lineReview';
 import type { Domain } from '@/lib/requirementFields';
 import { FIELD_BY_KEY, FIELD_SPECS, REQUIRED_FIELDS, fieldLabel, missingKeysOf, validateFields } from '@/lib/requirementFields';
 
@@ -65,6 +71,8 @@ export interface MasterCatalog {
   /** Already narrowed to what a document may quote — see quotableItems(). */
   codes: ItemCode[];
   masters: DecodificationMaster[];
+  /** The live Product Limitations guide, read against every matched line. */
+  limitations: ProductLimitation[];
 }
 
 export interface RequirementItem {
@@ -90,6 +98,13 @@ export interface RequirementItem {
    * the line matches no item code — there is nothing to configure.
    */
   decodification: LineDecodification | null;
+  /**
+   * The family's STANDARD build — its decodification master's own defaults,
+   * narrowed by the item code. This is the configuration suggested for the line
+   * before the enquiry or anyone else has a say, and what every deviation on the
+   * card is measured against.
+   */
+  suggested: LineDecodification | null;
   /** The composed decodification number, '' when unmatched. */
   modelNo: string;
   /** Instrument tag number, or a tag range when the line covers several units. */
@@ -133,6 +148,17 @@ export interface RequirementItem {
   edited: boolean;
   /** A human has explicitly confirmed this line. */
   confirmedByUser: boolean;
+  /**
+   * The line read against the masters: where it deviates from the standard
+   * build, which Product Limitations have something to say about it, what the
+   * configuration does to the price, and what a human still has to accept.
+   */
+  review: LineReview;
+  /**
+   * List price plus every configuration uplift — what this line actually costs
+   * as configured. Null when the line matches no item code.
+   */
+  configuredPrice: number | null;
 }
 
 export interface RequirementExtraction {
@@ -382,6 +408,69 @@ function configureLine(
   return { ...line, composedModelNo: composeModelNo(group, master, values, line.components) };
 }
 
+/**
+ * Fields a customer plausibly names in an enquiry when they want something other
+ * than our standard build. Materials and certification, mostly: nobody writes
+ * "supply it in your usual body MOC", they write "wetted parts SS 316L".
+ */
+const REQUESTABLE_FIELDS: string[] = [
+  'wettedMoc',
+  'linerMaterial',
+  'electrodeMaterial',
+  'measuringTubeMaterial',
+  'floatMoc',
+  'flowTubeMoc',
+  'bodyMoc',
+  'connectionStandard',
+  'connectionMoc',
+  'areaClassification',
+  'output',
+];
+
+/**
+ * What THIS enquiry asked for that our standard build does not give it.
+ *
+ * A deviation is only worth surfacing if enquiries actually contain them, and
+ * an enquiry that agrees with the catalogue on every option group is the common
+ * case, not the interesting one. So roughly a third of matched lines carry one
+ * stated departure from the family standard — the real-world shape of it, where
+ * a customer names one material and leaves the rest of the build to us.
+ *
+ * Deterministic in the line's own seed, like everything else here: the same
+ * email always asks for the same thing.
+ */
+/** '15 NB', 'DN 80', '100NB' off an item code's variant, as a bore this app reads. */
+function variantBore(variant?: string): string | null {
+  if (!variant) return null;
+  const m = /(\d+(?:\.\d+)?)\s*(?:nb|mm|dn)?\b/i.exec(variant.replace(/^dn\s*/i, ''));
+  return m ? `${m[1]} NB` : null;
+}
+
+function requestedDeviation(
+  seed: number,
+  master: DecodificationMaster | null,
+  standard: Record<string, SpecValue>
+): Record<string, string> {
+  if (!master || seed % 3 !== 0) return {};
+
+  const candidates: { key: string; label: string }[] = [];
+  for (const key of REQUESTABLE_FIELDS) {
+    const row = masterRowFor(master, key);
+    if (!row) continue;
+    const current = standard[row.key]?.optionCode;
+    if (!current) continue;
+    // 'Custom (Mention)' needs free text nobody supplied — it is not something
+    // an enquiry can be read as having asked for.
+    const alternatives = row.options.filter((o) => !o.requiresText && o.code !== current);
+    if (!alternatives.length) continue;
+    candidates.push({ key, label: optionLabel(alternatives[seed % alternatives.length]) });
+  }
+  if (!candidates.length) return {};
+
+  const chosen = candidates[(seed >> 3) % candidates.length];
+  return { [chosen.key]: chosen.label };
+}
+
 // ---------------------------------------------------------------------------
 // The datasheet the AI read off the enquiry
 // ---------------------------------------------------------------------------
@@ -627,6 +716,8 @@ export function requirementExtraction(
   const edits = email.requirementEdits ?? {};
   const picks = email.requirementItemMatch ?? {};
   const optionEdits = email.requirementOptions ?? {};
+  const customOptions = email.requirementCustomOptions ?? {};
+  const acknowledged = email.requirementAcknowledged ?? {};
   const confirmedIds = new Set(email.requirementConfirmed ?? []);
 
   // The enquiry's own weak spots drag the whole reading down: every extraction
@@ -665,11 +756,28 @@ export function requirementExtraction(
       // --- The Item Master half of the line ---------------------------------
       const { match, matchedByUser } = resolveMatch(line.name, catalog, picks[id]);
       const name = match.item?.name ?? line.name;
+      // What this family is BUILT as when nobody asks otherwise — suggested for
+      // the line from its product family and item code alone, and the yardstick
+      // every deviation below is measured against.
+      const suggested =
+        match.item && match.group && match.master
+          ? initLineDecodification(match.group, match.master, match.item)
+          : null;
+      // The one thing this enquiry asked for that our standard build does not
+      // give it. It sits UNDER the human's corrections in authority: a sales
+      // engineer who overrules the customer's material meant to.
+      const requested = requestedDeviation(seed, match.master, suggested?.values ?? {});
       // A matched line is configured against its own family's datasheet; only an
       // unmatched one still needs a model invented for it.
       const decodification =
         match.item && match.group && match.master
-          ? configureLine(match.group, match.master, match.item, edits[id], optionEdits[id])
+          ? configureLine(
+              match.group,
+              match.master,
+              match.item,
+              { ...requested, ...edits[id] },
+              optionEdits[id]
+            )
           : null;
       const standardFields = stated(
         match.master && decodification ? masterFieldSeed(match.master, decodification.values) : {},
@@ -721,6 +829,11 @@ export function requirementExtraction(
       for (const key of [...pool.slice(from), ...pool.slice(0, from)].slice(0, seededMissing)) {
         seeded[key] = '';
       }
+      // A requested deviation is something the customer WROTE, so it belongs in
+      // the reading of the enquiry — not in the corrections layer above it.
+      // Without this it would never show in compare-with-source, and the card
+      // would credit sales with a change the customer asked for.
+      for (const [key, value] of Object.entries(requested)) seeded[key] = value;
 
       // A line the AI could not read carries a contradiction, not just a gap:
       // the enquiry's own figures disagree, which is what the drawer shows red.
@@ -745,9 +858,36 @@ export function requirementExtraction(
       const edited = Boolean(edit);
       const confirmedByUser = confirmedIds.has(id);
 
-      const missingKeys = missingKeysOf(fields, domain);
+      const missingKeys = missingKeysOf(fields, domain, new Set(absentParts));
       const invalid = validateFields(fields, domain);
       const invalidCount = Object.keys(invalid).length;
+
+      // The join with the other two masters: deviations from the standard build,
+      // the Product Limitations that bear on THIS line's datasheet, and what the
+      // configuration does to the catalogue price.
+      const review = reviewLine({
+        master: match.master,
+        suggested,
+        configured: decodification,
+        // The item code's own size is a fact about the line even when the
+        // datasheet is silent on it — an 'Orifice Plate 15 NB' is 15 NB. Feeding
+        // it to the rule reader turns "pipe size is not stated" into the real
+        // answer, which for that line is that the family needs 50 NB and up.
+        // It stays out of `fields` proper: the datasheet still shows the gap,
+        // because the customer genuinely has not stated a line size.
+        fields:
+          fields.lineSize?.trim() || !variantBore(match.item?.variantValue)
+            ? fields
+            : { ...fields, lineSize: variantBore(match.item?.variantValue) as string },
+        itemGroupId: match.group?.id ?? '',
+        itemId: match.item?.id ?? '',
+        limitations: catalog.limitations,
+        listPrice: match.item?.unitPrice ?? 0,
+        customOptions: (customOptions[id] ?? {}) as Record<string, CustomOption>,
+        optionEdits: optionEdits[id] ?? {},
+        datasheetEdits: edit ?? {},
+        acknowledged: new Set(acknowledged[id] ?? []),
+      });
 
       // Filling in what the enquiry never stated genuinely improves the reading;
       // a value that cannot be true genuinely damages it.
@@ -773,6 +913,13 @@ export function requirementExtraction(
         // "quotable". So a confirmed line that is later edited back to a gap
         // drops out of Confirmed on its own.
         status = 'needs_review';
+      } else if (review.outstanding > 0) {
+        // A deviation from the standard build, a limitation this line trips, or
+        // a price somebody typed by hand. None of them stop the line being read
+        // correctly — they stop it being quoted without a human saying yes. This
+        // outranks the confirmation for the same reason a missing field does:
+        // Generate Quote reads Confirmed as "quotable".
+        status = 'needs_review';
       } else if (confirmedByUser) {
         status = 'confirmed';
       } else if (confidence < 80) {
@@ -793,6 +940,7 @@ export function requirementExtraction(
         itemGroupId: match.group?.id ?? '',
         unitPrice: match.item?.unitPrice ?? null,
         decodification,
+        suggested,
         modelNo: decodification?.composedModelNo ?? '',
         tag: fields.tag || tag,
         service: fields.service || service,
@@ -812,6 +960,8 @@ export function requirementExtraction(
         errorNote,
         edited,
         confirmedByUser,
+        review,
+        configuredPrice: match.item ? review.price.configured : null,
       });
     }
   });

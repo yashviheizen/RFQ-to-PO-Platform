@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, CheckCircle2, ChevronRight, Columns2, Columns3, ListChecks, OctagonAlert, Package, PackageSearch, Tag } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronRight, Columns2, Columns3, ListChecks, OctagonAlert, Package, PackageSearch, Tag, TriangleAlert } from 'lucide-react';
 import type { InboxEmail } from '@/types';
 import type { RequirementItem, RequirementStatus } from '@/lib/requirementExtraction';
 import { requirementExtraction } from '@/lib/requirementExtraction';
@@ -272,6 +272,28 @@ function PanelHeader() {
   );
 }
 
+/**
+ * What is still waiting on a person for this line, in the words the Item Master
+ * card uses for it. Counted by kind rather than totalled, because "3 items" and
+ * "a limitation this service trips" are not the same news.
+ */
+function pendingSummary(item: RequirementItem): string {
+  const count = (kind: string) => item.review.pending.filter((c) => c.kind === kind).length;
+  const parts: string[] = [];
+  const dev = count('deviation');
+  const lim = count('limitation');
+  const price = count('pricing');
+  if (dev) parts.push(`${dev} ${dev === 1 ? 'deviation' : 'deviations'} from standard`);
+  if (lim)
+    parts.push(
+      item.review.blocked
+        ? `${lim} product ${lim === 1 ? 'limitation' : 'limitations'}`
+        : `${lim} limitation ${lim === 1 ? 'warning' : 'warnings'}`
+    );
+  if (price) parts.push(`${price} custom ${price === 1 ? 'price' : 'prices'}`);
+  return parts.join(', ');
+}
+
 function RequirementCard({
   item,
   active,
@@ -347,8 +369,24 @@ function RequirementCard({
           <span className="min-w-0 flex-1 truncate font-mono text-[10px] text-surface-400" title={item.modelNo}>
             {item.modelNo}
           </span>
-          {item.unitPrice !== null && (
-            <span className="flex-none tabular-nums text-surface-500">{formatINR(item.unitPrice)}</span>
+          {item.configuredPrice !== null && (
+            <span
+              className="flex-none tabular-nums text-surface-500"
+              title={
+                item.review.price.uplift > 0
+                  ? `List ${formatINR(item.review.price.listPrice)} + ${formatINR(
+                      item.review.price.uplift
+                    )} for this configuration`
+                  : undefined
+              }
+            >
+              {formatINR(item.configuredPrice)}
+              {/* A price that is no longer the catalogue's own says so on the
+                  card. The breakdown behind it is one click away. */}
+              {item.review.price.uplift > 0 && (
+                <span className="ml-0.5 text-[10px] font-semibold text-brand-600">cfg</span>
+              )}
+            </span>
           )}
         </p>
       ) : (
@@ -400,6 +438,26 @@ function RequirementCard({
           {!item.errorNote && item.missingFields.length > 0 && (
             <p className="mt-1 line-clamp-2 text-[11px] leading-4 text-amber-700" title={item.missingFields.join(', ')}>
               Missing: {item.missingFields.join(', ')}
+            </p>
+          )}
+
+          {/* 6 — what the masters have to say. A line can read perfectly and
+              still not be quotable: it may depart from the standard build, or
+              trip a rule in the Product Limitations guide. Both are settled by
+              a person, on the Item Master card inside the drawer. */}
+          {item.review.outstanding > 0 && (
+            <p
+              className={classNames(
+                'mt-1 flex items-start gap-1 text-[11px] leading-4',
+                item.review.blocked ? 'text-rose-700' : 'text-amber-700'
+              )}
+            >
+              {item.review.blocked ? (
+                <OctagonAlert className="mt-px h-3 w-3 flex-none" />
+              ) : (
+                <TriangleAlert className="mt-px h-3 w-3 flex-none" />
+              )}
+              <span className="line-clamp-2 min-w-0">{pendingSummary(item)} to confirm</span>
             </p>
           )}
         </>

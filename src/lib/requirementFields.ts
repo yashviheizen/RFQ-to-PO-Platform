@@ -353,9 +353,23 @@ export function validateFields(fields: Record<string, string>, domain: Domain): 
   return errors;
 }
 
-/** The required fields this line still has not stated. */
-export function missingKeysOf(fields: Record<string, string>, domain: Domain): string[] {
-  return REQUIRED_FIELDS[domain].filter((key) => !(fields[key] ?? '').trim());
+/**
+ * The required fields this line still has not stated.
+ *
+ * `notApplicable` are the keys the matched family cannot state at all — a part
+ * it does not have, or a field it already answers through another one. A blank
+ * there is not a gap anyone can close: chasing the customer for a flange rating
+ * on a family whose code already carries "ASA 150 # RF" asks for a value the
+ * datasheet has nowhere to put, and would hold the line in review for ever.
+ */
+export function missingKeysOf(
+  fields: Record<string, string>,
+  domain: Domain,
+  notApplicable: Set<string> = new Set()
+): string[] {
+  return REQUIRED_FIELDS[domain].filter(
+    (key) => !notApplicable.has(key) && !(fields[key] ?? '').trim()
+  );
 }
 
 // ---------------------------------------------------------------------------

@@ -4,6 +4,7 @@ import type { InboxEmail } from '@/types';
 import type { RequirementItem } from '@/lib/requirementExtraction';
 import type { Domain, FieldSpec } from '@/lib/requirementFields';
 import {
+  FIELD_SPECS,
   REQUIREMENT_SECTIONS,
   fieldLabel,
   fieldOptions,
@@ -82,11 +83,20 @@ export function RequirementDetailDrawer({
   const absent = (key: string) =>
     Boolean(item.itemId) &&
     ((PART_FIELDS.includes(key) && !covered.has(key)) || subsumed.has(key));
+  // ...and a required field that cannot be specified is not a required field
+  // this line is still missing, or Confirm Item would never come off its lock.
+  const notApplicable = useMemo(
+    () => new Set(FIELD_SPECS.map((s) => s.key).filter(absent)),
+    [item.itemId, covered, subsumed] // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   // Validated live, so a corrected value stops being red as it is typed rather
   // than only once it is saved.
   const invalid = useMemo(() => validateFields(draft, item.domain), [draft, item.domain]);
-  const missingKeys = useMemo(() => new Set(missingKeysOf(draft, item.domain)), [draft, item.domain]);
+  const missingKeys = useMemo(
+    () => new Set(missingKeysOf(draft, item.domain, notApplicable)),
+    [draft, item.domain, notApplicable]
+  );
   const invalidCount = Object.keys(invalid).length;
 
   const dirty = useMemo(
@@ -114,10 +124,14 @@ export function RequirementDetailDrawer({
   };
 
   // Confirming is a statement that this line is ready to be quoted, so it can
-  // only be made once the datasheet supports it: nothing contradictory, and
-  // nothing a quotation needs left blank. Save Changes stays open regardless,
-  // so partial work is never lost on the way to chasing the customer.
-  const confirmBlocked = invalidCount > 0 || missingKeys.size > 0;
+  // only be made once the datasheet supports it: nothing contradictory, nothing
+  // a quotation needs left blank, and nothing on the Item Master card still
+  // waiting to be accepted — a deviation from the standard build, a product
+  // limitation this service trips, or a price somebody typed in by hand. Save
+  // Changes stays open regardless, so partial work is never lost on the way to
+  // chasing the customer.
+  const outstanding = item.review.outstanding;
+  const confirmBlocked = invalidCount > 0 || missingKeys.size > 0 || outstanding > 0;
 
   const onConfirm = () => {
     persist(true);
@@ -149,6 +163,8 @@ export function RequirementDetailDrawer({
               ? `${invalidCount} ${invalidCount === 1 ? 'value cannot' : 'values cannot'} be right — fix before confirming`
               : missingKeys.size > 0
               ? `${missingKeys.size} required ${missingKeys.size === 1 ? 'field' : 'fields'} still unstated`
+              : outstanding > 0
+              ? `${outstanding} ${outstanding === 1 ? 'deviation or warning' : 'deviations and warnings'} still to confirm`
               : dirty
               ? 'Unsaved changes'
               : 'Datasheet complete'}
@@ -169,6 +185,8 @@ export function RequirementDetailDrawer({
                 ? 'Fix the values that cannot be right before confirming.'
                 : missingKeys.size > 0
                 ? 'Complete every required field before confirming this line.'
+                : outstanding > 0
+                ? 'Accept every deviation, limitation warning and custom price on the Item Master card first.'
                 : undefined
             }
           >

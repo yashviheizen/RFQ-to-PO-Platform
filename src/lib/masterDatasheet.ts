@@ -64,7 +64,7 @@ export function codedRows(master: DecodificationMaster): Extract<SpecRow, { kind
 }
 
 /** Every select row, coded or datasheet-only. */
-function selectRows(master: DecodificationMaster): Extract<SpecRow, { kind: 'select' }>[] {
+export function selectRows(master: DecodificationMaster): Extract<SpecRow, { kind: 'select' }>[] {
   return master.blocks.flatMap((b) => b.rows).flatMap((r) => (r.kind === 'select' ? [r] : []));
 }
 

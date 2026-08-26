@@ -589,8 +589,10 @@ function usesExtraction(quotation: Quotation, extraction: RequirementExtraction 
  * decodification numbers.
  *
  * Prices come from the quotation's own matching line first (it may already have
- * been negotiated), then the item master, then zero — a zero rate is visible in
- * the table and in the grand total, which is the honest place for a gap.
+ * been negotiated), then the line AS CONFIGURED — list price plus every uplift
+ * the deviations carry, which is what this build actually costs — then the bare
+ * item master rate, then zero. A zero rate is visible in the table and in the
+ * grand total, which is the honest place for a gap.
  */
 function seedLines(
   quotation: Quotation,
@@ -609,7 +611,11 @@ function seedLines(
   const groups = new Map<string, Group>();
   for (const it of extraction.items) {
     if (it.status === 'error') continue;
-    const key = `${it.itemId || it.name}#${it.modelNo}`;
+    // Two tags only merge when they are the same code at the same build AND the
+    // same money. A custom option does not move the decodification number, so
+    // without the price in the key a special would be folded into the standard
+    // line beside it and quoted at the wrong rate.
+    const key = `${it.itemId || it.name}#${it.modelNo}#${it.configuredPrice ?? ''}`;
     const qty = it.quantity ?? 1;
     const g = groups.get(key);
     if (g) g.qty += qty;
@@ -636,7 +642,11 @@ function seedLines(
       hsnCode: source?.hsnCode ?? prior?.hsnCode ?? '',
       quantity: g.qty,
       unit: g.unit || source?.unit || prior?.unit || 'Nos',
-      unitPrice: prior?.unitPrice ?? source?.unitPrice ?? 0,
+      // The CONFIGURED price, not the bare catalogue rate: the electrode moved
+      // to Hastelloy and the flange to 600#, and the meter being quoted is not
+      // the one the list price describes. A price already negotiated on this
+      // quotation still outranks it — that number was agreed with a customer.
+      unitPrice: prior?.unitPrice ?? g.item.configuredPrice ?? source?.unitPrice ?? 0,
       discountPct: prior?.discountPct ?? 0,
       taxPct: prior?.taxPct ?? 18,
       // The configuration agreed on the enquiry line IS what is being quoted.

@@ -14,13 +14,16 @@ import { useApp } from '@/context/AppContext';
  * goes through here instead, so releasing a code shows up immediately.
  */
 export function useMasterCatalog(): MasterCatalog {
-  const { itemGroups, itemCodes, decodificationMasters } = useApp();
+  const { itemGroups, itemCodes, decodificationMasters, productLimitations } = useApp();
   return useMemo(
     () => ({
       groups: itemGroups,
       codes: quotableItems(itemCodes),
       masters: decodificationMasters,
+      // The limitation guide travels with the catalogue: a line cannot be read
+      // against the family's rules unless the rules arrive with the family.
+      limitations: productLimitations,
     }),
-    [itemGroups, itemCodes, decodificationMasters]
+    [itemGroups, itemCodes, decodificationMasters, productLimitations]
   );
 }

@@ -1,26 +1,34 @@
 import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
   Ban,
   Check,
+  CheckCircle2,
   ChevronDown,
+  Circle,
   Droplets,
   Info,
   Package,
+  Pencil,
   RotateCcw,
   Search,
+  ShieldCheck,
   Sparkles,
   Wrench,
+  X,
   XCircle,
 } from 'lucide-react';
 import type { InboxEmail, ProductLimitation, SpecOption } from '@/types';
 import type { RequirementItem } from '@/lib/requirementExtraction';
 import { MATCH_QUALITY_LABEL, type MatchQuality } from '@/lib/itemMatch';
 import { codedRows } from '@/lib/masterDatasheet';
-import { initLineDecodification } from '@/lib/decodification';
 import { optionLabel } from '@/lib/itemCoding';
 import { suitabilityFlags, TRAIT_LABEL, wettedParts } from '@/lib/decoder';
 import { LIMITATION_RANK } from '@/lib/limitations';
+import { FINDING_LABEL, type FindingLevel } from '@/lib/limitationCheck';
+import { ORIGIN_LABEL } from '@/lib/lineReview';
+import type { CustomOption } from '@/lib/linePricing';
 import { ModelNo } from '@/components/ui/ModelNo';
 import { SectionCard, StatusBadge } from '@/components/ui';
 import { classNames, formatINR } from '@/lib/format';
@@ -37,10 +45,30 @@ import type { BadgeTone } from '@/lib/labels';
  * Until these two halves are joined a line has no price, no model number and
  * nothing an ERP can receive — it is only a sentence from an email.
  *
+ * The three masters all get a say here, in the order a sales engineer needs
+ * them:
+ *
+ *   Decodification — the suggested build for this family, and every point where
+ *   this line departs from it. Only the departures are listed. A screen showing
+ *   forty option groups all reading "standard" is a screen nobody checks.
+ *
+ *   Product Limitations — the rules that bear on THIS line's datasheet, graded
+ *   Recommendation / Warning / Not Suitable, with the rest of the family's guide
+ *   still one click away.
+ *
+ *   Item Master — what the configuration costs, itemised, so a price that has
+ *   moved off the catalogue figure says why it moved.
+ *
  * Everything here is a statement a human can overrule, because the ones that
  * matter commercially always are: the item code (the wording may name a product
  * we do not make in that variant) and any single option group (a customer who
- * asks for SS 316L gets SS 316L, and the number has to say so).
+ * asks for SS 316L gets SS 316L, and the number has to say so) — including with
+ * an option we do not list at all, at a price they set themselves.
+ *
+ * And every departure has to be ACCEPTED before the line counts as quotable.
+ * Not because the reading is doubtful, but because a deviation, a tripped
+ * limitation and a hand-typed price are all commitments the company makes to a
+ * customer, and a person should make them knowingly.
  */
 
 const QUALITY_TONE: Record<MatchQuality, BadgeTone> = {
@@ -51,6 +79,23 @@ const QUALITY_TONE: Record<MatchQuality, BadgeTone> = {
   none: 'red',
 };
 
+/** How a finding reads on the card — the three words a reviewer acts on. */
+const FINDING_META: Record<FindingLevel, { tone: string; icon: JSX.Element }> = {
+  not_suitable: {
+    tone: 'border-rose-200 bg-rose-50 text-rose-700',
+    icon: <XCircle className="mt-px h-3.5 w-3.5 flex-none" />,
+  },
+  warning: {
+    tone: 'border-amber-200 bg-amber-50 text-amber-800',
+    icon: <AlertTriangle className="mt-px h-3.5 w-3.5 flex-none" />,
+  },
+  recommendation: {
+    tone: 'border-sky-200 bg-sky-50 text-sky-800',
+    icon: <Info className="mt-px h-3.5 w-3.5 flex-none" />,
+  },
+};
+
+/** The guide's own five kinds, for the rules that had nothing to say here. */
 const KIND_META: Record<
   ProductLimitation['kind'],
   { tone: string; icon: JSX.Element; label: string }
@@ -82,10 +127,8 @@ const KIND_META: Record<
   },
 };
 
-// The guide gives a family up to two dozen rules. Most are read once at
-// design-in; what a reviewer needs on the line is whatever could stop the
-// quote, so lead with those and fold the rest away.
-const COLLAPSED_LIMIT = 3;
+/** Sentinel select value that opens the custom-option editor. */
+const CUSTOM = '__custom__';
 
 export function RequirementItemPanel({
   email,
@@ -94,15 +137,16 @@ export function RequirementItemPanel({
   email: InboxEmail;
   item: RequirementItem;
 }) {
-  const { updateEmail, addToast, productLimitations } = useApp();
+  const { updateEmail, addToast } = useApp();
   const catalog = useMasterCatalog();
   const [picking, setPicking] = useState(false);
   const [search, setSearch] = useState('');
   const [showAllOptions, setShowAllOptions] = useState(false);
   const [showAllRules, setShowAllRules] = useState(false);
 
-  const { match, decodification } = item;
+  const { match, decodification, review } = item;
   const master = match.master;
+  const price = review.price;
 
   const chosen = useMemo(
     () =>
@@ -113,43 +157,37 @@ export function RequirementItemPanel({
   );
 
   const rows = useMemo(() => (master ? codedRows(master) : []), [master]);
-
-  // The build the item code ships as. A row is worth marking when it differs
-  // from this, whichever surface moved it — an option set here and a material
-  // corrected in the datasheet below are the same departure from standard, and
-  // showing only one of them would misread the number.
-  const standard = useMemo(
-    () =>
-      match.item && match.group && master
-        ? initLineDecodification(match.group, master, match.item).values
-        : {},
-    [match.item, match.group, master]
-  );
   const flags = useMemo(() => (master ? suitabilityFlags(master, chosen) : []), [master, chosen]);
   const wetted = useMemo(() => (master ? wettedParts(master, chosen) : []), [master, chosen]);
 
-  // A limitation on the family applies to every code in it; one on a code
-  // applies only to the code that was actually matched.
-  const limitations = useMemo(
-    () =>
-      productLimitations
-        .filter(
-          (l) =>
-            l.active &&
-            (l.itemGroupId === item.itemGroupId || l.itemCodeId === item.itemId)
-        )
-        .sort((a, b) => LIMITATION_RANK[a.kind] - LIMITATION_RANK[b.kind]),
-    [productLimitations, item.itemGroupId, item.itemId]
+  // The family's rules that had nothing to say about this line's datasheet.
+  // They are still the guide, so they stay readable — just not in the way of
+  // the ones that did.
+  const quiet = useMemo(
+    () => [...review.quiet].sort((a, b) => LIMITATION_RANK[a.kind] - LIMITATION_RANK[b.kind]),
+    [review.quiet]
   );
 
   const optionEdits = email.requirementOptions?.[item.id] ?? {};
+  const customOptions = (email.requirementCustomOptions?.[item.id] ?? {}) as Record<
+    string,
+    CustomOption
+  >;
+  const acknowledged = useMemo(
+    () => new Set(email.requirementAcknowledged?.[item.id] ?? []),
+    [email.requirementAcknowledged, item.id]
+  );
 
   const setItemMatch = (itemId: string) => {
     updateEmail(email.id, {
       requirementItemMatch: { ...(email.requirementItemMatch ?? {}), [item.id]: itemId },
       // The previous code's option groups do not exist on the new family, so
-      // carrying them over would silently drop segments from the number.
+      // carrying them over would silently drop segments from the number. Nor do
+      // its deviations, warnings and prices — every acceptance was about a
+      // product this line is no longer being quoted as.
       requirementOptions: { ...(email.requirementOptions ?? {}), [item.id]: {} },
+      requirementCustomOptions: { ...(email.requirementCustomOptions ?? {}), [item.id]: {} },
+      requirementAcknowledged: { ...(email.requirementAcknowledged ?? {}), [item.id]: [] },
     });
     const picked = catalog.codes.find((c) => c.id === itemId);
     addToast({
@@ -170,10 +208,52 @@ export function RequirementItemPanel({
     });
   };
 
+  const setCustomOption = (rowKey: string, custom: CustomOption | null) => {
+    const next = { ...customOptions };
+    if (custom) next[rowKey] = custom;
+    else delete next[rowKey];
+    updateEmail(email.id, {
+      requirementCustomOptions: { ...(email.requirementCustomOptions ?? {}), [item.id]: next },
+    });
+  };
+
+  const toggleAck = (key: string) => {
+    const next = new Set(acknowledged);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    updateEmail(email.id, {
+      requirementAcknowledged: {
+        ...(email.requirementAcknowledged ?? {}),
+        [item.id]: [...next],
+      },
+    });
+  };
+
+  const acceptAll = () => {
+    updateEmail(email.id, {
+      requirementAcknowledged: {
+        ...(email.requirementAcknowledged ?? {}),
+        [item.id]: review.confirmations.map((c) => c.key),
+      },
+    });
+    addToast({
+      type: 'success',
+      title: `Line ${item.lineNo} accepted`,
+      message: `${review.confirmations.length} ${
+        review.confirmations.length === 1 ? 'item' : 'items'
+      } confirmed for quotation.`,
+    });
+  };
+
   const resetOptions = () => {
-    const all = { ...(email.requirementOptions ?? {}) };
-    delete all[item.id];
-    updateEmail(email.id, { requirementOptions: all });
+    const options = { ...(email.requirementOptions ?? {}) };
+    const customs = { ...(email.requirementCustomOptions ?? {}) };
+    delete options[item.id];
+    delete customs[item.id];
+    updateEmail(email.id, {
+      requirementOptions: options,
+      requirementCustomOptions: customs,
+    });
     addToast({
       type: 'info',
       title: 'Configuration reset',
@@ -181,7 +261,7 @@ export function RequirementItemPanel({
     });
   };
 
-  const changedCount = Object.keys(optionEdits).length;
+  const changedCount = Object.keys(optionEdits).length + Object.keys(customOptions).length;
 
   return (
     <SectionCard
@@ -210,9 +290,9 @@ export function RequirementItemPanel({
               <span className="truncate text-[13px] font-semibold text-surface-900">
                 {item.itemId ? item.name : item.sourceName}
               </span>
-              {item.unitPrice !== null && (
+              {item.configuredPrice !== null && (
                 <span className="text-[12px] font-semibold tabular-nums text-surface-600">
-                  {formatINR(item.unitPrice)}
+                  {formatINR(item.configuredPrice)}
                 </span>
               )}
             </p>
@@ -266,38 +346,132 @@ export function RequirementItemPanel({
         )}
       </div>
 
-      {/* --- What the choice means for this service ------------------------- */}
-      {(flags.length > 0 || limitations.length > 0) && (
+      {/* --- Outstanding acceptances ---------------------------------------- */}
+      {review.outstanding > 0 && (
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2">
+          <p className="flex items-start gap-1.5 text-[11px] leading-4 text-amber-900">
+            <AlertTriangle className="mt-px h-3.5 w-3.5 flex-none" />
+            <span>
+              <span className="font-semibold">
+                {review.outstanding} {review.outstanding === 1 ? 'item needs' : 'items need'}{' '}
+                confirming
+              </span>{' '}
+              before this line can be quoted — deviations, limitation warnings and any price
+              entered by hand.
+            </span>
+          </p>
+          <button
+            type="button"
+            onClick={acceptAll}
+            className="inline-flex flex-none items-center gap-1 rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-900 transition-colors hover:bg-amber-100"
+          >
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            Confirm all
+          </button>
+        </div>
+      )}
+
+      {/* --- The suggested build, and where this line leaves it -------------- */}
+      {master && decodification && (
+        <div className="mt-2.5 rounded-xl border border-surface-200 bg-surface-50/60 px-3 py-2.5">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-surface-400">
+              Suggested configuration
+            </p>
+            <p className="text-[10px] text-surface-500">
+              {match.group?.name ?? 'Family'} standard build
+              {match.item?.variantValue ? ` · ${match.item.variantValue}` : ''}
+            </p>
+          </div>
+          {review.suggestedModelNo && (
+            <ModelNo value={review.suggestedModelNo} className="mt-1 text-[11px]" />
+          )}
+
+          {review.deviations.length === 0 ? (
+            <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-4 text-emerald-700">
+              <Check className="mt-px h-3.5 w-3.5 flex-none" />
+              This line is quoted exactly as standard — nothing deviates from the suggested build.
+            </p>
+          ) : (
+            <div className="mt-2 space-y-1.5">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-surface-400">
+                {review.deviations.length}{' '}
+                {review.deviations.length === 1 ? 'deviation' : 'deviations'} from standard
+              </p>
+              {review.deviations.map((d) => (
+                <div
+                  key={d.key}
+                  className="flex items-start justify-between gap-2 rounded-lg border border-brand-200 bg-white px-2.5 py-1.5"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-[11px] font-semibold text-surface-800" title={d.label}>
+                      {d.label}
+                    </p>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] leading-4">
+                      <span className="text-surface-400 line-through">{d.standard}</span>
+                      <ArrowRight className="h-3 w-3 flex-none text-surface-400" />
+                      <span className="font-semibold text-brand-700">{d.requested}</span>
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-surface-400">{ORIGIN_LABEL[d.origin]}</p>
+                  </div>
+                  <AckButton on={acknowledged.has(d.key)} onClick={() => toggleAck(d.key)} />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* --- What the masters say about this service ------------------------ */}
+      {(review.findings.length > 0 ||
+        review.passedChecks > 0 ||
+        flags.length > 0 ||
+        quiet.length > 0) && (
         <div className="mt-2.5 space-y-1.5">
-          {(showAllRules ? limitations : limitations.slice(0, COLLAPSED_LIMIT)).map((l) => {
-            const meta = KIND_META[l.kind];
+          {review.findings.map((f) => {
+            const meta = FINDING_META[f.level];
             return (
-              <p
-                key={l.id}
-                className={classNames('flex items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] leading-4', meta.tone)}
+              <div
+                key={f.key}
+                className={classNames(
+                  'flex items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] leading-4',
+                  meta.tone
+                )}
               >
                 {meta.icon}
-                <span>
-                  <span className="font-semibold">{meta.label}: {l.title}</span>
-                  {l.detail !== l.title && <> — {l.detail}</>}
-                  {l.suggestedAlternative && (
-                    <span className="block opacity-90">Alternative: {l.suggestedAlternative}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">
+                    {FINDING_LABEL[f.level]}: {f.limitation.title}
+                  </p>
+                  <p className="mt-0.5 opacity-90">{f.message}</p>
+                  {f.limitation.suggestedAlternative && (
+                    <p className="mt-0.5 opacity-90">
+                      Alternative: {f.limitation.suggestedAlternative}
+                    </p>
                   )}
-                </span>
-              </p>
+                </div>
+                {f.mustConfirm && (
+                  <AckButton
+                    on={acknowledged.has(f.key)}
+                    onClick={() => toggleAck(f.key)}
+                    label="Accept"
+                  />
+                )}
+              </div>
             );
           })}
-          {limitations.length > COLLAPSED_LIMIT && (
-            <button
-              type="button"
-              onClick={() => setShowAllRules((v) => !v)}
-              className="text-[11px] font-medium text-brand-700 hover:underline"
-            >
-              {showAllRules
-                ? 'Show fewer rules'
-                : `Show ${limitations.length - COLLAPSED_LIMIT} more rules for this family`}
-            </button>
+
+          {review.passedChecks > 0 && (
+            <p className="flex items-start gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] leading-4 text-emerald-700">
+              <ShieldCheck className="mt-px h-3.5 w-3.5 flex-none" />
+              <span>
+                {review.passedChecks} product{' '}
+                {review.passedChecks === 1 ? 'limitation' : 'limitations'} checked against this
+                line&apos;s datasheet and cleared.
+              </span>
+            </p>
           )}
+
           {flags.map((f, i) => (
             <p
               key={`${f.rowLabel}-${i}`}
@@ -309,6 +483,48 @@ export function RequirementItemPanel({
               </span>
             </p>
           ))}
+
+          {quiet.length > 0 && (
+            <>
+              {showAllRules &&
+                quiet.map((l) => {
+                  const meta = KIND_META[l.kind];
+                  return (
+                    <p
+                      key={l.id}
+                      className={classNames(
+                        'flex items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] leading-4',
+                        meta.tone
+                      )}
+                    >
+                      {meta.icon}
+                      <span>
+                        <span className="font-semibold">
+                          {meta.label}: {l.title}
+                        </span>
+                        {l.detail !== l.title && <> — {l.detail}</>}
+                        {l.suggestedAlternative && (
+                          <span className="block opacity-90">
+                            Alternative: {l.suggestedAlternative}
+                          </span>
+                        )}
+                      </span>
+                    </p>
+                  );
+                })}
+              <button
+                type="button"
+                onClick={() => setShowAllRules((v) => !v)}
+                className="text-[11px] font-medium text-brand-700 hover:underline"
+              >
+                {showAllRules
+                  ? 'Show fewer rules'
+                  : `Show ${quiet.length} more ${
+                      quiet.length === 1 ? 'rule' : 'rules'
+                    } for this family`}
+              </button>
+            </>
+          )}
         </div>
       )}
 
@@ -345,12 +561,14 @@ export function RequirementItemPanel({
                 wettedPart={row.contact === 'wetted'}
                 ambiguous={row.options.filter((o) => o.isDefault).length > 1}
                 value={decodification.values[row.key]?.optionCode ?? ''}
+                custom={customOptions[row.key]}
                 changed={
                   (decodification.values[row.key]?.optionCode ?? '') !==
-                  (standard[row.key]?.optionCode ?? '')
+                  (item.suggested?.values[row.key]?.optionCode ?? '')
                 }
                 pinned={match.group?.variantAxis.masterKey === row.key}
                 onChange={(code) => setOption(row.key, code)}
+                onCustom={(custom) => setCustomOption(row.key, custom)}
               />
             ))}
             {rows.length > 8 && (
@@ -371,7 +589,115 @@ export function RequirementItemPanel({
             : 'Map this line to an item code to configure it and give it a decodification number.'}
         </p>
       )}
+
+      {/* --- What the configuration costs ----------------------------------- */}
+      {item.itemId && (
+        <div className="mt-3 overflow-hidden rounded-xl border border-surface-200">
+          <div className="flex items-baseline justify-between gap-2 border-b border-surface-100 bg-surface-50/60 px-2.5 py-1.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-surface-400">
+              Configured unit price
+            </p>
+            <p className="text-[13px] font-semibold tabular-nums text-surface-900">
+              {formatINR(price.configured)}
+            </p>
+          </div>
+          <PriceRow label="Catalogue list price" reason={item.code} amount={price.listPrice} />
+          {price.components.map((c) => (
+            <PriceRow
+              key={c.key}
+              label={c.label}
+              reason={c.reason}
+              amount={c.amount}
+              signed
+              estimated={c.estimated}
+              action={
+                c.custom ? (
+                  <AckButton
+                    on={acknowledged.has(`${c.key}:${c.amount}`)}
+                    onClick={() => toggleAck(`${c.key}:${c.amount}`)}
+                    label="Accept"
+                  />
+                ) : undefined
+              }
+            />
+          ))}
+          {price.components.length === 0 && (
+            <p className="px-2.5 py-1.5 text-[11px] leading-4 text-surface-400">
+              Nothing on this line moves it off the catalogue price.
+            </p>
+          )}
+        </div>
+      )}
     </SectionCard>
+  );
+}
+
+/** One line of the price build-up. */
+function PriceRow({
+  label,
+  reason,
+  amount,
+  signed,
+  estimated,
+  action,
+}: {
+  label: string;
+  reason?: string;
+  amount: number;
+  signed?: boolean;
+  /** Derived from the option rather than priced in the master — say so. */
+  estimated?: boolean;
+  action?: JSX.Element;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-2 border-b border-surface-100 px-2.5 py-1.5 last:border-b-0 odd:bg-surface-50/40">
+      <div className="min-w-0">
+        <p className="truncate text-[11px] font-medium text-surface-700" title={label}>
+          {label}
+        </p>
+        {reason && (
+          <p className="mt-0.5 truncate text-[10px] text-surface-400">
+            {reason}
+            {estimated && ' · estimated'}
+          </p>
+        )}
+      </div>
+      <div className="flex flex-none items-center gap-2">
+        {action}
+        <span className="text-[11px] font-semibold tabular-nums text-surface-700">
+          {signed && amount >= 0 ? '+' : ''}
+          {formatINR(amount)}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** The tick that turns a departure into a decision somebody made. */
+function AckButton({
+  on,
+  onClick,
+  label = 'Confirm',
+}: {
+  on: boolean;
+  onClick: () => void;
+  label?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={classNames(
+        'inline-flex flex-none items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-semibold transition-colors',
+        on
+          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+          : 'border-surface-300 bg-white text-surface-600 hover:border-brand-300 hover:text-brand-700'
+      )}
+      aria-pressed={on}
+    >
+      {on ? <CheckCircle2 className="h-3 w-3" /> : <Circle className="h-3 w-3" />}
+      {on ? 'Confirmed' : label}
+    </button>
   );
 }
 
@@ -381,85 +707,134 @@ function OptionRow({
   label,
   options,
   value,
+  custom,
   wettedPart,
   ambiguous,
   changed,
   pinned,
   onChange,
+  onCustom,
 }: {
   position: number;
   label: string;
   options: SpecOption[];
   value: string;
+  /** A sales user's own option on this group, priced by hand. */
+  custom?: CustomOption;
   wettedPart: boolean;
   /** The family marks more than one option as standard — a real decision. */
   ambiguous: boolean;
   changed: boolean;
   pinned: boolean;
   onChange: (code: string) => void;
+  onCustom: (custom: CustomOption | null) => void;
 }) {
   return (
-    <div className="grid grid-cols-[28px_minmax(0,1fr)_minmax(0,150px)_44px] items-center gap-2 border-b border-surface-100 px-2 py-1 last:border-b-0 odd:bg-surface-50/40">
-      <span className="text-center text-[10px] font-semibold tabular-nums text-surface-400">
-        {position}
-      </span>
-      <span className="flex min-w-0 items-center gap-1 text-[11px] leading-4 text-surface-600">
-        <span className="truncate" title={label}>
-          {label}
+    <div className="border-b border-surface-100 px-2 py-1 last:border-b-0 odd:bg-surface-50/40">
+      <div className="grid grid-cols-[28px_minmax(0,1fr)_minmax(0,150px)_44px] items-center gap-2">
+        <span className="text-center text-[10px] font-semibold tabular-nums text-surface-400">
+          {position}
         </span>
-        {wettedPart && (
-          <span
-            title="Wetted part — in contact with the medium"
-            className="flex-none rounded bg-sky-100 px-1 text-[9px] font-semibold uppercase text-sky-700"
-          >
-            wet
+        <span className="flex min-w-0 items-center gap-1 text-[11px] leading-4 text-surface-600">
+          <span className="truncate" title={label}>
+            {label}
           </span>
-        )}
-        {/* The datasheet marks two options as standard here, so the one shown
-            was taken in list order, not decided. Saying so is the difference
-            between a default and a coin-flip nobody was told about. */}
-        {ambiguous && (
-          <span
-            title="This family marks more than one option as standard — confirm which applies before quoting"
-            className="flex-none rounded bg-amber-100 px-1 text-[9px] font-semibold uppercase text-amber-700"
-          >
-            pick
-          </span>
-        )}
-      </span>
-      {/* The variant axis is what the item code IS. Changing it here would mean
-          quoting a different code under this one's name, so it is shown, not
-          offered — the item picker above is the way to move it. */}
-      {pinned ? (
-        <span className="truncate rounded-lg bg-surface-100 px-2 py-1 text-[11px] font-medium text-surface-700">
-          {(() => {
-            const opt = options.find((o) => o.code === value);
-            return opt ? optionLabel(opt) : '—';
-          })()}
+          {wettedPart && (
+            <span
+              title="Wetted part — in contact with the medium"
+              className="flex-none rounded bg-sky-100 px-1 text-[9px] font-semibold uppercase text-sky-700"
+            >
+              wet
+            </span>
+          )}
+          {/* The datasheet marks two options as standard here, so the one shown
+              was taken in list order, not decided. Saying so is the difference
+              between a default and a coin-flip nobody was told about. */}
+          {ambiguous && (
+            <span
+              title="This family marks more than one option as standard — confirm which applies before quoting"
+              className="flex-none rounded bg-amber-100 px-1 text-[9px] font-semibold uppercase text-amber-700"
+            >
+              pick
+            </span>
+          )}
         </span>
-      ) : (
-        <select
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          aria-label={label}
-          className={classNames('input h-7 px-1.5 text-[11px]', changed && 'border-brand-400 bg-brand-50/60')}
+        {/* The variant axis is what the item code IS. Changing it here would mean
+            quoting a different code under this one's name, so it is shown, not
+            offered — the item picker above is the way to move it. */}
+        {pinned ? (
+          <span className="truncate rounded-lg bg-surface-100 px-2 py-1 text-[11px] font-medium text-surface-700">
+            {(() => {
+              const opt = options.find((o) => o.code === value);
+              return opt ? optionLabel(opt) : '—';
+            })()}
+          </span>
+        ) : custom ? (
+          <span className="flex items-center gap-1 truncate rounded-lg border border-violet-300 bg-violet-50 px-2 py-1 text-[11px] font-medium text-violet-800">
+            <Pencil className="h-3 w-3 flex-none" />
+            <span className="truncate">Custom</span>
+          </span>
+        ) : (
+          <select
+            value={value}
+            onChange={(e) =>
+              e.target.value === CUSTOM ? onCustom({ label: '', price: 0 }) : onChange(e.target.value)
+            }
+            aria-label={label}
+            className={classNames(
+              'input h-7 px-1.5 text-[11px]',
+              changed && 'border-brand-400 bg-brand-50/60'
+            )}
+          >
+            <option value="">Not selected</option>
+            {options.map((o) => (
+              <option key={o.code} value={o.code}>
+                {optionLabel(o)}
+              </option>
+            ))}
+            {/* The catalogue is not the limit of what we can supply — it is the
+                limit of what we have priced. A special goes on the quotation
+                with the number the engineer stands behind. */}
+            <option value={CUSTOM}>Custom option…</option>
+          </select>
+        )}
+        <span
+          className={classNames(
+            'text-center font-mono text-[10px]',
+            custom ? 'text-violet-600' : value ? 'text-surface-500' : 'text-surface-300'
+          )}
         >
-          <option value="">Not selected</option>
-          {options.map((o) => (
-            <option key={o.code} value={o.code}>
-              {optionLabel(o)}
-            </option>
-          ))}
-        </select>
+          {custom ? 'SPL' : value || '—'}
+        </span>
+      </div>
+
+      {custom && (
+        <div className="mt-1 flex items-center gap-1.5 pl-[36px]">
+          <input
+            value={custom.label}
+            onChange={(e) => onCustom({ ...custom, label: e.target.value })}
+            placeholder="Describe the option supplied…"
+            aria-label={`${label} — custom option`}
+            className="input h-7 flex-1 px-1.5 text-[11px]"
+          />
+          <input
+            value={custom.price === 0 ? '' : String(custom.price)}
+            onChange={(e) => onCustom({ ...custom, price: Number(e.target.value) || 0 })}
+            inputMode="numeric"
+            placeholder="Price ₹"
+            aria-label={`${label} — custom price`}
+            className="input h-7 w-24 px-1.5 text-right text-[11px] tabular-nums"
+          />
+          <button
+            type="button"
+            onClick={() => onCustom(null)}
+            title="Remove the custom option and go back to the catalogue list"
+            className="flex-none rounded-lg border border-surface-200 bg-white p-1 text-surface-500 hover:border-rose-200 hover:text-rose-600"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
       )}
-      <span
-        className={classNames(
-          'text-center font-mono text-[10px]',
-          value ? 'text-surface-500' : 'text-surface-300'
-        )}
-      >
-        {value || '—'}
-      </span>
     </div>
   );
 }

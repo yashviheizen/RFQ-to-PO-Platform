@@ -16,6 +16,8 @@ import { officeName } from '@/data/offices';
 
 /** Why the business action is locked — the line items above are the only way out. */
 const LOCK_MESSAGE = 'Review and confirm every extracted line item to generate the quotation.';
+const DEVIATION_LOCK_MESSAGE =
+  'Confirm every deviation, product limitation and custom price on the extracted lines to generate the quotation.';
 
 /**
  * The RIGHT panel for NORMAL inbox emails (no quote-send mode). It carries the
@@ -71,6 +73,21 @@ export function EmailActionPanel({
   // never gated here.
   const pendingLines = extraction ? extraction.needsReview + extraction.errors : 0;
   const extractionLocked = pendingLines > 0;
+  // A line can read perfectly and still be unquotable because it departs from
+  // the standard build or trips a rule in the Product Limitations guide. That is
+  // different work from filling in a datasheet, so the lock says which it is.
+  // ...but only once the datasheets themselves read cleanly. A line still
+  // missing its process connection is held up by the datasheet, not by a
+  // deviation, and naming the wrong blocker sends the engineer to the wrong
+  // part of the card.
+  const confirmationsAreTheBlocker =
+    !!extraction &&
+    extraction.errors === 0 &&
+    extraction.items.every(
+      (it) => it.missingKeys.length === 0 && Object.keys(it.invalid).length === 0
+    ) &&
+    extraction.items.some((it) => it.review.outstanding > 0);
+  const lockMessage = confirmationsAreTheBlocker ? DEVIATION_LOCK_MESSAGE : LOCK_MESSAGE;
 
   const classified = email.classification !== 'unclassified';
   const composeLabel = email.classification === 'inquiry' ? 'Send Acknowledgement' : 'Reply to Sender';
@@ -98,7 +115,7 @@ export function EmailActionPanel({
                 leftIcon={a.icon}
                 onClick={a.onClick}
                 disabled={extractionLocked}
-                title={extractionLocked ? LOCK_MESSAGE : undefined}
+                title={extractionLocked ? lockMessage : undefined}
               >
                 {a.label}
               </Button>
@@ -106,7 +123,7 @@ export function EmailActionPanel({
             {extractionLocked && actions.length > 0 && (
               <p className="flex items-start gap-1.5 pt-0.5 text-[11px] text-amber-700">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-none" />
-                {LOCK_MESSAGE}
+                {lockMessage}
               </p>
             )}
 
