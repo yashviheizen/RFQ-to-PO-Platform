@@ -1027,6 +1027,23 @@ export interface SalesOrderAttachment {
   kind?: 'sales_order' | 'revised'; // which workflow generated it
 }
 
+// The system-generated PO vs Quote Mismatch Report PDF. Produced on demand from
+// the SAME verification fields the on-screen comparison table renders, so the
+// document and the screen can never disagree. Attached to an outgoing email by
+// "Attach Report to Email" in the PO Verification workspace.
+export interface MismatchReportAttachment {
+  fileName: string; // e.g. "Mismatch-Report-PO-8842.pdf"
+  reportNo: string; // e.g. "MMR/PO-8842"
+  fileType: string; // 'PDF'
+  poNumber: string;
+  quotationNumber?: string;
+  mismatchCount: number; // unreconciled fields at attach time
+  matchedCount: number;
+  addedBy: string;
+  addedAt: string; // ISO datetime
+  sizeLabel?: string; // e.g. "12 KB" — friendly file size on the chip
+}
+
 export interface InboxEmail {
   id: string;
   senderName: string;
@@ -1075,7 +1092,7 @@ export interface InboxEmail {
   // composer. Set when a right-panel "Add … to Email" / "Request Updated PO"
   // action populates the composer; cleared once the email is sent / reset. For
   // PO verification it also distinguishes the two resolution paths.
-  composeIntent?: 'revision' | 'po-request' | 'quote-correct' | 'so-send' | 'so-revise';
+  composeIntent?: 'revision' | 'po-request' | 'quote-correct' | 'so-send' | 'so-revise' | 'mismatch-report';
   // Focused quote-send workflow: the system-generated quotation PDF attached to
   // this outgoing email. Only ever set/cleared from the Quote Tools panel.
   attachedQuote?: QuoteAttachment;
@@ -1083,6 +1100,10 @@ export interface InboxEmail {
   // PDF attached to this outgoing email. Only ever set/cleared from the SO
   // Generation panel's "Add Sales Order to Email" / "Remove" actions.
   attachedSalesOrder?: SalesOrderAttachment;
+  // PO Verification workflow: the system-generated PO vs Quote Mismatch Report
+  // PDF. Only ever set/cleared from the comparison panel's "Attach Report to
+  // Email" action and the composer's own Remove button.
+  attachedReport?: MismatchReportAttachment;
   extraction: ExtractionField[];
   extractionConfirmed: boolean;
   // AI Requirement Extraction (inquiry workspace). The line-level requirement is

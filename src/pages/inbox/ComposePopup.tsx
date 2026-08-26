@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Eye, FileText, Maximize2, Minimize2, Minus, Paperclip, Save, Send, X } from 'lucide-react';
+import { Download, Eye, FileText, Maximize2, Minimize2, Minus, Paperclip, Save, Send, X } from 'lucide-react';
 import type {
   ErpHandoff,
   InboxEmail,
@@ -19,6 +19,7 @@ import { officeName } from '@/data/offices';
 import { emailSignature } from '@/lib/brand';
 import { classNames, computeTotals, formatINR, lineTotal } from '@/lib/format';
 import { resolveSalesOrder } from '@/lib/salesOrder';
+import { buildMismatchReport, downloadMismatchReport } from '@/lib/mismatchReport';
 import { REVIEW_DATE_REQUIRED, reviewDateError } from '@/lib/quotationWorkflow';
 import { actionableFields, deriveVerificationStatus } from '@/lib/verification';
 import { isValidEmail } from './helpers';
@@ -112,6 +113,10 @@ export function ComposePopup({
   const isPoRequest = poIntent === 'po-request';
   const isQuoteCorrect = poIntent === 'quote-correct';
   const isSoSend = poIntent === 'so-send';
+  // Informational: the mismatch report goes out as a statement of findings, so
+  // it neither corrects the PO nor re-prices the quote and must not move the
+  // verification fields off "mismatch".
+  const isMismatchReport = poIntent === 'mismatch-report';
   // A Sales Order email is a delivery, not a follow-up. The order is final and
   // the next step is the ERP handoff — a person keying it in from the ERP
   // Handoff screen — so there is nothing to chase the customer about and no
@@ -123,6 +128,9 @@ export function ComposePopup({
   // The SO Revision and SO Generation flows attach a Sales Order PDF instead of
   // a quotation; a PO correction request carries no attachment at all.
   const soAttachment = soRevision || isSoSend ? email.attachedSalesOrder : undefined;
+  // The mismatch report rides on its own intent only — a PO-correction request
+  // or an SO mail must never inherit a report chip left over from earlier.
+  const reportAttachment = isMismatchReport ? email.attachedReport : undefined;
   const set = (patch: Partial<OutgoingDraft>) => setDraft((d) => ({ ...d, ...patch }));
 
   // The shared validator's "before updating the quotation" wording belongs to
@@ -143,8 +151,10 @@ export function ComposePopup({
     if (soRevision && !soAttachment) out.push('the revised Sales Order attachment');
     if (isSoSend && !soAttachment) out.push('the Sales Order attachment');
     if (isQuoteCorrect && !attachment) out.push('the corrected quotation attachment');
+    // The report IS the deliverable of this mail; without it there is nothing to send.
+    if (isMismatchReport && !reportAttachment) out.push('the mismatch report attachment');
     return out;
-  }, [draft, dateError, soRevision, soAttachment, isSoSend, isQuoteCorrect, attachment]);
+  }, [draft, dateError, soRevision, soAttachment, isSoSend, isQuoteCorrect, attachment, isMismatchReport, reportAttachment]);
 
   const blocked = !canSend || blockers.length > 0;
 
@@ -153,7 +163,24 @@ export function ComposePopup({
     addToast({ type: 'success', title: 'Draft saved', message: 'This reply is kept with the email.' });
   };
 
+  // The chip re-renders the report from the sales order's CURRENT fields rather
+  // than replaying stored bytes, so what downloads is always what is true now.
+  const downloadReport = () => {
+    if (!salesOrder || !reportAttachment) return;
+    downloadMismatchReport(buildMismatchReport(salesOrder, reportAttachment.addedBy, reportAttachment.addedAt));
+    addToast({ type: 'success', title: 'Download started', message: `${reportAttachment.fileName} exported.` });
+  };
+
   const removeAttachment = () => {
+    if (reportAttachment) {
+      updateEmail(email.id, { attachedReport: undefined });
+      addToast({
+        type: 'info',
+        title: 'Attachment removed',
+        message: 'Use “Attach Report to Email” in the workspace to attach the mismatch report again.',
+      });
+      return;
+    }
     if (soAttachment) {
       updateEmail(email.id, { attachedSalesOrder: undefined });
       addToast({
@@ -330,6 +357,37 @@ export function ComposePopup({
       return;
     }
 
+    if (isMismatchReport) {
+      // A report is a statement of what does not match, not a correction: the
+      // fields stay exactly as they are and the record stays on Mismatch Found.
+      // Only Request Updated PO / Correct Quote move it on.
+      updateSalesOrder(so.id, {
+        reviewDate,
+        activity: [
+          ...so.activity,
+          {
+            id: `act-${so.id}-mmr-${Date.now()}`,
+            date: SENT_TS,
+            actor: currentUser.fullName,
+            action: 'Mismatch report emailed to customer',
+            detail: `${reportAttachment?.reportNo ?? so.poNumber} → ${draft.to} · ${reportAttachment?.mismatchCount ?? 0} mismatch(es) · next review ${reviewDate}`,
+          },
+        ],
+      });
+      updateEmail(email.id, {
+        composeIntent: undefined,
+        draft: undefined,
+        draftSaved: false,
+        attachedReport: undefined,
+      });
+      addToast({
+        type: 'success',
+        title: 'Mismatch report sent',
+        message: `Sent to ${draft.to}. The record stays on Mismatch Found until the mismatches are resolved.`,
+      });
+      return;
+    }
+
     const target = isPoRequest ? 'awaiting_po' : 'awaiting_quote';
     const targetKeys = new Set(actionableFields(so.verificationFields).map((f) => f.key));
     const newFields: VerificationField[] = so.verificationFields.map((f) =>
@@ -444,6 +502,7 @@ export function ComposePopup({
       reviewDate: isSoEmail ? undefined : reviewDate,
       attachedQuote: attachment,
       attachedSalesOrder: soAttachment,
+      attachedReport: reportAttachment,
       extraction: [],
       extractionConfirmed: true,
       draftSaved: true,
@@ -718,6 +777,36 @@ export function ComposePopup({
                 </div>
               )}
 
+              {reportAttachment && (
+                <div className="mt-1.5 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5">
+                  <FileText className="h-4 w-4 flex-none text-amber-600" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[12px] font-medium text-surface-800">{reportAttachment.fileName}</p>
+                    <p className="text-[11px] text-surface-500">
+                      {reportAttachment.fileType} · {reportAttachment.sizeLabel ?? '—'} ·{' '}
+                      {reportAttachment.mismatchCount} mismatch{reportAttachment.mismatchCount === 1 ? '' : 'es'} ·{' '}
+                      {reportAttachment.matchedCount} matched
+                    </p>
+                  </div>
+                  <button
+                    onClick={downloadReport}
+                    aria-label="Download mismatch report"
+                    title="Download mismatch report"
+                    className="rounded p-1 text-surface-400 hover:bg-white hover:text-brand-600"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    onClick={removeAttachment}
+                    aria-label="Remove attachment"
+                    title="Remove attachment"
+                    className="rounded p-1 text-surface-400 hover:bg-white hover:text-rose-500"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+
               {attachment && (
                 <div className="mt-1.5 flex items-center gap-2 rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1.5">
                   <FileText className="h-4 w-4 flex-none text-brand-600" />
@@ -786,7 +875,7 @@ export function ComposePopup({
                   Save Draft
                 </Button>
               </div>
-              {attachment || soAttachment ? (
+              {attachment || soAttachment || reportAttachment ? (
                 <p className="flex items-center gap-1 text-[11px] text-surface-500">
                   <Paperclip className="h-3 w-3" />1 attachment
                 </p>

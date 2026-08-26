@@ -16,6 +16,7 @@ import {
   ArrowLeft,
   Wand2,
   Pencil,
+  FileDown,
 } from 'lucide-react';
 import type { InboxEmail, Quotation, SalesOrder, VerificationField } from '@/types';
 import { Button, IconButton, StatusBadge } from '@/components/ui';
@@ -27,6 +28,14 @@ import { poReceivedAtOf, slaDueAt, verificationSla } from '@/lib/sla';
 import { ERP_HANDOFF_STATE, SO_STATUS, VERIFICATION_STATUS } from '@/lib/labels';
 import { resolveSalesOrder } from '@/lib/salesOrder';
 import { soSendEmailPatch } from './helpers';
+import {
+  buildMismatchReport,
+  downloadMismatchReport,
+  mismatchSummaryLines,
+  mismatchSummarySentence,
+  renderMismatchReportPdf,
+} from '@/lib/mismatchReport';
+import { byteSizeLabel } from '@/lib/pdf';
 import { CorrectQuoteModal } from './CorrectQuoteModal';
 import { SoPreviewModal } from './SoGenerationModal';
 import {
@@ -83,6 +92,7 @@ export function PoVerificationPanel({
   const canVerify = can('sales_orders', 'edit');
   const canSend = canInbox('send');
   const canEditQuote = can('quotations', 'edit');
+  const canDownload = can('sales_orders', 'download');
 
   const [tab, setTab] = useState<'compare' | 'generate'>('compare');
   // Correct Quote opens over the workspace (Path 2) rather than replacing this
@@ -123,6 +133,66 @@ export function PoVerificationPanel({
   const mismatchLines = (actionable.length > 0 ? actionable : unresolved)
     .map((f) => `• ${f.label}: quotation shows "${f.quoteValue}", your PO shows "${f.poValue}"`)
     .join('\n');
+
+  // ---- Mismatch report -----------------------------------------------------
+  // Rebuilt from the LIVE verification fields on every render, so the PDF and
+  // the comparison table above it can never drift apart. Only the download /
+  // attach actions actually render the document.
+  const reportTs = `${TODAY_ISO}T12:30:00`;
+  const report = buildMismatchReport(so, currentUser.fullName, reportTs);
+
+  const downloadReport = () => {
+    downloadMismatchReport(report);
+    addToast({
+      type: 'success',
+      title: 'Download started',
+      message: `${report.fileName} — ${report.mismatched.length} mismatch${report.mismatched.length === 1 ? '' : 'es'} against PO ${so.poNumber}.`,
+    });
+  };
+
+  // Attaches the report PDF to the shared composer and prefills the covering
+  // mail with the same mismatch summary the document carries. Nothing is sent
+  // from here — the compose window still owns Send.
+  const attachReportToEmail = () => {
+    updateEmail(email.id, {
+      composeIntent: 'mismatch-report',
+      attachedQuote: undefined,
+      attachedSalesOrder: undefined,
+      attachedReport: {
+        fileName: report.fileName,
+        reportNo: report.reportNo,
+        fileType: 'PDF',
+        poNumber: so.poNumber,
+        quotationNumber: so.quotationNumber,
+        mismatchCount: report.mismatched.length,
+        matchedCount: report.matched.length,
+        addedBy: currentUser.fullName,
+        addedAt: reportTs,
+        sizeLabel: byteSizeLabel(renderMismatchReportPdf(report)),
+      },
+      draft: {
+        from: email.recipient,
+        to: email.senderEmail,
+        cc: email.cc.join(', '),
+        subject: `PO vs Quote mismatch report — PO ${so.poNumber}`,
+        body:
+          `Dear ${contact},\n\nThank you for Purchase Order ${so.poNumber} issued against our quotation ${so.quotationNumber ?? ''}.\n\n` +
+          `We have compared the Purchase Order against the accepted quotation. ${mismatchSummarySentence(report)}\n\n` +
+          `${mismatchSummaryLines(report)}\n\n` +
+          `The attached report (${report.fileName}) sets out every field with the quotation value against the PO value. ` +
+          `Request you to review the point(s) above so we may proceed with the Sales Order.\n\n` +
+          emailSignature(so.owner, officeName(so.officeId)),
+        relatedDoc: report.reportNo,
+        aiGenerated: true,
+      },
+    });
+    addToast({
+      type: 'success',
+      title: 'Report attached',
+      message: 'Mismatch report opened in the compose window. Review and send.',
+    });
+    onCompose?.();
+  };
 
   // ---- Path 1: open the "Request Updated PO" mail in the compose window ----
   const prepareRequestPo = () => {
@@ -215,7 +285,7 @@ export function PoVerificationPanel({
             const receivedAt = poReceivedAtOf(so);
             if (!receivedAt) return null;
             return (
-              <p><span className="text-surface-400">PO Received:</span> <span className="font-medium text-surface-700">{formatDateTime(receivedAt)}</span> · <span className="text-surface-400">Due (24h SLA):</span> <span className="font-medium text-surface-700">{formatDateTime(slaDueAt(receivedAt))}</span></p>
+              <p><span className="text-surface-400">PO Received:</span> <span className="font-medium text-surface-700">{formatDateTime(receivedAt)}</span> · <span className="text-surface-400">Due Date:</span> <span className="font-medium text-surface-700">{formatDateTime(slaDueAt(receivedAt))}</span></p>
             );
           })()}
           {so.reviewDate && (
@@ -262,6 +332,11 @@ export function PoVerificationPanel({
             canCorrect={canEditQuote && !!quote}
             hasQuoteIntent={email.composeIntent === 'quote-correct'}
             hasPoIntent={email.composeIntent === 'po-request'}
+            hasReportIntent={email.composeIntent === 'mismatch-report'}
+            canDownload={canDownload}
+            matchedCount={report.matched.length}
+            onDownloadReport={downloadReport}
+            onAttachReport={attachReportToEmail}
             onRequestPo={prepareRequestPo}
             onCorrectQuote={() => setCorrecting(true)}
             onReopenCompose={() => onCompose?.()}
@@ -296,14 +371,19 @@ export function PoVerificationPanel({
 function CompareTab({
   fields,
   unresolvedCount,
+  matchedCount,
   resolvedAll,
   awaitingPoCount,
   awaitingQuoteCount,
   canVerify,
   canSend,
   canCorrect,
+  canDownload,
   hasQuoteIntent,
   hasPoIntent,
+  hasReportIntent,
+  onDownloadReport,
+  onAttachReport,
   onRequestPo,
   onCorrectQuote,
   onReopenCompose,
@@ -312,14 +392,19 @@ function CompareTab({
 }: {
   fields: VerificationField[];
   unresolvedCount: number;
+  matchedCount: number;
   resolvedAll: boolean;
   awaitingPoCount: number;
   awaitingQuoteCount: number;
   canVerify: boolean;
   canSend: boolean;
   canCorrect: boolean;
+  canDownload: boolean;
   hasQuoteIntent: boolean;
   hasPoIntent: boolean;
+  hasReportIntent: boolean;
+  onDownloadReport: () => void;
+  onAttachReport: () => void;
   onRequestPo: () => void;
   onCorrectQuote: () => void;
   /** Brings an already-prepared reply back on screen. */
@@ -387,6 +472,52 @@ function CompareTab({
           </tbody>
         </table>
       </div>
+
+      {/* Mismatch report — the comparison above as a shareable document. Read
+          straight from the same fields, so it can never state anything the
+          table does not. Download keeps it internal; Attach hands it to the
+          shared composer, which is still the only thing that can send. */}
+      {!resolvedAll && (
+        <section className="mt-4">
+          <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-surface-400">Mismatch Report</h4>
+          <div className="space-y-2 rounded-xl border border-surface-200 p-3">
+            <p className="text-[12px] text-surface-600">
+              A PDF of this comparison — customer, PO number, quotation number, the {matchedCount} matched field
+              {matchedCount === 1 ? '' : 's'} and every mismatch with its quote value against the PO value.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                className="min-w-0 flex-1"
+                leftIcon={<FileDown className="h-4 w-4" />}
+                onClick={onDownloadReport}
+                disabled={!canDownload}
+                title={!canDownload ? 'You do not have permission to download Sales Order documents' : 'Save the mismatch report as a PDF'}
+              >
+                Download Mismatch PDF
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="min-w-0 flex-1"
+                leftIcon={<Paperclip className="h-4 w-4" />}
+                onClick={onAttachReport}
+                disabled={!canSend}
+                title={!canSend ? 'Your role cannot send from the inbox' : 'Open the compose window with the report attached'}
+              >
+                Attach Report to Email
+              </Button>
+            </div>
+            {hasReportIntent && (
+              <button onClick={onAttachReport} disabled={!canSend} className="flex items-center gap-1 pl-1 text-[11px] font-medium text-emerald-600 hover:underline disabled:no-underline">
+                <CheckCircle2 className="h-3 w-3" /> Report attached — reopen the compose window.
+              </button>
+            )}
+            {!canDownload && <p className="text-[11px] font-medium text-rose-600">Download permission required to export the report.</p>}
+          </div>
+        </section>
+      )}
 
       {/* Resolution actions — exactly two, because a mismatch has exactly two
           causes: the customer's PO is wrong, or our quotation is. One asks them
