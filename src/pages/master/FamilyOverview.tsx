@@ -7,10 +7,14 @@ import { nextItemCode } from '@/lib/itemCoding';
 import { describeVariant } from '@/lib/size';
 import { itemModelNo, varyingSegments } from '@/lib/decodification';
 import { classNames, formatINR } from '@/lib/format';
+import {
+  formatBound,
+  LIMITATION_LABEL,
+  LIMITATION_RANK,
+  LIMITATION_TONE,
+} from '@/lib/limitations';
 
 type Tab = 'items' | 'datasheet' | 'rules';
-
-const KIND_TONE = { restriction: 'red', limitation: 'amber', recommendation: 'blue' } as const;
 
 /**
  * Everything about one product family in a single view — its released item
@@ -57,11 +61,13 @@ export function FamilyOverview({
   const rules = useMemo(
     () =>
       group
-        ? productLimitations.filter(
-            (l) =>
-              (l.scope === 'group' && l.targetId === group.id) ||
-              (l.scope === 'item' && codes.some((c) => c.id === l.targetId))
-          )
+        ? productLimitations
+            .filter(
+              (l) =>
+                l.itemGroupId === group.id ||
+                (l.itemCodeId !== undefined && codes.some((c) => c.id === l.itemCodeId))
+            )
+            .sort((a, b) => LIMITATION_RANK[a.kind] - LIMITATION_RANK[b.kind])
         : [],
     [group, productLimitations, codes]
   );
@@ -302,14 +308,15 @@ export function FamilyOverview({
             rules.map((r) => (
               <div key={r.id} className="rounded-lg border border-surface-200 p-3">
                 <div className="mb-1 flex items-center gap-2">
-                  <StatusBadge tone={KIND_TONE[r.kind]} label={r.kind} />
+                  <StatusBadge tone={LIMITATION_TONE[r.kind]} label={LIMITATION_LABEL[r.kind]} />
                   <span className="font-medium text-surface-800">{r.title}</span>
                   {!r.active && <StatusBadge tone="gray" label="Retired" />}
                 </div>
-                <p className="text-sm text-surface-600">{r.detail}</p>
-                {(r.parameter || r.suggestedAlternative) && (
+                {r.detail !== r.title && <p className="text-sm text-surface-600">{r.detail}</p>}
+                {(r.parameter || r.suggestedAlternative || formatBound(r)) && (
                   <p className="mt-1 text-xs text-surface-500">
                     {r.parameter && <>Parameter: {r.parameter}. </>}
+                    {formatBound(r) && <>Bound: {formatBound(r)}. </>}
                     {r.suggestedAlternative && <>Alternative: {r.suggestedAlternative}</>}
                   </p>
                 )}

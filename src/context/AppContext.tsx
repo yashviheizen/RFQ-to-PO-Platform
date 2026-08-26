@@ -10,6 +10,7 @@ import type {
   ActionKey,
   CommercialTerms,
   DecodificationMaster,
+  FlowSizingRange,
   Hsn,
   InboxAction,
   InboxEmail,
@@ -38,6 +39,7 @@ import { ITEM_GROUPS } from '@/data/itemGroups';
 import { DECODIFICATION_MASTERS } from '@/data/decodificationMasters';
 import { formatItemCode } from '@/lib/itemCoding';
 import { PRODUCT_LIMITATIONS } from '@/data/productLimitations';
+import { FLOW_SIZING_RANGES } from '@/data/flowSizing';
 import { DECODIFICATION_RULES } from '@/data/decodificationRules';
 import { DEFAULT_COMMERCIAL_TERMS, cloneCommercialTerms } from '@/lib/commercialTerms';
 import { QUOTATIONS } from '@/data/quotations';
@@ -89,6 +91,8 @@ interface AppState {
   decodificationMasters: DecodificationMaster[];
   itemCodes: ItemCode[];
   productLimitations: ProductLimitation[];
+  /** Reference data from the sizing PDF — read-only, so there is no setter. */
+  flowSizingRanges: FlowSizingRange[];
   parties: Party[];
   hsn: Hsn[];
   terms: TermCondition[];
@@ -430,6 +434,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     decodificationMasters,
     itemCodes,
     productLimitations,
+    flowSizingRanges: FLOW_SIZING_RANGES,
     parties,
     hsn,
     terms,
