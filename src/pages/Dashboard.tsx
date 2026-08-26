@@ -173,59 +173,6 @@ function DashSection({
 }
 
 // ===========================================================================
-// 0 — KPI SUMMARY ROW
-// ===========================================================================
-// Five headline numbers, all lifted from the sections below so a KPI can never
-// disagree with the panel it summarises. Red is reserved for the one figure
-// that is genuinely a problem (overdue); everything else is neutral ink.
-interface KpiItem {
-  key: string;
-  label: string;
-  value: number;
-  hint: string;
-  tone: 'neutral' | 'warn' | 'danger';
-  onOpen: () => void;
-}
-
-const KPI_VALUE_TONE: Record<KpiItem['tone'], string> = {
-  neutral: 'text-surface-900',
-  warn: 'text-amber-600',
-  danger: 'text-rose-600',
-};
-
-function KpiStrip({ items }: { items: KpiItem[] }) {
-  return (
-    <div className="grid grid-cols-2 divide-surface-200 overflow-hidden rounded-md border border-surface-200 bg-white shadow-sm sm:grid-cols-3 sm:divide-x lg:grid-cols-5">
-      {items.map((k) => (
-        <button
-          key={k.key}
-          type="button"
-          onClick={k.onOpen}
-          title={k.hint}
-          aria-label={`${k.label}: ${k.value}. ${k.hint}`}
-          className="group flex items-center justify-between gap-2 border-b border-r border-surface-200 px-3 py-2 text-left transition-colors last:border-r-0 [&:nth-child(2n)]:border-r-0 hover:bg-surface-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500/40 sm:border-b-0 sm:border-r-0 sm:[&:nth-child(2n)]:border-r-0"
-        >
-          <span className="min-w-0">
-            <span className="block truncate text-[11px] font-semibold uppercase tracking-wide text-surface-400">
-              {k.label}
-            </span>
-            <span
-              className={classNames(
-                'mt-0.5 block text-[22px] font-bold leading-7 tabular-nums',
-                KPI_VALUE_TONE[k.tone]
-              )}
-            >
-              {k.value}
-            </span>
-          </span>
-          <ChevronRight className="h-4 w-4 flex-none text-surface-300 transition group-hover:translate-x-0.5 group-hover:text-surface-500" />
-        </button>
-      ))}
-    </div>
-  );
-}
-
-// ===========================================================================
 // 1 — CONVERSION PIPELINE
 // ===========================================================================
 // A stepped horizontal pipeline: one cell per stage carrying its name, count
@@ -480,56 +427,10 @@ export default function Dashboard() {
     [overdue]
   );
 
-  // KPI headlines — every value is read straight off the panels below.
-  const stageCountOf = (key: string) => funnel.find((s) => s.key === key)?.count ?? 0;
-  const stageRouteOf = (key: string) => funnel.find((s) => s.key === key)?.to ?? '/quotations';
-  const kpis: KpiItem[] = [
-    {
-      key: 'inquiries',
-      label: 'Inquiries',
-      value: stageCountOf('inquiries'),
-      hint: 'Every customer RFQ / inquiry received',
-      tone: 'neutral',
-      onOpen: () => onOpen(stageRouteOf('inquiries')),
-    },
-    {
-      key: 'quotes_sent',
-      label: 'Quotes Sent',
-      value: stageCountOf('quotes_sent'),
-      hint: 'Quotations dispatched to customers',
-      tone: 'neutral',
-      onOpen: () => onOpen(stageRouteOf('quotes_sent')),
-    },
-    {
-      key: 'so_sent',
-      label: 'SO Sent',
-      value: stageCountOf('so_sent'),
-      hint: 'Sales orders dispatched to customers',
-      tone: 'neutral',
-      onOpen: () => onOpen(stageRouteOf('so_sent')),
-    },
-    {
-      key: 'actions',
-      label: 'Action Required',
-      value: actionTotal,
-      hint: `${actionTotal} ${actionTotal === 1 ? 'item needs' : 'items need'} attention`,
-      tone: 'warn',
-      onOpen: () => onOpen('/inbox'),
-    },
-    {
-      key: 'overdue',
-      label: 'Overdue Tasks',
-      value: overdue.total,
-      hint: `Internal Ops ${overdue.internalTotal} · Sales Team ${overdue.salesTotal}`,
-      tone: overdue.total > 0 ? 'danger' : 'neutral',
-      onOpen: () =>
-        document.getElementById('overdue-tasks')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }),
-    },
-  ];
-
   return (
     <>
       <PageHeader
+        dense
         title="Operations Dashboard"
         description={`Pipeline health and tasks requiring attention · ${scopeLabel(globalF.filter)}`}
         actions={<GlobalFilters state={globalF} branchOptions={branchOptions} />}
@@ -539,10 +440,7 @@ export default function Dashboard() {
         <NoOfficeAssigned />
       ) : (
         <div className="flex flex-col gap-3">
-          {/* 0 — KPI SUMMARY */}
-          <KpiStrip items={kpis} />
-
-          {/* 1 — CONVERSION PIPELINE (full width, stepped) */}
+          {/* 1 — CONVERSION PIPELINE — the primary view, first on the page. */}
           <DashSection
             title="Conversion Pipeline"
             icon={<Filter className="h-3.5 w-3.5 text-brand-500" />}
@@ -584,9 +482,9 @@ export default function Dashboard() {
               title="Action Required"
               icon={<ListChecks className="h-3.5 w-3.5 text-amber-500" />}
               meta={
-                <span>
-                  <span className="font-semibold text-surface-700">{actionTotal}</span>{' '}
-                  {actionTotal === 1 ? 'item' : 'items'}
+                <span className="inline-flex items-center gap-1 font-semibold text-amber-600">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  {actionTotal} {actionTotal === 1 ? 'item' : 'items'} pending
                 </span>
               }
             >

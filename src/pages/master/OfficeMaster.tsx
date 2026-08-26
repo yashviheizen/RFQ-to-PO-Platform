@@ -202,7 +202,7 @@ export default function OfficeMaster() {
       <PageHeader
         title="Sales Office Master"
         description="Manage sales offices and assign employees to them. Employee permissions are managed in Employee Master."
-        crumbs={[{ label: 'Master' }, { label: 'Sales Office Master' }]}
+        crumbs={[{ label: 'Administration' }, { label: 'Sales Office Master' }]}
         actions={
           can('office_master', 'create') && (
             <Button variant="primary" leftIcon={<Plus className="h-4 w-4" />} onClick={() => { setEditingOffice(emptyOffice()); setIsNewOffice(true); }}>

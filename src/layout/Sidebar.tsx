@@ -187,6 +187,7 @@ export function Sidebar({
           // gated individually — a Management Viewer sees the group but not
           // "Create SO Manually".
           const children = item.children.filter((c) => {
+            if (c.adminOnly && !isAdministrator) return false;
             const section = CHILD_SECTION[c.to];
             if (!section) return true;
             return !!currentUser.featurePermissions?.[section]?.view;
