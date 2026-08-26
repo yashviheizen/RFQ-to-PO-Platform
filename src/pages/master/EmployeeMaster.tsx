@@ -24,7 +24,7 @@ import { IconBtn } from './ItemMaster';
 import { useApp } from '@/context/AppContext';
 import { officeName, officeCode } from '@/data/offices';
 import { SUPER_ADMIN_ROLE_ID } from '@/data/roles';
-import { classNames, formatDate, TODAY } from '@/lib/format';
+import { classNames, formatDate } from '@/lib/format';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import {
   ALL_SECTIONS,
@@ -43,8 +43,6 @@ const CATEGORY_LABELS: Record<RoleCategory, string> = {
   admin: 'Admin',
   stakeholder: 'Stakeholder',
 };
-
-const todayISO = () => TODAY.toISOString().slice(0, 10);
 
 // The protected system Super Admin role.
 const isSystemSuperAdmin = (r: RoleDefinition) => r.system && r.id === SUPER_ADMIN_ROLE_ID;
@@ -108,13 +106,12 @@ const emptyEmployee = (users: User[], roles: RoleDefinition[]): User => {
 };
 
 export default function EmployeeMaster() {
-  const { users, upsertUser, offices, can, addToast, roles, upsertRole, removeRole, roleNameOf, currentUser } =
+  const { users, upsertUser, can, addToast, roles, upsertRole, removeRole, roleNameOf, currentUser } =
     useApp();
   const [search, setSearch] = useState('');
   const [roleF, setRoleF] = useState('');
   const [deptF, setDeptF] = useState('');
   const [statusF, setStatusF] = useState('');
-  const [assignF, setAssignF] = useState('');
 
   const [editing, setEditing] = useState<User | null>(null);
   const [isNew, setIsNew] = useState(false);
@@ -147,12 +144,10 @@ export default function EmployeeMaster() {
       if (deptF && (u.department ?? '') !== deptF) return false;
       if (statusF === 'active' && !u.active) return false;
       if (statusF === 'inactive' && u.active) return false;
-      if (assignF === 'assigned' && !u.officeId) return false;
-      if (assignF === 'unassigned' && u.officeId) return false;
       if (s && !`${u.employeeCode} ${u.fullName} ${u.email}`.toLowerCase().includes(s)) return false;
       return true;
     });
-  }, [users, search, roleF, deptF, statusF, assignF]);
+  }, [users, search, roleF, deptF, statusF]);
 
   const { page, pageSize, setPage, setPageSize, pageRows, total } = usePaginated(filtered);
 
@@ -160,14 +155,12 @@ export default function EmployeeMaster() {
   if (roleF) chips.push({ key: 'role', label: `Role: ${roleById.get(roleF)?.name ?? roleF}`, onRemove: () => setRoleF('') });
   if (deptF) chips.push({ key: 'dept', label: `Dept: ${deptF}`, onRemove: () => setDeptF('') });
   if (statusF) chips.push({ key: 'st', label: `Status: ${statusF}`, onRemove: () => setStatusF('') });
-  if (assignF) chips.push({ key: 'as', label: `Office: ${assignF}`, onRemove: () => setAssignF('') });
   if (search) chips.push({ key: 'q', label: `Search: "${search}"`, onRemove: () => setSearch('') });
 
   const clearAll = () => {
     setRoleF('');
     setDeptF('');
     setStatusF('');
-    setAssignF('');
     setSearch('');
   };
 
@@ -306,18 +299,6 @@ export default function EmployeeMaster() {
       },
     },
     {
-      key: 'office',
-      header: 'Assigned Office',
-      width: '132px',
-      sortValue: (r) => (r.officeId ? officeName(r.officeId) : ''),
-      render: (r) =>
-        r.officeId ? (
-          <span className="text-surface-600" title={officeName(r.officeId)}>{officeCode(r.officeId)}</span>
-        ) : (
-          <span className="text-[11px] font-medium text-amber-600">Unassigned</span>
-        ),
-    },
-    {
       key: 'status',
       header: 'Status',
       width: '98px',
@@ -360,7 +341,7 @@ export default function EmployeeMaster() {
     <>
       <PageHeader
         title="Employee Master"
-        description="Manage employees, roles and permissions. Work email is the login identity."
+        description="Manage employee details, login email, role and permissions. Office assignment is managed in Sales Office Master."
         crumbs={[{ label: 'Master' }, { label: 'Employee Master' }]}
         actions={
           <div className="flex items-center gap-2">
@@ -401,15 +382,6 @@ export default function EmployeeMaster() {
               options={[
                 { value: 'active', label: 'Active' },
                 { value: 'inactive', label: 'Inactive' },
-              ]}
-            />
-            <FilterSelect
-              value={assignF}
-              onChange={setAssignF}
-              placeholder="Any office"
-              options={[
-                { value: 'assigned', label: 'Assigned' },
-                { value: 'unassigned', label: 'Unassigned' },
               ]}
             />
           </FilterBar>
@@ -476,7 +448,18 @@ export default function EmployeeMaster() {
               },
               {
                 label: 'Assigned Office',
-                value: viewing.officeId ? `${officeName(viewing.officeId)} (${officeCode(viewing.officeId)})` : 'Unassigned',
+                value: (
+                  <span className="inline-flex flex-wrap items-center gap-2">
+                    {viewing.officeId ? (
+                      <span className="text-surface-600">
+                        {officeName(viewing.officeId)} ({officeCode(viewing.officeId)})
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-medium text-amber-600">Unassigned</span>
+                    )}
+                    <span className="text-[11px] text-surface-400">Managed in Sales Office Master</span>
+                  </span>
+                ),
               },
               { label: 'Assignment Date', value: viewing.assignmentDate ? formatDate(viewing.assignmentDate) : '—' },
               {
@@ -495,7 +478,6 @@ export default function EmployeeMaster() {
           isNew={isNew}
           users={users}
           roles={roles}
-          offices={offices}
           onClose={() => setEditing(null)}
           onSave={(u) => {
             upsertUser(u);
@@ -562,7 +544,6 @@ function EmployeeFormModal({
   isNew,
   users,
   roles,
-  offices,
   onClose,
   onSave,
 }: {
@@ -570,7 +551,6 @@ function EmployeeFormModal({
   isNew: boolean;
   users: User[];
   roles: RoleDefinition[];
-  offices: { id: string; name: string; code: string; active: boolean }[];
   onClose: () => void;
   onSave: (u: User) => void;
 }) {
@@ -645,32 +625,16 @@ function EmployeeFormModal({
     setErrors(e);
     if (Object.keys(e).length) return;
 
-    // Resolve office assignment / assignment date. Office assignment is a
-    // data-scope concern; changing it here mirrors the Sales Office Master
-    // assignment and stamps the assignment date + a transfer record.
-    let assignmentDate = form.assignmentDate;
-    let transferHistory = form.transferHistory;
-    const prevOffice = employee.officeId;
-    if (form.officeId !== prevOffice) {
-      if (form.officeId) {
-        assignmentDate = todayISO();
-        if (prevOffice) {
-          transferHistory = [
-            ...(transferHistory ?? []),
-            { id: `trf-${Date.now()}`, fromOfficeId: prevOffice, toOfficeId: form.officeId, date: todayISO(), by: 'Employee Master' },
-          ];
-        }
-      } else {
-        assignmentDate = undefined;
-      }
-    }
-
+    // Office assignment is NOT edited here — it is owned by Sales Office Master.
+    // Carry the employee's existing office, assignment date and transfer history
+    // through untouched so saving details or a role can never move them.
     const next: User = {
       ...form,
       employeeCode: code,
       id: form.id || `usr-${Date.now()}`,
-      assignmentDate,
-      transferHistory,
+      officeId: employee.officeId,
+      assignmentDate: employee.assignmentDate,
+      transferHistory: employee.transferHistory,
       permissions: deriveLegacyPermissions(form.featurePermissions),
       inboxPermissions: deriveInbox(form.featurePermissions),
     };
@@ -716,14 +680,6 @@ function EmployeeFormModal({
             <SelectField label="Department" value={form.department ?? ''} onChange={(e) => set('department', e.target.value)} options={DEPARTMENTS.map((d) => ({ value: d, label: d }))} placeholder="Select department…" />
             <TextField label="Designation" value={form.designation ?? ''} onChange={(e) => set('designation', e.target.value)} placeholder="e.g. Sales Executive" />
             <SelectField label="Reporting Manager" value={form.reportingManager ?? ''} onChange={(e) => set('reportingManager', e.target.value)} options={managerOptions} placeholder="None" hint="Optional" />
-            <SelectField
-              label="Assigned Office"
-              value={form.officeId}
-              onChange={(e) => set('officeId', e.target.value)}
-              options={offices.map((o) => ({ value: o.id, label: `${o.name} (${o.code})${o.active ? '' : ' — Inactive'}` }))}
-              placeholder="Unassigned"
-              hint="Controls which office's data this employee can see"
-            />
           </div>
         </section>
 
@@ -750,7 +706,8 @@ function EmployeeFormModal({
           <p className="mt-3 text-[12px] text-surface-400">
             Employees sign in with their <span className="font-medium text-surface-600">work email</span>. Roles carry
             default permissions; use <span className="font-medium text-surface-600">Override Permissions</span> to
-            customise an individual employee.
+            customise an individual employee. Office assignment is not set here — assign, transfer or remove an
+            employee in <span className="font-medium text-surface-600">Sales Office Master</span>.
           </p>
         </section>
       </div>
@@ -897,7 +854,8 @@ function PermissionsModal({
 
         <p className="text-[12px] text-surface-400">
           Overrides apply to this employee only — the {def?.name ?? 'role'} defaults are unchanged (edit those in
-          Manage Roles). Office assignment only controls which office's data this employee can see.
+          Manage Roles). Office assignment is separate: it only controls which office's data this employee can see,
+          and is managed in Sales Office Master.
         </p>
       </div>
 

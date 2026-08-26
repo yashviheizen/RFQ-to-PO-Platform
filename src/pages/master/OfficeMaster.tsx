@@ -467,6 +467,10 @@ function AddEmployeeModal({
   const selected = users.filter((u) => picked[u.id]);
   const toggle = (id: string) => setPicked((p) => ({ ...p, [id]: !p[id] }));
 
+  // An employee belongs to exactly one office, so picking someone who is
+  // currently held elsewhere moves them — never a second membership.
+  const moving = selected.filter((u) => !!u.officeId);
+
   return (
     <Modal
       open
@@ -537,9 +541,27 @@ function AddEmployeeModal({
             </ul>
           )}
         </div>
+        {moving.length > 0 && (
+          <div className="rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-[12px] text-amber-800">
+            {moving.length === 1 ? (
+              <>
+                <span className="font-medium">{moving[0].fullName}</span> is currently assigned to{' '}
+                <span className="font-medium">{officeLabel(moving[0].officeId)}</span> and will be transferred to{' '}
+                <span className="font-medium">{office.name}</span>.
+              </>
+            ) : (
+              <>
+                <span className="font-medium">{moving.length} employees</span> are currently assigned to another
+                office and will be transferred to <span className="font-medium">{office.name}</span>.
+              </>
+            )}{' '}
+            An employee can belong to only one office at a time.
+          </div>
+        )}
+
         <p className="text-[12px] text-surface-400">
-          Only office assignment is changed. Employees already assigned to another office will be transferred here.
-          Permissions are never edited from this screen.
+          Only office assignment is changed. Permissions are never edited from this screen — they are managed in
+          Employee Master.
         </p>
       </div>
     </Modal>
