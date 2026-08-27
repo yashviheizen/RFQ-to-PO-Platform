@@ -10,7 +10,7 @@ export type Role = 'super_admin' | 'office_admin' | 'sales_user' | 'management_v
 export type RoleCategory = 'admin' | 'stakeholder';
 
 // A managed role — the unit Super Admin creates, copies, renames and edits in
-// Employee Master → Manage Roles. System roles are the seeded defaults; the
+// Administration → Role Management. System roles are the seeded defaults; the
 // system Super Admin role can never be deleted.
 export interface RoleDefinition {
   id: string;
@@ -31,6 +31,8 @@ export type ModuleKey =
   | 'product_limitations'
   | 'party_master'
   | 'employee_master'
+  | 'role_management'
+  | 'email_management'
   | 'office_master'
   | 'hsn_master'
   | 'tc_master'
@@ -62,6 +64,38 @@ export interface SalesOffice {
   phone: string; // office contact number
   email: string; // office contact email
   active: boolean;
+}
+
+// ---------- Connected mailboxes ----------
+// The sales-office inboxes the platform actually collects mail from. This is a
+// SEPARATE record from SalesOffice.email: the office's contact address is what
+// the company prints on a quotation, while a mailbox is a live connection the
+// Global Inbox polls. One office can carry several (a general sales address and
+// a projects address), and a mailbox can be switched off without touching the
+// office it belongs to.
+export type MailboxProvider = 'gmail' | 'outlook' | 'imap';
+
+export interface MailboxConnection {
+  id: string;
+  /** The address mail lands in — matches InboxEmail.recipient. */
+  address: string;
+  /** What it is for, e.g. "Mumbai — Sales". */
+  label: string;
+  /** Owning sales office; '' for a company-wide address such as sales@. */
+  officeId: string;
+  provider: MailboxProvider;
+  /**
+   * Off means the platform stops collecting from this address. Mail already
+   * pulled in stays in the Global Inbox — deactivating a mailbox is not a
+   * deletion of its history.
+   */
+  active: boolean;
+  /** ISO datetime of the last successful poll. */
+  lastSyncAt: string;
+  /** Who connected it, and when. */
+  connectedBy: string;
+  connectedAt: string; // ISO date
+  notes?: string;
 }
 
 // ---------- Users / Employees ----------

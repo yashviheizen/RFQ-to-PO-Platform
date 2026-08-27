@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ChevronDown,
@@ -9,7 +9,7 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
-import { Button, Modal, TextField } from '@/components/ui';
+import { Button, FieldWrap, Modal, TextField } from '@/components/ui';
 import type {
   ComponentOption,
   DecodificationMaster,
@@ -170,6 +170,24 @@ const TRAIT_TONE: Record<MaterialTrait, string> = {
  * How this material behaves in service. Only consulted on wetted groups, where
  * it drives the warning a quotation user sees before the quote goes out.
  */
+/**
+ * The editor body scrolls inside the dialog, so a popover anchored below its
+ * trigger gets clipped once the trigger is near the bottom of that scroller.
+ * Measure the room left inside the nearest scrolling ancestor and let the
+ * caller flip the popover above the trigger when it will not fit.
+ */
+function roomBelow(el: HTMLElement) {
+  let limit = window.innerHeight;
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const oy = getComputedStyle(p).overflowY;
+    if (oy === 'auto' || oy === 'scroll') {
+      limit = Math.min(limit, p.getBoundingClientRect().bottom);
+      break;
+    }
+  }
+  return limit - el.getBoundingClientRect().bottom;
+}
+
 function TraitPicker({
   traits,
   onChange,
@@ -178,15 +196,21 @@ function TraitPicker({
   onChange: (next: MaterialTrait[]) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [dropUp, setDropUp] = useState(false);
+  const anchor = useRef<HTMLDivElement>(null);
   const toggle = (t: MaterialTrait) =>
     onChange(traits.includes(t) ? traits.filter((x) => x !== t) : [...traits, t]);
 
   return (
-    <div className="relative">
+    <div className="relative" ref={anchor}>
       <button
         type="button"
         title={traits.length ? traits.map((t) => TRAIT_LABEL[t]).join(', ') : 'Tag how this material behaves in service'}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          // ~190px of menu; flip it up when that will not clear the scroller.
+          if (!open && anchor.current) setDropUp(roomBelow(anchor.current) < 200);
+          setOpen((v) => !v);
+        }}
         className={classNames(
           'flex h-7 w-full items-center justify-center gap-1 rounded-md border px-1.5 text-[11px] font-medium transition-colors',
           traits.length
@@ -204,7 +228,12 @@ function TraitPicker({
             className="fixed inset-0 z-10 cursor-default"
             onClick={() => setOpen(false)}
           />
-          <div className="absolute right-0 top-8 z-20 w-52 rounded-lg border border-surface-200 bg-white p-1 shadow-lg">
+          <div
+            className={classNames(
+              'absolute right-0 z-20 w-52 rounded-lg border border-surface-200 bg-white p-1 shadow-lg',
+              dropUp ? 'bottom-full mb-1' : 'top-8'
+            )}
+          >
             {ALL_TRAITS.map((t) => (
               <button
                 key={t}
@@ -229,12 +258,12 @@ function TraitPicker({
 }
 
 /** A section heading plus the rows that follow it, so 40 flat rows read as 8 groups. */
-interface Section {
+export interface Section {
   head: SpecRow | null;
   rows: SpecRow[];
 }
 
-function groupIntoSections(rows: SpecRow[]): Section[] {
+export function groupIntoSections(rows: SpecRow[]): Section[] {
   const out: Section[] = [];
   for (const row of rows) {
     if (row.kind === 'section' || !out.length) {
@@ -275,6 +304,9 @@ export function DecodificationEditor({
   const [dirty, setDirty] = useState(false);
   const [search, setSearch] = useState('');
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  // Blocks fold too — a master with a sub-assembly block is two datasheets
+  // stacked, and you are almost always editing one of them.
+  const [blocksShut, setBlocksShut] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (open && master) {
@@ -287,6 +319,7 @@ export function DecodificationEditor({
       for (const b of master.blocks)
         for (const s of groupIntoSections(b.rows)) if (s.head) next[s.head.id] = true;
       setCollapsed(next);
+      setBlocksShut({});
     }
   }, [open, master]);
 
@@ -403,13 +436,19 @@ export function DecodificationEditor({
       if (d.blocks.length > 1) d.blocks = d.blocks.filter((b) => b.id !== blockId);
     });
 
-  const setAllCollapsed = (v: boolean) =>
+  const setAllCollapsed = (v: boolean) => {
     setCollapsed(() => {
       const next: Record<string, boolean> = {};
       for (const b of draft.blocks)
         for (const s of groupIntoSections(b.rows)) if (s.head) next[s.head.id] = v;
       return next;
     });
+    setBlocksShut(() => {
+      const next: Record<string, boolean> = {};
+      for (const b of draft.blocks) next[b.id] = v;
+      return next;
+    });
+  };
 
   const rowProps = (b: SpecBlock, row: SpecRow) => ({
     row,
@@ -432,6 +471,7 @@ export function DecodificationEditor({
       title={`Edit — ${draft.name}`}
       subtitle={`v${draft.version} · ${stats.rows} rows · ${stats.options} options · ${stats.positions} in the model number`}
       size="xl"
+      fitViewport
       footer={
         <>
           <span className="mr-auto text-xs text-surface-500">
@@ -446,12 +486,43 @@ export function DecodificationEditor({
         </>
       }
     >
-      <div className="space-y-3">
-        <TextField
-          label="Master name"
-          value={draft.name}
-          onChange={(e) => edit((d) => { d.name = e.target.value; })}
-        />
+      <div className="space-y-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <TextField
+            label="Master name"
+            value={draft.name}
+            onChange={(e) => edit((d) => { d.name = e.target.value; })}
+          />
+          <FieldWrap label="Find a row">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-surface-400" />
+              <input
+                className="input pl-8 text-sm"
+                placeholder="Filter rows by label, code or option…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+          </FieldWrap>
+          <FieldWrap label="Sections">
+            <div className="flex items-center gap-2">
+              <Button
+                className="flex-1"
+                variant="secondary"
+                onClick={() => setAllCollapsed(false)}
+              >
+                Expand all
+              </Button>
+              <Button
+                className="flex-1"
+                variant="secondary"
+                onClick={() => setAllCollapsed(true)}
+              >
+                Collapse all
+              </Button>
+            </div>
+          </FieldWrap>
+        </div>
 
         {stats.ambiguous.length > 0 && (
           <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2">
@@ -466,29 +537,32 @@ export function DecodificationEditor({
           </div>
         )}
 
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-surface-400" />
-            <input
-              className="input h-8 pl-8 text-sm"
-              placeholder="Filter rows by label, code or option…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-          <Button size="sm" variant="secondary" onClick={() => setAllCollapsed(false)}>
-            Expand all
-          </Button>
-          <Button size="sm" variant="secondary" onClick={() => setAllCollapsed(true)}>
-            Collapse all
-          </Button>
-        </div>
-
         {draft.blocks.map((b) => {
           const sections = groupIntoSections(b.rows);
+          // A filter has to reach every match, so searching forces blocks open.
+          const blockOpen = query ? true : !blocksShut[b.id];
           return (
             <div key={b.id} className="rounded-lg border border-surface-200">
-              <div className="flex items-center gap-2 border-b border-surface-200 bg-surface-50 px-3 py-2">
+              <div
+                className={classNames(
+                  'flex items-center gap-2 bg-surface-50 px-3 py-2',
+                  blockOpen && 'border-b border-surface-200'
+                )}
+              >
+                <button
+                  type="button"
+                  disabled={!!query}
+                  title={blockOpen ? 'Collapse block' : 'Expand block'}
+                  aria-expanded={blockOpen}
+                  onClick={() => setBlocksShut((c) => ({ ...c, [b.id]: blockOpen }))}
+                  className="rounded p-1 text-surface-400 hover:bg-surface-200 disabled:opacity-40"
+                >
+                  {blockOpen ? (
+                    <ChevronDown className="h-4 w-4" />
+                  ) : (
+                    <ChevronRight className="h-4 w-4" />
+                  )}
+                </button>
                 <input
                   className="input h-8 flex-1 text-sm font-semibold"
                   value={b.name}
@@ -509,6 +583,8 @@ export function DecodificationEditor({
                 )}
               </div>
 
+              {blockOpen && (
+                <>
               <div
                 className={classNames(
                   ROW_GRID,
@@ -604,6 +680,8 @@ export function DecodificationEditor({
                   </Button>
                 ))}
               </div>
+                </>
+              )}
             </div>
           );
         })}
@@ -627,8 +705,10 @@ function RowTools({
   onInsert: (kind: SpecRow['kind']) => void;
 }) {
   const [menu, setMenu] = useState(false);
+  const [dropUp, setDropUp] = useState(false);
+  const anchor = useRef<HTMLDivElement>(null);
   return (
-    <div className="relative flex items-center">
+    <div className="relative flex items-center" ref={anchor}>
       <button type="button" title="Move up" onClick={() => onMove(-1)} className="rounded p-1 text-surface-400 hover:bg-surface-100">
         <ChevronUp className="h-4 w-4" />
       </button>
@@ -638,7 +718,11 @@ function RowTools({
       <button
         type="button"
         title="Insert a row below this one"
-        onClick={() => setMenu((v) => !v)}
+        onClick={() => {
+          // ~140px of menu; flip it up when that will not clear the scroller.
+          if (!menu && anchor.current) setDropUp(roomBelow(anchor.current) < 150);
+          setMenu((v) => !v);
+        }}
         className="rounded p-1 text-surface-400 hover:bg-surface-100"
       >
         <CornerDownRight className="h-4 w-4" />
@@ -651,7 +735,12 @@ function RowTools({
             className="fixed inset-0 z-10 cursor-default"
             onClick={() => setMenu(false)}
           />
-          <div className="absolute right-8 top-6 z-20 w-40 rounded-lg border border-surface-200 bg-white py-1 shadow-lg">
+          <div
+            className={classNames(
+              'absolute right-8 z-20 w-40 rounded-lg border border-surface-200 bg-white py-1 shadow-lg',
+              dropUp ? 'bottom-full mb-1' : 'top-6'
+            )}
+          >
             {(['section', 'field', 'select', 'components'] as const).map((k) => (
               <button
                 key={k}

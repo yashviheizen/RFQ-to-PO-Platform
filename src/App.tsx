@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/layout/AppShell';
-import { RequirePermission, RequireInbox } from '@/components/RequirePermission';
+import { RequirePermission, RequireInbox, RequireAdministration } from '@/components/RequirePermission';
 import { RequireAuth } from '@/components/RequireAuth';
 
 import Login from '@/pages/auth/Login';
@@ -14,7 +14,6 @@ import ItemGroupMaster from '@/pages/master/ItemGroupMaster';
 import DecodificationMasterPage from '@/pages/master/DecodificationMaster';
 import ProductLimitations from '@/pages/master/ProductLimitations';
 import PartyMaster from '@/pages/master/PartyMaster';
-import EmployeeMaster from '@/pages/master/EmployeeMaster';
 import OfficeMaster from '@/pages/master/OfficeMaster';
 import HsnMaster from '@/pages/master/HsnMaster';
 import TermsMaster from '@/pages/master/TermsMaster';
@@ -27,6 +26,9 @@ import SalesOrderRevisions from '@/pages/sales-orders/SalesOrderRevisions';
 import CreateSalesOrder from '@/pages/sales-orders/CreateSalesOrder';
 import ErpHandoff from '@/pages/erp-handoff/ErpHandoff';
 import MisReports from '@/pages/management/MisReports';
+import EmployeeMaster from '@/pages/administration/EmployeeMaster';
+import RoleManagement from '@/pages/administration/RoleManagement';
+import EmailManagement from '@/pages/administration/EmailManagement';
 import NotFound from '@/pages/NotFound';
 
 export default function App() {
@@ -100,14 +102,9 @@ export default function App() {
             </RequirePermission>
           }
         />
-        <Route
-          path="/master/employees"
-          element={
-            <RequirePermission module="employee_master">
-              <EmployeeMaster />
-            </RequirePermission>
-          }
-        />
+        {/* Employee Master moved under Administration — keep the old deep link
+            working rather than 404-ing a bookmark. */}
+        <Route path="/master/employees" element={<Navigate to="/administration/employees" replace />} />
         <Route
           path="/master/offices"
           element={
@@ -210,6 +207,32 @@ export default function App() {
             <RequirePermission module="mis_reports">
               <MisReports />
             </RequirePermission>
+          }
+        />
+
+        {/* Administration */}
+        <Route
+          path="/administration/employees"
+          element={
+            <RequireAdministration module="employee_master">
+              <EmployeeMaster />
+            </RequireAdministration>
+          }
+        />
+        <Route
+          path="/administration/roles"
+          element={
+            <RequireAdministration module="role_management">
+              <RoleManagement />
+            </RequireAdministration>
+          }
+        />
+        <Route
+          path="/administration/email"
+          element={
+            <RequireAdministration module="email_management">
+              <EmailManagement />
+            </RequireAdministration>
           }
         />
 

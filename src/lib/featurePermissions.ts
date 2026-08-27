@@ -61,7 +61,6 @@ export const PERMISSION_GROUPS: GroupConfig[] = [
       { key: 'decodification_master', label: 'Decodification Master', actions: ['view', 'create', 'edit', 'delete', 'download'] },
       { key: 'product_limitations', label: 'Product Limitations', actions: ['view', 'create', 'edit', 'delete', 'download'] },
       { key: 'party_master', label: 'Party Master', actions: ['view', 'create', 'edit', 'delete', 'download'] },
-      { key: 'employee_master', label: 'Employee Master', actions: ['view', 'create', 'edit', 'delete'] },
       { key: 'office_master', label: 'Sales Office Master', actions: ['view', 'create', 'edit', 'delete'] },
       { key: 'hsn_master', label: 'HSN Master', actions: ['view', 'create', 'edit', 'delete', 'download'] },
       { key: 'tc_master', label: 'T&C Master', actions: ['view', 'create', 'edit', 'delete', 'download'] },
@@ -95,6 +94,19 @@ export const PERMISSION_GROUPS: GroupConfig[] = [
     key: 'management',
     label: 'Management',
     sections: [{ key: 'mis_reports', label: 'MIS Reports', actions: ['view', 'download'] }],
+  },
+  // Administration — who the platform's users are, what their roles may do, and
+  // which mailboxes it collects from. Reachable only by ADMIN-category roles
+  // (see lib/administration.ts); granting one of these sections to a
+  // Stakeholder role therefore has no effect until the role's category changes.
+  {
+    key: 'administration',
+    label: 'Administration',
+    sections: [
+      { key: 'employee_master', label: 'Employee Master', actions: ['view', 'create', 'edit', 'delete'] },
+      { key: 'role_management', label: 'Role Management', actions: ['view', 'create', 'edit', 'delete'] },
+      { key: 'email_management', label: 'Email Management', actions: ['view', 'create', 'edit', 'delete'] },
+    ],
   },
 ];
 
@@ -162,6 +174,16 @@ export function templateSuperAdmin(): FeaturePermissions {
   return applyDependencies(fp);
 }
 
+// Developer — the internal maintenance account. Starts with the same reach as
+// Super Admin because a maintenance login that cannot open the screen it is
+// called in to fix is useless; every action is a normal checkbox, so an
+// administrator can pare it back to exactly what a given engagement needs.
+export function templateDeveloper(): FeaturePermissions {
+  const fp = emptyFeaturePermissions();
+  for (const s of ALL_SECTIONS) fill(fp, s.key, 'all');
+  return applyDependencies(fp);
+}
+
 // Office Head — assigned-office view, edit, approve and send.
 export function templateOfficeHead(): FeaturePermissions {
   const fp = emptyFeaturePermissions();
@@ -169,7 +191,11 @@ export function templateOfficeHead(): FeaturePermissions {
   fill(fp, 'global_inbox', ['view', 'edit', 'approve', 'send']);
   // Read-only on masters; can assign employees to their office (office edit).
   ['item_group_master', 'item_master', 'decodification_master', 'product_limitations', 'party_master', 'hsn_master', 'tc_master'].forEach((k) => fill(fp, k, ['view']));
-  fill(fp, 'employee_master', ['view']); // cannot manage employee permissions
+  // Retained from before Administration existed: an Office Head is a
+  // Stakeholder role, so this View never opens the section (see
+  // lib/administration.ts). It takes effect only if the role is moved to the
+  // Admin category.
+  fill(fp, 'employee_master', ['view']);
   fill(fp, 'office_master', ['view', 'edit']);
   // Transactions for the assigned office.
   fill(fp, 'quotes_pending', ['view', 'edit', 'download', 'send']);
@@ -310,8 +336,8 @@ export function deriveLegacyPermissions(fp: FeaturePermissions): PermissionMatri
     m[k].download = !!fp[k].download;
   }
 
-  // Employee Master + Sales Office Master (no download action in the model).
-  for (const k of ['employee_master', 'office_master'] as const) {
+  // Administration + Sales Office Master (no download action in the model).
+  for (const k of ['employee_master', 'role_management', 'email_management', 'office_master'] as const) {
     m[k].view = !!fp[k].view;
     m[k].create = !!fp[k].create;
     m[k].edit = !!fp[k].edit;

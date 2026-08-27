@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, Pencil, Eye, Power, ShieldCheck, Copy, Trash2, Lock, UserCog } from 'lucide-react';
+import { Plus, Pencil, Eye, Power, ShieldCheck, UserCog } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { PageHeader } from '@/layout/PageHeader';
 import {
   Button,
@@ -11,7 +12,6 @@ import {
   Pagination,
   Modal,
   TextField,
-  TextAreaField,
   SelectField,
   Toggle,
   ConfirmDialog,
@@ -20,52 +20,23 @@ import {
   type Column,
   type FilterChip,
 } from '@/components/ui';
-import { IconBtn } from './ItemMaster';
+import { IconBtn } from '@/pages/master/ItemMaster';
 import { useApp } from '@/context/AppContext';
 import { officeName, officeCode } from '@/data/offices';
 import { SUPER_ADMIN_ROLE_ID } from '@/data/roles';
+import { CATEGORY_LABELS, roleGroups } from '@/lib/roleHelpers';
 import { classNames, formatDate } from '@/lib/format';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import {
-  ALL_SECTIONS,
   cloneFeature,
   emptyFeaturePermissions,
-  equalsFeature,
   hasCustomOverrides,
   deriveLegacyPermissions,
   deriveInbox,
 } from '@/lib/featurePermissions';
-import type { FeaturePermissions, RoleCategory, RoleDefinition, User } from '@/types';
+import type { FeaturePermissions, RoleDefinition, User } from '@/types';
 
 const DEPARTMENTS = ['Administration', 'Sales', 'Management', 'Operations', 'Finance'];
-
-const CATEGORY_LABELS: Record<RoleCategory, string> = {
-  admin: 'Admin',
-  stakeholder: 'Stakeholder',
-};
-
-// The protected system Super Admin role.
-const isSystemSuperAdmin = (r: RoleDefinition) => r.system && r.id === SUPER_ADMIN_ROLE_ID;
-
-// Role picker groups — 'Stakeholder' is a category heading, never a role.
-function roleGroups(roles: RoleDefinition[]) {
-  const opt = (r: RoleDefinition) => ({ value: r.id, label: r.name });
-  return [
-    { label: 'Admin', options: roles.filter((r) => r.category === 'admin').map(opt) },
-    { label: 'Stakeholder', options: roles.filter((r) => r.category === 'stakeholder').map(opt) },
-  ].filter((g) => g.options.length > 0);
-}
-
-function enabledCount(fp: FeaturePermissions): { on: number; total: number } {
-  let on = 0;
-  let total = 0;
-  for (const s of ALL_SECTIONS)
-    for (const a of s.actions) {
-      total += 1;
-      if (fp[s.key]?.[a]) on += 1;
-    }
-  return { on, total };
-}
 
 function nextEmployeeCode(users: User[]): string {
   const max = users.reduce((m, u) => {
@@ -106,8 +77,7 @@ const emptyEmployee = (users: User[], roles: RoleDefinition[]): User => {
 };
 
 export default function EmployeeMaster() {
-  const { users, upsertUser, can, addToast, roles, upsertRole, removeRole, roleNameOf, currentUser } =
-    useApp();
+  const { users, upsertUser, can, addToast, roles, roleNameOf } = useApp();
   const [search, setSearch] = useState('');
   const [roleF, setRoleF] = useState('');
   const [deptF, setDeptF] = useState('');
@@ -118,15 +88,14 @@ export default function EmployeeMaster() {
   const [viewing, setViewing] = useState<User | null>(null);
   const [permissionsFor, setPermissionsFor] = useState<User | null>(null);
   const [confirmToggle, setConfirmToggle] = useState<User | null>(null);
-  const [rolesOpen, setRolesOpen] = useState(false);
 
   const loading = useSimulatedLoading([]);
   const canEdit = can('employee_master', 'edit');
   const canCreate = can('employee_master', 'create');
-  // Role management (copy / rename / create / edit defaults) is a Super Admin
-  // capability — gated on the acting user's Admin-category role.
-  const canManageRoles =
-    canEdit && roles.find((r) => r.id === currentUser.roleId)?.category === 'admin';
+  // Defining a role — copy, rename, create, edit its defaults — is its own
+  // screen now (Administration → Role Management). This page only ASSIGNS the
+  // roles that screen defines, and holds per-employee overrides on top.
+  const canViewRoles = can('role_management', 'view');
 
   const roleById = useMemo(() => new Map(roles.map((r) => [r.id, r])), [roles]);
 
@@ -192,60 +161,6 @@ export default function EmployeeMaster() {
       title: u.active ? 'Employee deactivated' : 'Employee activated',
       message: `${u.employeeCode} — ${u.fullName}`,
     });
-  };
-
-  // Save an edited role definition; when its default template changed,
-  // propagate the new defaults to every employee still ON the defaults
-  // (individual overrides are preserved untouched).
-  const saveRole = (def: RoleDefinition, prev?: RoleDefinition) => {
-    upsertRole(def);
-    if (prev) {
-      let touched = 0;
-      for (const u of users) {
-        if (u.roleId !== def.id) continue;
-        const onDefaults = equalsFeature(u.featurePermissions, prev.featurePermissions);
-        const fp = onDefaults ? cloneFeature(def.featurePermissions) : u.featurePermissions;
-        if (onDefaults || u.role !== def.baseRole) {
-          upsertUser({
-            ...u,
-            role: def.baseRole,
-            featurePermissions: fp,
-            permissions: deriveLegacyPermissions(fp),
-            inboxPermissions: deriveInbox(fp),
-          });
-          if (onDefaults) touched += 1;
-        }
-      }
-      addToast({
-        type: 'success',
-        title: 'Role updated',
-        message:
-          touched > 0
-            ? `${def.name} — new defaults applied to ${touched} employee${touched === 1 ? '' : 's'} without overrides.`
-            : `${def.name} saved.`,
-      });
-    } else {
-      addToast({ type: 'success', title: 'Role created', message: `${def.name} (${CATEGORY_LABELS[def.category]})` });
-    }
-  };
-
-  const deleteRole = (def: RoleDefinition) => {
-    if (isSystemSuperAdmin(def)) {
-      addToast({ type: 'error', title: 'Protected role', message: 'The system Super Admin role cannot be deleted.' });
-      return false;
-    }
-    const inUse = users.filter((u) => u.roleId === def.id).length;
-    if (inUse > 0) {
-      addToast({
-        type: 'error',
-        title: 'Role is in use',
-        message: `${def.name} is assigned to ${inUse} employee${inUse === 1 ? '' : 's'}. Reassign them first.`,
-      });
-      return false;
-    }
-    removeRole(def.id);
-    addToast({ type: 'success', title: 'Role deleted', message: def.name });
-    return true;
   };
 
   const columns: Column<User>[] = [
@@ -342,13 +257,15 @@ export default function EmployeeMaster() {
       <PageHeader
         title="Employee Master"
         description="Manage employee details, login email, role and permissions. Office assignment is managed in Sales Office Master."
-        crumbs={[{ label: 'Master' }, { label: 'Employee Master' }]}
+        crumbs={[{ label: 'Administration' }, { label: 'Employee Master' }]}
         actions={
           <div className="flex items-center gap-2">
-            {canManageRoles && (
-              <Button variant="secondary" leftIcon={<UserCog className="h-4 w-4" />} onClick={() => setRolesOpen(true)}>
-                Manage Roles
-              </Button>
+            {canViewRoles && (
+              <Link to="/administration/roles">
+                <Button variant="secondary" leftIcon={<UserCog className="h-4 w-4" />}>
+                  Manage Roles
+                </Button>
+              </Link>
             )}
             {canCreate && (
               <Button variant="primary" leftIcon={<Plus className="h-4 w-4" />} onClick={openNew}>
@@ -503,17 +420,6 @@ export default function EmployeeMaster() {
             addToast({ type: 'success', title: 'Permissions saved', message: `${u.fullName} • ${roleById.get(u.roleId)?.name ?? ''}` });
             setPermissionsFor(null);
           }}
-        />
-      )}
-
-      {/* Role management (Super Admin) */}
-      {rolesOpen && (
-        <RolesManagerModal
-          roles={roles}
-          users={users}
-          onClose={() => setRolesOpen(false)}
-          onSaveRole={saveRole}
-          onDeleteRole={deleteRole}
         />
       )}
 
@@ -778,7 +684,10 @@ function PermissionsModal({
     else applyRoleTemplate(id);
   };
 
-  const customised = def ? hasCustomOverrides(fp, def.featurePermissions) : false;
+  // Super Admin holds the full grant unconditionally (lib/roleHelpers), so
+  // there is nothing to override — and the store would discard it anyway.
+  const superAdminLocked = roleId === SUPER_ADMIN_ROLE_ID;
+  const customised = !superAdminLocked && def ? hasCustomOverrides(fp, def.featurePermissions) : false;
 
   const save = () => {
     if (guardsLastSuperAdmin && roleId !== SUPER_ADMIN_ROLE_ID) {
@@ -850,7 +759,18 @@ function PermissionsModal({
           </div>
         )}
 
-        <PermissionMatrixEditor value={fp} onChange={setFp} />
+        {superAdminLocked && (
+          <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-700">
+            <ShieldCheck className="mt-0.5 h-4 w-4 flex-none" />
+            <span>
+              <span className="font-semibold">Super Admins always hold every permission.</span> Overrides are not
+              available on this role — it is the only one guaranteed to reach Administration, so narrowing it could
+              leave nobody able to grant access back. Move the employee to another role to restrict them.
+            </span>
+          </div>
+        )}
+
+        <PermissionMatrixEditor value={fp} onChange={setFp} readOnly={superAdminLocked} />
 
         <p className="text-[12px] text-surface-400">
           Overrides apply to this employee only — the {def?.name ?? 'role'} defaults are unchanged (edit those in
@@ -867,319 +787,6 @@ function PermissionsModal({
         message={`Switching to ${roleById.get(pendingRoleId ?? '')?.name ?? ''} will replace the current custom permissions with that role's default template.`}
         confirmLabel="Apply defaults"
       />
-    </Modal>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Manage Roles — Super Admin's role register. Lists roles by CATEGORY (Admin /
-// Stakeholder), with copy, rename, create-custom, edit-defaults and delete.
-// The system Super Admin role is protected from rename and deletion.
-// ---------------------------------------------------------------------------
-function RolesManagerModal({
-  roles,
-  users,
-  onClose,
-  onSaveRole,
-  onDeleteRole,
-}: {
-  roles: RoleDefinition[];
-  users: User[];
-  onClose: () => void;
-  onSaveRole: (def: RoleDefinition, prev?: RoleDefinition) => void;
-  onDeleteRole: (def: RoleDefinition) => boolean;
-}) {
-  // editor: null = list; {def, prev} = editing existing; {def} = creating new/copy
-  const [editor, setEditor] = useState<{ def: RoleDefinition; prev?: RoleDefinition } | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState<RoleDefinition | null>(null);
-
-  const employeeCount = (id: string) => users.filter((u) => u.roleId === id).length;
-
-  const startCreate = () =>
-    setEditor({
-      def: {
-        id: `role-custom-${Date.now()}`,
-        name: '',
-        category: 'stakeholder',
-        description: '',
-        system: false,
-        baseRole: 'sales_user',
-        featurePermissions: emptyFeaturePermissions(),
-      },
-    });
-
-  const startCopy = (src: RoleDefinition) =>
-    setEditor({
-      def: {
-        id: `role-custom-${Date.now()}`,
-        name: `Copy of ${src.name}`,
-        category: src.category,
-        description: src.description,
-        system: false,
-        baseRole: src.baseRole,
-        featurePermissions: cloneFeature(src.featurePermissions),
-        copiedFrom: src.id,
-      },
-    });
-
-  const startEdit = (def: RoleDefinition) => setEditor({ def: { ...def, featurePermissions: cloneFeature(def.featurePermissions) }, prev: def });
-
-  const section = (category: RoleCategory) => {
-    const list = roles.filter((r) => r.category === category);
-    return (
-      <section key={category}>
-        <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wide text-surface-500">
-          {CATEGORY_LABELS[category]}
-          <span className="ml-2 font-medium normal-case tracking-normal text-surface-400">
-            {category === 'stakeholder' ? 'Category — groups the operational roles; not a selectable role' : 'Full-control platform roles'}
-          </span>
-        </h4>
-        <div className="overflow-hidden rounded-xl border border-surface-200">
-          {list.map((r, i) => {
-            const count = employeeCount(r.id);
-            const { on, total } = enabledCount(r.featurePermissions);
-            const protectedRole = isSystemSuperAdmin(r);
-            return (
-              <div
-                key={r.id}
-                className={classNames(
-                  'flex flex-wrap items-center gap-3 px-4 py-3',
-                  i > 0 && 'border-t border-surface-100'
-                )}
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="truncate text-[13px] font-semibold text-surface-800">{r.name}</span>
-                    {r.system ? (
-                      <StatusBadge tone="slate" dot={false} label="System" />
-                    ) : (
-                      <StatusBadge tone="teal" dot={false} label="Custom" />
-                    )}
-                    {protectedRole && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-surface-400" title="The system Super Admin role cannot be deleted">
-                        <Lock className="h-3 w-3" /> Protected
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-0.5 truncate text-[12px] text-surface-500" title={r.description}>
-                    {r.description || '—'}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-surface-400">
-                    {count} employee{count === 1 ? '' : 's'} • {on} of {total} permissions enabled
-                    {r.copiedFrom ? ` • copied from ${roles.find((x) => x.id === r.copiedFrom)?.name ?? 'a deleted role'}` : ''}
-                  </p>
-                </div>
-                <div className="flex flex-none items-center gap-0.5">
-                  <IconBtn title={protectedRole ? 'Edit default permissions' : 'Edit / rename'} onClick={() => startEdit(r)}>
-                    <Pencil className="h-4 w-4" />
-                  </IconBtn>
-                  <IconBtn title="Copy role" onClick={() => startCopy(r)}>
-                    <Copy className="h-4 w-4" />
-                  </IconBtn>
-                  {protectedRole ? (
-                    <span
-                      className="inline-flex h-8 w-8 cursor-not-allowed items-center justify-center text-surface-300"
-                      title="The system Super Admin role cannot be deleted"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </span>
-                  ) : (
-                    <IconBtn title="Delete role" onClick={() => setConfirmDelete(r)}>
-                      <Trash2 className="h-4 w-4 text-rose-500" />
-                    </IconBtn>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-    );
-  };
-
-  return (
-    <>
-      <Modal
-        open
-        onClose={onClose}
-        size="xl"
-        title="Manage Roles"
-        subtitle="Copy, rename or create roles and edit their default permissions. Changes to a role's defaults apply to employees without custom overrides."
-        footer={
-          <>
-            <Button variant="secondary" onClick={onClose}>
-              Close
-            </Button>
-            <Button variant="primary" leftIcon={<Plus className="h-4 w-4" />} onClick={startCreate}>
-              Create Custom Role
-            </Button>
-          </>
-        }
-      >
-        <div className="space-y-5">
-          {section('admin')}
-          {section('stakeholder')}
-        </div>
-      </Modal>
-
-      {editor && (
-        <RoleEditModal
-          def={editor.def}
-          isNew={!editor.prev}
-          roles={roles}
-          onClose={() => setEditor(null)}
-          onSave={(d) => {
-            onSaveRole(d, editor.prev);
-            setEditor(null);
-          }}
-        />
-      )}
-
-      <ConfirmDialog
-        open={!!confirmDelete}
-        onClose={() => setConfirmDelete(null)}
-        onConfirm={() => {
-          if (confirmDelete) onDeleteRole(confirmDelete);
-        }}
-        title="Delete role?"
-        message={
-          confirmDelete
-            ? employeeCount(confirmDelete.id) > 0
-              ? `${confirmDelete.name} is assigned to ${employeeCount(confirmDelete.id)} employee(s) — deletion will be refused until they are reassigned.`
-              : `${confirmDelete.name} will be permanently removed from the role register.`
-            : ''
-        }
-        confirmLabel="Delete"
-        danger
-      />
-    </>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Role editor — create / copy / rename a role and edit its default permission
-// template. The system Super Admin role keeps its name and category.
-// ---------------------------------------------------------------------------
-function RoleEditModal({
-  def,
-  isNew,
-  roles,
-  onClose,
-  onSave,
-}: {
-  def: RoleDefinition;
-  isNew: boolean;
-  roles: RoleDefinition[];
-  onClose: () => void;
-  onSave: (d: RoleDefinition) => void;
-}) {
-  const [form, setForm] = useState<RoleDefinition>(def);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    setForm(def);
-    setErrors({});
-  }, [def]);
-
-  const protectedRole = isSystemSuperAdmin(def);
-  const nameLocked = protectedRole; // system Super Admin cannot be renamed
-  const categoryLocked = def.system; // system roles keep their category
-
-  const submit = () => {
-    const e: Record<string, string> = {};
-    const name = form.name.trim();
-    if (!name) e.name = 'Role name is required';
-    else if (roles.some((r) => r.id !== form.id && r.name.trim().toLowerCase() === name.toLowerCase()))
-      e.name = 'A role with this name already exists';
-    setErrors(e);
-    if (Object.keys(e).length) return;
-
-    // Category drives the scope archetype for custom roles: Admin-category
-    // roles see all offices; Stakeholder roles are office-scoped. Copies keep
-    // their source archetype unless the category was changed.
-    let baseRole = form.baseRole;
-    if (!form.system) {
-      if (form.category === 'admin') baseRole = 'super_admin';
-      else if (baseRole === 'super_admin') baseRole = 'sales_user';
-    }
-    onSave({ ...form, name, baseRole });
-  };
-
-  return (
-    <Modal
-      open
-      onClose={onClose}
-      size="xl"
-      title={isNew ? (def.copiedFrom ? 'Copy Role' : 'Create Custom Role') : `Edit Role — ${def.name}`}
-      subtitle={
-        isNew
-          ? 'Name the role, pick its category and set its default permissions'
-          : def.system
-            ? 'System role — edit its default permissions'
-            : 'Custom role — rename or edit its default permissions'
-      }
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button variant="primary" onClick={submit}>
-            {isNew ? 'Create Role' : 'Save Role'}
-          </Button>
-        </>
-      }
-    >
-      <div className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextField
-            label="Role Name"
-            required
-            value={form.name}
-            error={errors.name}
-            disabled={nameLocked}
-            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-            placeholder="e.g. Regional Sales Head"
-            hint={nameLocked ? 'The system Super Admin role cannot be renamed' : undefined}
-          />
-          <SelectField
-            label="Category"
-            required
-            value={form.category}
-            disabled={categoryLocked}
-            onChange={(e) => setForm((f) => ({ ...f, category: e.target.value as RoleCategory }))}
-            options={[
-              { value: 'admin', label: 'Admin' },
-              { value: 'stakeholder', label: 'Stakeholder' },
-            ]}
-            hint={
-              categoryLocked
-                ? 'System roles keep their category'
-                : 'Admin roles see all offices; Stakeholder roles are scoped to their assigned office'
-            }
-          />
-        </div>
-        <TextAreaField
-          label="Description"
-          rows={2}
-          value={form.description}
-          onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-          placeholder="What this role is for…"
-        />
-
-        <div>
-          <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wide text-surface-500">Default Permissions</h4>
-          <PermissionMatrixEditor
-            value={form.featurePermissions}
-            onChange={(fp) => setForm((f) => ({ ...f, featurePermissions: fp }))}
-          />
-          {!isNew && (
-            <p className="mt-2 text-[12px] text-surface-400">
-              Saving applies the new defaults to employees on this role who have no custom overrides. Employees with
-              overrides keep them.
-            </p>
-          )}
-        </div>
-      </div>
     </Modal>
   );
 }

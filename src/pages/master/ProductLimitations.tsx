@@ -519,6 +519,10 @@ function RuleFormModal({
       title={isNew ? 'Add Rule' : 'Edit Rule'}
       subtitle={isNew ? 'A limitation, restriction or recommendation' : form.title}
       size="lg"
+      // The rule form is longer than a short viewport: cap the dialog and scroll
+      // the fields, so the title bar and Cancel / Save stay put instead of the
+      // page scrolling behind the overlay. Add and Edit share this component.
+      fitViewport
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -530,7 +534,7 @@ function RuleFormModal({
         </>
       }
     >
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
         <SelectField
           label="Type"
           required

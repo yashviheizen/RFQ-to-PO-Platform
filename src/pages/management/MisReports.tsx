@@ -12,7 +12,7 @@ import { PageHeader } from '@/layout/PageHeader';
 import { Button, FilterSelect, KpiCard, SectionCard, EmptyState } from '@/components/ui';
 import { NoOfficeAssigned } from '@/components/NoOfficeAssigned';
 import { useApp, useOfficeScope, useNoOfficeAssigned } from '@/context/AppContext';
-import { classNames, downloadCSV, formatDate, formatNumber, TODAY } from '@/lib/format';
+import { classNames, compactINR, downloadCSV, formatDate, formatINR, formatNumber, TODAY } from '@/lib/format';
 import {
   QUOTATION_DATE,
   SALES_ORDER_DATE,
@@ -23,6 +23,7 @@ import {
   reportPeriod,
   toISO,
   METRIC_LABELS,
+  COMPARISON_COLUMNS,
   PERFORMANCE_WEIGHTS,
   type Metrics,
   type PeriodMode,
@@ -138,7 +139,7 @@ export default function MisReports() {
   // nothing, and highlighting every tied office would drown the real signal.
   const officeLeaders = useMemo(() => {
     const leaders = {} as Record<keyof Metrics, number | null>;
-    METRIC_LABELS.forEach((m) => {
+    COMPARISON_COLUMNS.forEach((m) => {
       const values = offices.map((o) => o[m.key]);
       const top = Math.max(0, ...values);
       const unique = top > 0 && values.filter((v) => v === top).length === 1;
@@ -180,21 +181,13 @@ export default function MisReports() {
       ...METRIC_LABELS.map((m) => [m.label, kpis[m.key]] as (string | number)[]),
       [],
       ['Office-to-Office Comparison'],
-      ['Office', ...METRIC_LABELS.map((m) => m.label)],
-      ...offices.map((o) => [o.officeName, ...METRIC_LABELS.map((m) => o[m.key])]),
+      ['Office', ...COMPARISON_COLUMNS.map((m) => m.label)],
+      ...offices.map((o) => [o.officeName, ...COMPARISON_COLUMNS.map((m) => o[m.key])]),
       [],
       ['Top Performer per Office'],
       [`Ranked by sales performance (${PERFORMANCE_SCORING})`],
-      ['Office', 'Employee', 'Inquiries Handled', 'Quotes Sent', 'POs Received', 'Performance Score', 'SOs Generated'],
-      ...performers.map((p) => [
-        p.officeName,
-        p.owner,
-        p.inquiries,
-        p.quotesSent,
-        p.posReceived,
-        p.score,
-        p.sosSent,
-      ]),
+      ['Office', 'Employee', 'Value', 'SOs Generated'],
+      ...performers.map((p) => [p.officeName, p.owner, p.value, p.sosSent]),
     ];
     const officeSlug = office ? officeLabel.replace(/\s+/g, '-') : 'All-Offices';
     downloadCSV(`MIS-Report_${officeSlug}_${toISO(TODAY)}.csv`, rows);
@@ -229,22 +222,17 @@ export default function MisReports() {
         ${table(['Metric', 'Count'], METRIC_LABELS.map((m) => [m.label, kpis[m.key]]))}
         ${section('Office-to-Office Comparison')}
         ${table(
-          ['Office', ...METRIC_LABELS.map((m) => m.label)],
-          offices.map((o) => [o.officeName, ...METRIC_LABELS.map((m) => o[m.key])])
+          ['Office', ...COMPARISON_COLUMNS.map((m) => m.label)],
+          offices.map((o) => [
+            o.officeName,
+            ...COMPARISON_COLUMNS.map((m) => (m.key === 'value' ? formatINR(o.value) : o[m.key])),
+          ])
         )}
         ${section('Top Performer per Office')}
         <p style="font-size:11px;margin:0 0 2px;color:#64748b;">Ranked by sales performance (${PERFORMANCE_SCORING}).</p>
         ${table(
-          ['Office', 'Employee', 'Inquiries Handled', 'Quotes Sent', 'POs Received', 'Performance Score', 'SOs Generated'],
-          performers.map((p) => [
-            p.officeName,
-            p.owner,
-            p.inquiries,
-            p.quotesSent,
-            p.posReceived,
-            p.score,
-            p.sosSent,
-          ]),
+          ['Office', 'Employee', 'Value', 'SOs Generated'],
+          performers.map((p) => [p.officeName, p.owner, formatINR(p.value), p.sosSent]),
           2
         )}
       </body></html>`;
@@ -418,7 +406,7 @@ export default function MisReports() {
             <thead>
               <tr className="border-b border-surface-200 bg-surface-50 text-left text-[10px] uppercase leading-tight tracking-wide text-surface-500">
                 <th className="w-[15%] px-3 py-2 align-bottom font-semibold">Office</th>
-                {METRIC_LABELS.map((m) => (
+                {COMPARISON_COLUMNS.map((m) => (
                   <th key={m.key} className="px-2 py-2 text-right align-bottom font-semibold">
                     {m.label}
                   </th>
@@ -429,18 +417,25 @@ export default function MisReports() {
               {offices.map((o) => (
                 <tr key={o.officeId} className="border-b border-surface-100 last:border-0">
                   <td className="truncate px-3 py-2 font-medium text-surface-800">{o.officeName}</td>
-                  {METRIC_LABELS.map((m) => {
+                  {COMPARISON_COLUMNS.map((m) => {
                     const leads = showLeaders && officeLeaders[m.key] !== null && o[m.key] === officeLeaders[m.key];
+                    const isValue = m.key === 'value';
                     return (
                       <td
                         key={m.key}
-                        title={leads ? `Highest ${m.label} of any office in scope` : undefined}
+                        title={
+                          isValue
+                            ? `${formatINR(o.value)}${leads ? ' — highest Value of any office in scope' : ''}`
+                            : leads
+                              ? `Highest ${m.label} of any office in scope`
+                              : undefined
+                        }
                         className={classNames(
                           'px-2 py-2 text-right tabular-nums',
                           leads ? 'font-semibold text-brand-700' : 'text-surface-700'
                         )}
                       >
-                        {formatNumber(o[m.key])}
+                        {isValue ? compactINR(o.value) : formatNumber(o[m.key])}
                       </td>
                     );
                   })}
@@ -470,10 +465,7 @@ export default function MisReports() {
                 <tr className="border-b border-surface-200 bg-surface-50 text-left text-[11px] uppercase tracking-wide text-surface-500">
                   <th className="px-4 py-2.5 font-semibold">Office</th>
                   <th className="px-3 py-2.5 font-semibold">Employee</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">Inquiries Handled</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">Quotes Sent</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">POs Received</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">Performance Score</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">Value</th>
                   <th className="px-3 py-2.5 text-right font-semibold">SOs Generated</th>
                 </tr>
               </thead>
@@ -489,14 +481,11 @@ export default function MisReports() {
                         <span className="whitespace-nowrap font-medium text-surface-800">{p.owner}</span>
                       </span>
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-surface-700">{p.inquiries}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-surface-700">{p.quotesSent}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-surface-700">{p.posReceived}</td>
                     <td
                       className="px-3 py-2.5 text-right font-semibold tabular-nums text-brand-700"
-                      title={`Sales performance score — ${PERFORMANCE_SCORING}`}
+                      title={formatINR(p.value)}
                     >
-                      {p.score}
+                      {compactINR(p.value)}
                     </td>
                     <td className="px-3 py-2.5 text-right tabular-nums text-surface-700">{p.sosSent}</td>
                   </tr>

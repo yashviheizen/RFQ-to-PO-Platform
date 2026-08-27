@@ -17,6 +17,7 @@ import type {
   ItemCategory,
   ItemCode,
   ItemGroup,
+  MailboxConnection,
   ModuleKey,
   ProductLimitation,
   Party,
@@ -29,8 +30,10 @@ import type {
   User,
 } from '@/types';
 import { OFFICES } from '@/data/offices';
+import { MAILBOXES } from '@/data/mailboxes';
 import { USERS } from '@/data/users';
-import { ROLE_DEFINITIONS } from '@/data/roles';
+import { ROLE_DEFINITIONS, SUPER_ADMIN_ROLE_ID } from '@/data/roles';
+import { isSuperAdminRole, superAdminGrants } from '@/lib/roleHelpers';
 import { ROLE_LABELS } from '@/lib/labels';
 import { HSN, PARTIES, TERMS } from '@/data/masters';
 import { ITEM_CODES } from '@/data/itemCodes';
@@ -100,9 +103,13 @@ interface AppState {
   quotations: Quotation[];
   salesOrders: SalesOrder[];
   emails: InboxEmail[];
+  /** Connected sales-office mailboxes (Administration → Email Management). */
+  mailboxes: MailboxConnection[];
 
   // mutations
   upsertOffice: (o: SalesOffice) => void;
+  upsertMailbox: (m: MailboxConnection) => void;
+  removeMailbox: (id: string) => void;
   upsertUser: (u: User) => void;
   removeUser: (id: string) => void;
   upsertRole: (r: RoleDefinition) => void;
@@ -112,6 +119,8 @@ interface AppState {
   upsertItemCode: (c: ItemCode) => void;
   upsertProductLimitation: (l: ProductLimitation) => void;
   releaseItemCode: (draft: Omit<ItemCode, 'id' | 'code'>) => ItemCode;
+  /** Release many at once — a bulk paste consumes a whole run of sequences. */
+  releaseItemCodes: (drafts: Omit<ItemCode, 'id' | 'code'>[]) => ItemCode[];
   // Registers a family, its datasheet and its first item codes in one action, so
   // onboarding is one task rather than three ordered visits to three pages.
   createProductFamily: (input: {
@@ -156,6 +165,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [selectedOfficeId, setSelectedOfficeId] = useState<string>('all');
 
   const [offices, setOffices] = useState<SalesOffice[]>(OFFICES);
+  const [mailboxes, setMailboxes] = useState<MailboxConnection[]>(MAILBOXES);
   const [users, setUsers] = useState<User[]>(USERS);
   const [roles, setRoles] = useState<RoleDefinition[]>(ROLE_DEFINITIONS);
   const [itemCategories] = useState<ItemCategory[]>(ITEM_CATEGORIES_SEED);
@@ -250,10 +260,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const upsertMailbox = _useCallback((m: MailboxConnection) => {
+    setMailboxes((prev) =>
+      prev.some((x) => x.id === m.id) ? prev.map((x) => (x.id === m.id ? m : x)) : [...prev, m]
+    );
+  }, []);
+
+  // Disconnecting a mailbox stops collection; the mail it already delivered
+  // stays in the Global Inbox, so this is not a deletion of any email.
+  const removeMailbox = _useCallback((id: string) => {
+    setMailboxes((prev) => prev.filter((x) => x.id !== id));
+  }, []);
+
+  // Super Admin is the platform's permission floor: whatever a caller hands us,
+  // an employee ON that role is stored with the full grant. Enforced in the
+  // store rather than only in the forms so no screen can strip the one role
+  // that can hand access back out (see lib/roleHelpers.isSuperAdminRole).
   const upsertUser = _useCallback((u: User) => {
+    const next: User = u.roleId === SUPER_ADMIN_ROLE_ID ? { ...u, ...superAdminGrants() } : u;
     setUsers((prev) => {
-      const exists = prev.some((x) => x.id === u.id);
-      return exists ? prev.map((x) => (x.id === u.id ? u : x)) : [...prev, u];
+      const exists = prev.some((x) => x.id === next.id);
+      return exists ? prev.map((x) => (x.id === next.id ? next : x)) : [...prev, next];
     });
   }, []);
 
@@ -262,9 +289,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const upsertRole = _useCallback((r: RoleDefinition) => {
+    // The Super Admin template is fixed at full for the same reason.
+    const next: RoleDefinition = isSuperAdminRole(r)
+      ? { ...r, featurePermissions: superAdminGrants().featurePermissions }
+      : r;
     setRoles((prev) => {
-      const exists = prev.some((x) => x.id === r.id);
-      return exists ? prev.map((x) => (x.id === r.id ? r : x)) : [...prev, r];
+      const exists = prev.some((x) => x.id === next.id);
+      return exists ? prev.map((x) => (x.id === next.id ? next : x)) : [...prev, next];
     });
   }, []);
 
@@ -320,6 +351,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setItemCodes((prev) => [created, ...prev]);
       setItemGroups((prev) =>
         prev.map((g) => (g.id === group.id ? { ...g, nextSequence: g.nextSequence + 1 } : g))
+      );
+      return created;
+    },
+    [itemGroups]
+  );
+
+  /**
+   * Invariant R3 again, for a batch. releaseItemCode reads the group's sequence
+   * from state, so calling it in a loop hands every row of a bulk paste the
+   * same item code — state does not advance until the render after. Counting
+   * the run here is the only way a pasted sheet gets VTFM-0014, -0015, -0016.
+   */
+  const releaseItemCodes = _useCallback(
+    (drafts: Omit<ItemCode, 'id' | 'code'>[]): ItemCode[] => {
+      if (!drafts.length) return [];
+      // Group id -> the next free sequence, walked forward as we assign.
+      const nextSeq = new Map<string, number>();
+      const created: ItemCode[] = [];
+      for (const draft of drafts) {
+        const group = itemGroups.find((g) => g.id === draft.itemGroupId);
+        if (!group) throw new Error(`Unknown item group: ${draft.itemGroupId}`);
+        const seq = nextSeq.get(group.id) ?? group.nextSequence;
+        nextSeq.set(group.id, seq + 1);
+        created.push({
+          ...draft,
+          id: `itc-${group.prefix.toLowerCase()}-${seq}`,
+          code: formatItemCode(group.prefix, seq),
+        });
+      }
+      setItemCodes((prev) => [...created, ...prev]);
+      setItemGroups((prev) =>
+        prev.map((g) => (nextSeq.has(g.id) ? { ...g, nextSequence: nextSeq.get(g.id) as number } : g))
       );
       return created;
     },
@@ -442,7 +505,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     quotations,
     salesOrders,
     emails,
+    mailboxes,
     upsertOffice,
+    upsertMailbox,
+    removeMailbox,
     upsertUser,
     removeUser,
     upsertRole,
@@ -452,6 +518,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     upsertItemCode,
     upsertProductLimitation,
     releaseItemCode,
+    releaseItemCodes,
     createProductFamily,
     upsertParty,
     upsertHsn,

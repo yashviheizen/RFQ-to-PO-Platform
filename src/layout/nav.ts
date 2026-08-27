@@ -11,6 +11,7 @@ import {
   Inbox,
   ArrowLeftRight,
   BarChart3,
+  ShieldCheck,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -18,12 +19,18 @@ export interface NavChild {
   label: string;
   to: string;
   /**
-   * Sub-heading this entry sits under. Master carries nine screens, which reads
-   * as an undifferentiated list; the heading separates the product spine from
-   * the commercial and organisational records without adding a second level of
-   * collapsing to click through.
+   * Sub-heading this entry sits under. Master carries several screens, which
+   * reads as an undifferentiated list; the heading separates the product spine
+   * from the commercial records without adding a second level of collapsing to
+   * click through.
    */
   section?: string;
+  /**
+   * Reachable only by an ADMIN-category role (see `adminOnly` on NavItem). Set
+   * per child so a group can mix platform controls with an ordinary business
+   * record that keeps its own section View gate.
+   */
+  adminOnly?: boolean;
 }
 
 export interface NavItem {
@@ -34,6 +41,12 @@ export interface NavItem {
   module: ModuleKey | ModuleKey[]; // module(s) that gate visibility (view)
   children?: NavChild[];
   special?: 'inbox'; // gated on inbox permissions instead of the module matrix
+  /**
+   * Reachable only by an ADMIN-category role, on top of the usual module gate.
+   * Administration decides who can sign in and what every role may do, so a
+   * section View alone is not enough to open it (see lib/administration.ts).
+   */
+  adminOnly?: boolean;
 }
 
 export const NAV: NavItem[] = [
@@ -56,7 +69,7 @@ export const NAV: NavItem[] = [
     key: 'master',
     label: 'Master',
     icon: Landmark,
-    module: ['item_group_master', 'item_master', 'decodification_master', 'product_limitations', 'party_master', 'employee_master', 'office_master', 'hsn_master', 'tc_master'],
+    module: ['item_group_master', 'item_master', 'decodification_master', 'product_limitations', 'party_master', 'hsn_master', 'tc_master'],
     children: [
       { section: 'Products', label: 'Item Group Master', to: '/master/item-groups' },
       { section: 'Products', label: 'Item Master', to: '/master/items' },
@@ -65,8 +78,6 @@ export const NAV: NavItem[] = [
       { section: 'Commercial', label: 'Party Master', to: '/master/parties' },
       { section: 'Commercial', label: 'HSN Master', to: '/master/hsn' },
       { section: 'Commercial', label: 'T&C Master', to: '/master/terms' },
-      { section: 'Organisation', label: 'Employee Master', to: '/master/employees' },
-      { section: 'Organisation', label: 'Sales Office Master', to: '/master/offices' },
     ],
   },
   {
@@ -106,6 +117,27 @@ export const NAV: NavItem[] = [
     module: 'mis_reports',
     children: [{ label: 'MIS Reports', to: '/management/mis' }],
   },
+  // Administration — the organisation and the platform's own controls: the sales
+  // offices, who its users are, what their roles may do, and which mailboxes it
+  // collects from.
+  //
+  // The three platform controls are admin-only (see lib/administration.ts), so
+  // the flag sits on those children rather than the group: Sales Office Master
+  // is an ordinary business record and keeps its own section View gate, which
+  // several non-admin roles hold. Its route stays /master/offices — only its
+  // place in the nav moved.
+  {
+    key: 'administration',
+    label: 'Administration',
+    icon: ShieldCheck,
+    module: ['office_master', 'employee_master', 'role_management', 'email_management'],
+    children: [
+      { label: 'Sales Office Master', to: '/master/offices' },
+      { label: 'Employee Master', to: '/administration/employees', adminOnly: true },
+      { label: 'Role Management', to: '/administration/roles', adminOnly: true },
+      { label: 'Email Management', to: '/administration/email', adminOnly: true },
+    ],
+  },
 ];
 
 // Map every nav child route -> the fine-grained featurePermissions SECTION that
@@ -119,7 +151,6 @@ export const CHILD_SECTION: Record<string, string> = {
   '/master/decodification': 'decodification_master',
   '/master/limitations': 'product_limitations',
   '/master/parties': 'party_master',
-  '/master/employees': 'employee_master',
   '/master/offices': 'office_master',
   '/master/hsn': 'hsn_master',
   '/master/terms': 'tc_master',
@@ -131,6 +162,9 @@ export const CHILD_SECTION: Record<string, string> = {
   '/sales-orders/revisions': 'so_revision',
   '/sales-orders/create': 'so_create',
   '/management/mis': 'mis_reports',
+  '/administration/employees': 'employee_master',
+  '/administration/roles': 'role_management',
+  '/administration/email': 'email_management',
 };
 
 export const ICONS = {

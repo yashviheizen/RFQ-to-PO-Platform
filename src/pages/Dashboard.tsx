@@ -31,9 +31,10 @@ import { officeName } from '@/data/offices';
 import { classNames, formatDate } from '@/lib/format';
 
 // ---------------------------------------------------------------------------
-// Per-section independent Branch + From/To date filter.
-// Each dashboard section owns its own instance so changing one never affects
-// another. Default Branch = All Branches, default range = full dataset (open).
+// One GLOBAL Branch + From/To date filter for the whole console.
+// Every section reads the same scope, so the operator sets it once in the page
+// header instead of re-picking it in each card. Default Branch = All Branches,
+// default range = full dataset (open).
 // ---------------------------------------------------------------------------
 function useSectionFilter() {
   const [branch, setBranch] = useState(DEFAULT_SECTION_FILTER.branch);
@@ -52,7 +53,7 @@ function useSectionFilter() {
 
 type SectionFilterState = ReturnType<typeof useSectionFilter>;
 
-/** Human-readable "Branch · Date Range" summary of a section filter. */
+/** Human-readable "Branch · Date Range" summary of the active scope. */
 function scopeLabel({ branch, from, to }: SectionFilter): string {
   const branchLabel = branch === 'all' ? 'All Branches' : officeName(branch);
   let rangeLabel = 'All dates';
@@ -62,11 +63,11 @@ function scopeLabel({ branch, from, to }: SectionFilter): string {
   return `${branchLabel} · ${rangeLabel}`;
 }
 
-// Compact date input — kept small so per-section filters never dominate a card.
+// Compact date input — the global filter bar stays on one line at desktop width.
 const DATE_INPUT =
   'h-full w-[112px] bg-transparent px-2 text-[12px] text-surface-700 focus:outline-none';
 
-function SectionFilters({
+function GlobalFilters({
   state,
   branchOptions,
 }: {
@@ -77,6 +78,9 @@ function SectionFilters({
   return (
     <div className="flex flex-col items-start gap-1 sm:items-end">
       <div className="flex flex-wrap items-center gap-1.5">
+        <span className="mr-0.5 hidden text-[11px] font-semibold uppercase tracking-wide text-surface-400 sm:inline">
+          Scope
+        </span>
         <FilterSelect
           value={branch === 'all' ? '' : branch}
           onChange={(v) => setBranch(v || 'all')}
@@ -87,7 +91,7 @@ function SectionFilters({
         {/* From/To grouped into a single compact date-range control. */}
         <div
           className={classNames(
-            'flex h-8 flex-none items-center rounded-lg border bg-white shadow-sm transition',
+            'flex h-8 flex-none items-center rounded-md border bg-white shadow-sm transition',
             error
               ? 'border-rose-400'
               : 'border-surface-200 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20'
@@ -99,7 +103,7 @@ function SectionFilters({
             value={from}
             max={to || undefined}
             onChange={(e) => setFrom(e.target.value)}
-            className={classNames(DATE_INPUT, 'rounded-l-lg')}
+            className={classNames(DATE_INPUT, 'rounded-l-md')}
           />
           <span className="flex-none text-xs text-surface-300">–</span>
           <input
@@ -108,7 +112,7 @@ function SectionFilters({
             value={to}
             min={from || undefined}
             onChange={(e) => setTo(e.target.value)}
-            className={classNames(DATE_INPUT, 'rounded-r-lg')}
+            className={classNames(DATE_INPUT, 'rounded-r-md')}
           />
         </div>
         {dirty && (
@@ -125,137 +129,113 @@ function SectionFilters({
   );
 }
 
+/**
+ * Console panel: a thin titled band over a flush body. Squarer corners, a hair
+ * of padding and a 13px title — the panel should frame the data, not compete
+ * with it.
+ */
 function DashSection({
   title,
-  subtitle,
   icon,
-  filters,
+  meta,
+  id,
   className,
+  bodyClassName,
   children,
 }: {
   title: string;
-  /** current section scope (selected Branch + Date Range) shown under the title */
-  subtitle?: string;
   icon: ReactNode;
-  filters: ReactNode;
+  /** right-aligned summary text/controls on the title band */
+  meta?: ReactNode;
+  id?: string;
   className?: string;
+  bodyClassName?: string;
   children: ReactNode;
 }) {
   return (
-    <section className={classNames('card flex flex-col overflow-hidden', className)}>
-      <div className="flex flex-col gap-2 border-b border-surface-100 px-4 py-3 sm:px-5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
-        <div className="flex-none">
-          <div className="flex items-center gap-2">
-            {icon}
-            <h2 className="whitespace-nowrap text-[16px] font-semibold leading-5 text-surface-800">
-              {title}
-            </h2>
-          </div>
-          {subtitle && (
-            <p className="mt-0.5 text-[12px] leading-4 text-surface-500">{subtitle}</p>
-          )}
+    <section
+      id={id}
+      className={classNames(
+        'flex flex-col overflow-hidden rounded-md border border-surface-200 bg-white shadow-sm',
+        className
+      )}
+    >
+      <div className="flex flex-none items-center justify-between gap-3 border-b border-surface-200 bg-surface-50/70 px-3 py-1.5">
+        <div className="flex min-w-0 items-center gap-1.5">
+          {icon}
+          <h2 className="truncate text-[13px] font-semibold leading-5 text-surface-800">{title}</h2>
         </div>
-        {filters}
+        {meta && <div className="flex-none text-[11px] text-surface-500">{meta}</div>}
       </div>
-      <div className="flex-1 p-3.5 sm:p-4">{children}</div>
+      <div className={classNames('flex-1', bodyClassName)}>{children}</div>
     </section>
   );
 }
 
 // ===========================================================================
-// 1 — CONVERSION FUNNEL
+// 1 — CONVERSION PIPELINE
 // ===========================================================================
-// Client-approved palette: the intake level a dark slate, every level after it
-// a progressively lighter Flowtech red — no rainbow, orange reserved for
-// warnings elsewhere. Widths taper by position (not by value) so even the
-// smallest level stays readable.
-const FUNNEL_FILL: Record<string, string> = {
-  inquiries: 'bg-slate-800',
-  quotes_sent: 'bg-brand-900',
-  no_followups: 'bg-brand-800',
-  budgetary: 'bg-brand-700',
-  negotiation: 'bg-brand-600',
-  finalize: 'bg-brand-500',
-  so_sent: 'bg-brand-400',
-};
-
-function FunnelLayer({
+// A stepped horizontal pipeline: one cell per stage carrying its name, count
+// and share of total inquiries, with a thin brand bar for the visual read.
+// Neutral surfaces throughout — the taper lives in the bars, not in seven
+// blocks of red.
+function PipelineStep({
   stage,
-  index,
-  total,
   onOpen,
 }: {
   stage: FunnelStage;
-  index: number;
-  total: number;
   onOpen: (to: string) => void;
 }) {
-  // Linear positional taper: widest at the top, ~50% at the base. The taper is
-  // applied only from `sm` up (via a CSS var) so narrow/mobile layers stay
-  // full-width and every label — including the smallest level — stays readable.
-  const width = 100 - (index / Math.max(1, total - 1)) * 52;
   return (
-    <div
-      className="group relative mx-auto w-full sm:[max-width:var(--fw)]"
-      style={{ '--fw': `${width}%` } as CSSProperties}
+    <button
+      type="button"
+      onClick={() => onOpen(stage.to)}
+      title={stage.hint}
+      aria-label={`${stage.label}: ${stage.count}. ${stage.overallPct}% of total inquiries. Open filtered list.`}
+      className="group flex min-w-0 flex-1 flex-col justify-between gap-1.5 px-3 py-2 text-left transition-colors hover:bg-surface-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500/40"
     >
-      {/* Each level is a single clickable row that deep-links to its list. */}
-      <div className={classNames('rounded-[10px] text-white shadow-sm', FUNNEL_FILL[stage.key])}>
-        <button
-          type="button"
-          onClick={() => onOpen(stage.to)}
-          aria-label={`${stage.label}: ${stage.count}. ${stage.overallPct}% of total inquiries. Open filtered list.`}
-          className="flex w-full items-center justify-between gap-3 rounded-[10px] px-4 py-2.5 text-left transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70"
-        >
-          <span className="min-w-0">
-            <span className="block truncate text-[13px] font-semibold leading-4">{stage.label}</span>
-            <span className="mt-0.5 block truncate text-[11px] font-medium leading-4 text-white/75">
-              {stage.hint}
-            </span>
-          </span>
-          <span className="flex flex-none items-center gap-2">
-            <span className="text-right">
-              <span className="block text-[20px] font-bold leading-6 tabular-nums">{stage.count}</span>
-              <span className="block text-[11px] leading-4 text-white/75">{stage.overallPct}% overall</span>
-            </span>
-            <ArrowRight className="h-4 w-4 flex-none text-white/50 transition group-hover:translate-x-0.5 group-hover:text-white" />
-          </span>
-        </button>
-      </div>
-
-      {/* Hover tooltip — level count and overall conversion. */}
-      <div
-        role="tooltip"
-        className="pointer-events-none absolute left-1/2 top-full z-20 mt-1.5 w-56 -translate-x-1/2 rounded-lg border border-surface-200 bg-white p-2.5 text-[12px] text-surface-700 opacity-0 shadow-pop transition-opacity duration-150 group-hover:opacity-100"
-      >
-        <p className="mb-1 text-[12px] font-semibold text-surface-800">{stage.label}</p>
-        <dl className="space-y-0.5">
-          <div className="flex justify-between gap-3">
-            <dt className="text-surface-500">Level count</dt>
-            <dd className="font-semibold tabular-nums text-surface-800">{stage.count}</dd>
-          </div>
-          <div className="flex justify-between gap-3">
-            <dt className="text-surface-500">Overall conversion</dt>
-            <dd className="font-semibold tabular-nums text-surface-800">{stage.overallPct}%</dd>
-          </div>
-        </dl>
-      </div>
-    </div>
+      <span className="flex items-start gap-1">
+        <span className="min-h-[26px] text-[11px] font-semibold uppercase leading-[13px] tracking-wide text-surface-500">
+          {stage.label}
+        </span>
+        <ChevronRight className="ml-auto h-3.5 w-3.5 flex-none text-surface-300 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
+      </span>
+      <span className="flex items-baseline gap-1.5">
+        <span className="text-[20px] font-bold leading-6 tabular-nums text-surface-900">
+          {stage.count}
+        </span>
+        <span className="text-[11px] font-semibold tabular-nums text-surface-400">
+          {stage.overallPct}%
+        </span>
+      </span>
+      <span className="block h-1 w-full overflow-hidden rounded-full bg-surface-100">
+        <span
+          className="block h-1 rounded-full bg-brand-500"
+          style={{ width: `var(--pct)` } as CSSProperties & Record<'--pct', string>}
+        />
+      </span>
+    </button>
   );
 }
 
-function ConversionFunnelChart({ stages, onOpen }: { stages: FunnelStage[]; onOpen: (to: string) => void }) {
+function ConversionPipeline({ stages, onOpen }: { stages: FunnelStage[]; onOpen: (to: string) => void }) {
   return (
-    <div className="space-y-1.5 pb-6">
-      {stages.map((stage, i) => (
-        <FunnelLayer key={stage.key} stage={stage} index={i} total={stages.length} onOpen={onOpen} />
+    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7">
+      {stages.map((stage) => (
+        <div
+          key={stage.key}
+          className="flex min-w-0 border-b border-r border-surface-200 last:border-r-0 [&:nth-child(2n)]:border-r-0 sm:[&:nth-child(2n)]:border-r sm:[&:nth-child(4n)]:border-r-0 lg:border-b-0 lg:[&:nth-child(2n)]:border-r lg:[&:nth-child(4n)]:border-r lg:[&:nth-child(7n)]:border-r-0"
+          style={{ '--pct': `${stage.overallPct}%` } as CSSProperties & Record<'--pct', string>}
+        >
+          <PipelineStep stage={stage} onOpen={onOpen} />
+        </div>
       ))}
     </div>
   );
 }
 
 // ===========================================================================
-// 2 — ACTION REQUIRED  (one compact card, clickable rows)
+// 2 — ACTION REQUIRED  (dense clickable rows)
 // ===========================================================================
 const ACTION_TONE: Record<ActionRow['tone'], { edge: string; count: string }> = {
   red: { edge: 'border-l-rose-500', count: 'text-rose-600' },
@@ -270,24 +250,25 @@ function ActionRowItem({ row, onOpen }: { row: ActionRow; onOpen: (to: string) =
     <button
       type="button"
       onClick={() => onOpen(row.to)}
+      title={row.description}
       aria-label={`${row.label}: ${row.count}. ${row.description}`}
       className={classNames(
-        'group flex min-h-[64px] w-full items-center gap-3 border-l-[3px] px-3 py-2.5 text-left transition-colors hover:bg-surface-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500/40',
+        'group flex w-full items-center gap-2 border-l-[3px] px-2.5 py-1.5 text-left transition-colors hover:bg-surface-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500/40',
         tone.edge
       )}
     >
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-semibold leading-[18px] text-surface-800">
+        <span className="block truncate text-[12px] font-semibold leading-4 text-surface-800">
           {row.label}
         </span>
-        <span className="mt-0.5 block truncate text-[12px] leading-4 text-surface-500">
+        <span className="block truncate text-[11px] leading-4 text-surface-400">
           {row.description}
         </span>
       </span>
-      <span className={classNames('flex-none text-[20px] font-bold leading-6 tabular-nums', tone.count)}>
+      <span className={classNames('flex-none text-[16px] font-bold leading-5 tabular-nums', tone.count)}>
         {row.count}
       </span>
-      <ChevronRight className="h-4 w-4 flex-none text-surface-300 transition group-hover:translate-x-0.5 group-hover:text-surface-500" />
+      <ChevronRight className="h-3.5 w-3.5 flex-none text-surface-300 transition group-hover:translate-x-0.5 group-hover:text-surface-500" />
     </button>
   );
 }
@@ -303,68 +284,70 @@ function ActionList({ rows, onOpen }: { rows: ActionRow[]; onOpen: (to: string) 
       <button
         type="button"
         onClick={() => onOpen('/inbox')}
-        className="mt-1 inline-flex items-center gap-1 self-start rounded px-1 text-[12px] font-semibold text-brand-600 transition hover:text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+        className="mt-auto inline-flex items-center gap-1 self-start rounded border-t border-transparent px-2.5 py-1.5 text-[11px] font-semibold text-brand-600 transition hover:text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
       >
-        View all actions <ArrowRight className="h-3.5 w-3.5" />
+        View all actions <ArrowRight className="h-3 w-3" />
       </button>
     </div>
   );
 }
 
 // ===========================================================================
-// 3 — OVERDUE TASKS
+// 3 — OVERDUE TASKS  (one ERP-style table, grouped by owner)
 // ===========================================================================
-function OverdueItem({ row, onOpen }: { row: OverdueRow; onOpen: (to: string) => void }) {
-  return (
-    <button
-      type="button"
-      onClick={() => onOpen(row.to)}
-      aria-label={`${row.label}: ${row.count}. ${row.note}`}
-      className="group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition hover:bg-surface-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
-    >
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-medium leading-[18px] text-surface-800">
-          {row.label}
-        </span>
-        <span className="block truncate text-[12px] leading-4 text-surface-400">{row.note}</span>
-      </span>
-      <span
-        className={classNames(
-          'flex-none rounded-md px-2 py-0.5 text-[13px] font-semibold tabular-nums',
-          row.count > 0 ? 'bg-rose-50 text-rose-600' : 'bg-surface-100 text-surface-400'
-        )}
-      >
-        {row.count}
-      </span>
-      <ArrowRight className="h-4 w-4 flex-none text-surface-300 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
-    </button>
-  );
-}
+type OverdueTableRow = OverdueRow & { group: string };
 
-function OverdueColumn({
-  title,
-  total,
-  rows,
-  onOpen,
-}: {
-  title: string;
-  total: number;
-  rows: OverdueRow[];
-  onOpen: (to: string) => void;
-}) {
+function OverdueTable({ rows, onOpen }: { rows: OverdueTableRow[]; onOpen: (to: string) => void }) {
   return (
-    <div className="rounded-xl border border-surface-200 bg-white p-2.5 shadow-sm">
-      <div className="mb-1.5 flex items-center justify-between border-b border-surface-100 px-1 pb-1.5">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-surface-500">{title}</h3>
-        <span className="rounded-md bg-surface-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-surface-600">
-          {total}
-        </span>
-      </div>
-      <div className="space-y-0.5">
-        {rows.map((row) => (
-          <OverdueItem key={row.key} row={row} onOpen={onOpen} />
-        ))}
-      </div>
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-[12px]">
+        <thead>
+          <tr className="border-b border-surface-200 bg-surface-50/70 text-[10px] font-semibold uppercase tracking-wide text-surface-400">
+            <th className="px-3 py-1.5 text-left">Task</th>
+            <th className="hidden px-3 py-1.5 text-left md:table-cell">Detail</th>
+            <th className="px-3 py-1.5 text-left">Owner</th>
+            <th className="px-3 py-1.5 text-right">Overdue</th>
+            <th className="w-7 px-1 py-1.5" />
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-surface-100">
+          {rows.map((row) => (
+            <tr
+              key={row.key}
+              tabIndex={0}
+              role="link"
+              onClick={() => onOpen(row.to)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onOpen(row.to);
+                }
+              }}
+              aria-label={`${row.label}: ${row.count} overdue. ${row.note}`}
+              className="group cursor-pointer transition-colors hover:bg-surface-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500/40"
+            >
+              <td className="px-3 py-1.5 font-medium text-surface-800">{row.label}</td>
+              <td className="hidden px-3 py-1.5 text-surface-500 md:table-cell">{row.note}</td>
+              <td className="px-3 py-1.5">
+                <span className="chip !py-0 !text-[10px]">{row.group}</span>
+              </td>
+              <td className="px-3 py-1.5 text-right">
+                <span
+                  className={classNames(
+                    'text-[13px] font-bold tabular-nums',
+                    row.count > 0 ? 'text-rose-600' : 'text-surface-300'
+                  )}
+                >
+                  {row.count}
+                </span>
+              </td>
+              <td className="px-1 py-1.5">
+                <ChevronRight className="h-3.5 w-3.5 text-surface-300 transition group-hover:translate-x-0.5 group-hover:text-surface-500" />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -377,7 +360,7 @@ export default function Dashboard() {
   const onOpen = (to: string) => navigate(to);
 
   // Branch options mirror the Sales Office Master; office-scoped roles only see
-  // their own office. Each section filters independently.
+  // their own office.
   const branchOptions = useMemo(
     () =>
       (role === 'super_admin' ? OFFICES : visibleOffices).map((o) => ({
@@ -387,7 +370,7 @@ export default function Dashboard() {
     [role, visibleOffices]
   );
 
-  // Role-scoped base lists — every section filters on top of these.
+  // Role-scoped base lists — the global filter applies on top of these.
   const baseQuotations = useMemo(
     () => quotations.filter((q) => inScope(q.officeId)),
     [quotations, inScope]
@@ -404,10 +387,8 @@ export default function Dashboard() {
     [emails, quotations, salesOrders, inScope]
   );
 
-  // One independent filter per section.
-  const pipelineF = useSectionFilter();
-  const actionF = useSectionFilter();
-  const overdueF = useSectionFilter();
+  // One filter for the whole console, set in the page header.
+  const globalF = useSectionFilter();
 
   const qBy = (q: (typeof baseQuotations)[number]) => ({ officeId: q.officeId, date: q.createdDate });
   const soBy = (s: (typeof baseSalesOrders)[number]) => ({ officeId: s.officeId, date: s.createdDate });
@@ -416,102 +397,101 @@ export default function Dashboard() {
     date: e.receivedAt.slice(0, 10),
   });
 
-  // The funnel shows the client-approved counts (fixed sample numbers, not
+  // The pipeline shows the client-approved counts (fixed sample numbers, not
   // derived from the seed dataset). So do the first three Action Required rows
-  // — but Quotes Pending to be Sent is counted live, so this section is scoped
-  // by its own Branch + date filter like every other one.
+  // — but Quotes Pending to be Sent is counted live, so it is scoped by the
+  // global Branch + date filter like every other live figure.
   const funnel = useMemo(() => conversionFunnel(), []);
   const actions = useMemo(
     () =>
       actionRequired(
-        scopeRecords(baseQuotations, actionF.filter, qBy),
-        scopeRecords(baseUnquoted, actionF.filter, mailBy).length
+        scopeRecords(baseQuotations, globalF.filter, qBy),
+        scopeRecords(baseUnquoted, globalF.filter, mailBy).length
       ),
-    [baseQuotations, baseUnquoted, actionF.filter]
+    [baseQuotations, baseUnquoted, globalF.filter]
   );
   const actionTotal = useMemo(() => actions.reduce((n, r) => n + r.count, 0), [actions]);
 
   const overdue = useMemo(() => {
-    const q = scopeRecords(baseQuotations, overdueF.filter, qBy);
-    const so = scopeRecords(baseSalesOrders, overdueF.filter, soBy);
+    const q = scopeRecords(baseQuotations, globalF.filter, qBy);
+    const so = scopeRecords(baseSalesOrders, globalF.filter, soBy);
     return overdueTasks(q, so);
-  }, [baseQuotations, baseSalesOrders, overdueF.filter]);
+  }, [baseQuotations, baseSalesOrders, globalF.filter]);
+
+  // Both overdue groups in one table, each tagged with the team that owns it.
+  const overdueRows = useMemo<OverdueTableRow[]>(
+    () => [
+      ...overdue.internalOps.map((r) => ({ ...r, group: 'Internal Ops' })),
+      ...overdue.salesTeam.map((r) => ({ ...r, group: 'Sales Team' })),
+    ],
+    [overdue]
+  );
 
   return (
     <>
       <PageHeader
+        dense
         title="Operations Dashboard"
-        description="Pipeline health and tasks requiring attention across your sales offices."
+        description={`Pipeline health and tasks requiring attention · ${scopeLabel(globalF.filter)}`}
+        actions={<GlobalFilters state={globalF} branchOptions={branchOptions} />}
       />
 
       {noOffice ? (
         <NoOfficeAssigned />
       ) : (
-      /* Desktop grid: Conversion Funnel (65%) + Action Required (35%) on the
-          top row, Overdue Tasks full-width below. Everything stacks under 1180px. */
-      <div className="grid grid-cols-1 gap-4 min-[1180px]:grid-cols-[65fr_35fr] min-[1180px]:gap-5">
-        {/* 1 — CONVERSION FUNNEL */}
-        <DashSection
-          title="Conversion Funnel"
-          subtitle={scopeLabel(pipelineF.filter)}
-          icon={<Filter className="h-4 w-4 text-brand-500" />}
-          filters={<SectionFilters state={pipelineF} branchOptions={branchOptions} />}
-        >
-          <ConversionFunnelChart stages={funnel} onOpen={onOpen} />
-        </DashSection>
+        <div className="flex flex-col gap-3">
+          {/* 1 — CONVERSION PIPELINE — the primary view, first on the page. */}
+          <DashSection
+            title="Conversion Pipeline"
+            icon={<Filter className="h-3.5 w-3.5 text-brand-500" />}
+            meta={<span className="tabular-nums">% of total inquiries received</span>}
+          >
+            <ConversionPipeline stages={funnel} onOpen={onOpen} />
+          </DashSection>
 
-        {/* 2 — ACTION REQUIRED */}
-        <DashSection
-          title="Action Required"
-          subtitle={`${actionTotal} ${actionTotal === 1 ? 'item needs' : 'items need'} attention`}
-          icon={<ListChecks className="h-4 w-4 text-amber-500" />}
-          filters={<SectionFilters state={actionF} branchOptions={branchOptions} />}
-        >
-          <ActionList rows={actions} onOpen={onOpen} />
-        </DashSection>
-
-        {/* 3 — OVERDUE TASKS */}
-        <DashSection
-          title="Overdue Tasks"
-          icon={<CalendarClock className="h-4 w-4 text-rose-500" />}
-          filters={<SectionFilters state={overdueF} branchOptions={branchOptions} />}
-          className="min-[1180px]:col-span-2"
-        >
-          {/* Combined summary headline. */}
-          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span
-              className={classNames(
-                'inline-flex items-center gap-1.5 text-[15px] font-bold',
-                overdue.total > 0 ? 'text-rose-600' : 'text-emerald-600'
-              )}
+          {/* 2 — OVERDUE TASKS + 3 — ACTION REQUIRED */}
+          <div className="grid grid-cols-1 gap-3 min-[1180px]:grid-cols-[62fr_38fr]">
+            <DashSection
+              id="overdue-tasks"
+              title="Overdue Tasks"
+              icon={<CalendarClock className="h-3.5 w-3.5 text-rose-500" />}
+              meta={
+                <span className="flex items-center gap-2">
+                  <span
+                    className={classNames(
+                      'inline-flex items-center gap-1 font-semibold',
+                      overdue.total > 0 ? 'text-rose-600' : 'text-emerald-600'
+                    )}
+                  >
+                    <AlertTriangle className="h-3.5 w-3.5" />
+                    {overdue.total} overdue
+                  </span>
+                  <span className="hidden text-surface-300 sm:inline">|</span>
+                  <span className="hidden sm:inline">
+                    Internal Ops <span className="font-semibold text-surface-700">{overdue.internalTotal}</span>
+                    <span className="mx-1 text-surface-300">·</span>
+                    Sales Team <span className="font-semibold text-surface-700">{overdue.salesTotal}</span>
+                  </span>
+                </span>
+              }
             >
-              <AlertTriangle className="h-4 w-4" />
-              {overdue.total} overdue {overdue.total === 1 ? 'task' : 'tasks'}
-            </span>
-            <span className="text-[12px] text-surface-500">
-              Internal Ops <span className="font-semibold text-surface-700">{overdue.internalTotal}</span>
-              <span className="mx-1.5 text-surface-300">·</span>
-              Sales Team <span className="font-semibold text-surface-700">{overdue.salesTotal}</span>
-            </span>
-          </div>
+              <OverdueTable rows={overdueRows} onOpen={onOpen} />
+            </DashSection>
 
-          {/* Two balanced columns. */}
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <OverdueColumn
-              title="Internal Ops"
-              total={overdue.internalTotal}
-              rows={overdue.internalOps}
-              onOpen={onOpen}
-            />
-            <OverdueColumn
-              title="Sales Team"
-              total={overdue.salesTotal}
-              rows={overdue.salesTeam}
-              onOpen={onOpen}
-            />
+            <DashSection
+              title="Action Required"
+              icon={<ListChecks className="h-3.5 w-3.5 text-amber-500" />}
+              meta={
+                <span className="inline-flex items-center gap-1 font-semibold text-amber-600">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  {actionTotal} {actionTotal === 1 ? 'item' : 'items'} pending
+                </span>
+              }
+            >
+              <ActionList rows={actions} onOpen={onOpen} />
+            </DashSection>
           </div>
-        </DashSection>
-      </div>
+        </div>
       )}
     </>
   );

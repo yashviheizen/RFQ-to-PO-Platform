@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Droplet, Eye, Download, Check, Pencil, Plus, ScanSearch } from 'lucide-react';
+import { Droplet, Eye, Download, Check, Pencil, Plus, ScanSearch, ClipboardPaste } from 'lucide-react';
 import { PageHeader } from '@/layout/PageHeader';
 import {
   Button,
@@ -11,21 +11,23 @@ import {
   FilterSelect,
   Pagination,
   Modal,
+  FormSection,
   DecodeModal,
   type Column,
   type FilterChip,
 } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
-import type { DecodificationMaster, ItemGroup, SpecOption } from '@/types';
+import type { DecodificationMaster, ItemGroup, SpecOption, SpecRow } from '@/types';
 import { classNames, downloadCSV } from '@/lib/format';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import { IconBtn } from './ItemMaster';
-import { DecodificationEditor } from './DecodificationEditor';
+import { DecodificationEditor, groupIntoSections } from './DecodificationEditor';
 import { TRAIT_LABEL } from '@/lib/decoder';
 import { applyDefaults } from '@/lib/decodification';
 import { composeModelNo } from '@/lib/itemCoding';
 import { blankMaster, cloneMasterForGroup, templateCandidates } from '@/lib/masterTemplates';
 import { NewProductFamily } from './NewProductFamily';
+import { DecodificationBulkPaste } from './DecodificationBulkPaste';
 
 function countRows(m: DecodificationMaster) {
   let fields = 0;
@@ -57,6 +59,7 @@ export default function DecodificationMasterPage() {
   const [creatingFor, setCreatingFor] = useState<string>('');
   const [templateId, setTemplateId] = useState<string>('');
   const [wizard, setWizard] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [params, setParams] = useSearchParams();
 
   const templates = useMemo(
@@ -293,6 +296,15 @@ export default function DecodificationMasterPage() {
                 New Product Family
               </Button>
             )}
+            {can('decodification_master', 'create') && (
+              <Button
+                variant="secondary"
+                leftIcon={<ClipboardPaste className="h-4 w-4" />}
+                onClick={() => setBulkOpen(true)}
+              >
+                Bulk Paste from Excel
+              </Button>
+            )}
             {can('decodification_master', 'download') && (
               <Button variant="secondary" leftIcon={<Download className="h-4 w-4" />} onClick={exportCSV}>
                 Export CSV
@@ -390,133 +402,21 @@ export default function DecodificationMasterPage() {
         )}
       </div>
 
-      <Modal
-        open={!!viewing}
+      <MasterViewModal
+        master={viewing}
+        group={viewing ? groupById.get(viewing.itemGroupId) : undefined}
+        canEdit={canEdit}
         onClose={() => setViewingId(null)}
-        title={viewing?.name}
-        subtitle={viewing ? `v${viewing.version} · ${groupById.get(viewing.itemGroupId)?.modelPrefix ?? ''}` : ''}
-        size="xl"
-      >
-        {viewing && <ModelNoPattern master={viewing} group={groupById.get(viewing.itemGroupId)} />}
-
-        {viewing?.blocks.map((block) => (
-          <div key={block.id} className="mb-6">
-            {viewing.blocks.length > 1 && (
-              <h3 className="mb-2 text-sm font-semibold text-surface-800">{block.name}</h3>
-            )}
-            <div className="divide-y divide-surface-100 rounded-lg border border-surface-200">
-              {block.rows.map((row) => {
-                if (row.kind === 'section')
-                  return (
-                    <div
-                      key={row.id}
-                      className="bg-surface-50 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-surface-500"
-                    >
-                      {row.label}
-                    </div>
-                  );
-                if (row.kind === 'field')
-                  return (
-                    <div key={row.id} className="flex items-center justify-between px-3 py-2 text-sm">
-                      <span className="text-surface-700">{row.label}</span>
-                      <span className="text-surface-500">
-                        {row.control === 'boolean' ? 'Yes / No' : row.defaultValue || '—'}
-                      </span>
-                    </div>
-                  );
-                return (
-                  <div key={row.id} className="px-3 py-2">
-                    <div className="mb-1 flex items-center gap-2 text-sm text-surface-700">
-                      <span>{row.label}</span>
-                      {row.kind === 'select' && row.codePosition !== undefined && (
-                        <span className="chip">pos {row.codePosition}</span>
-                      )}
-                      {row.kind === 'components' && <span className="chip">components</span>}
-                      {row.kind === 'select' && row.contact === 'wetted' && (
-                        <span
-                          title="This part touches the process medium, so its material has to survive the service"
-                          className="inline-flex items-center gap-1 rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700"
-                        >
-                          <Droplet className="h-3 w-3" /> Wetted
-                        </span>
-                      )}
-                      {row.kind === 'select' && row.contact === 'non_wetted' && (
-                        <span className="chip text-[10px] text-surface-400">Non-wetted</span>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {row.options.map((o: SpecOption) => (
-                        <button
-                          key={o.code}
-                          type="button"
-                          disabled={!canEdit}
-                          title={
-                            o.note ??
-                            (canEdit
-                              ? o.isDefault
-                                ? 'Click to clear'
-                                : row.kind === 'components'
-                                  ? 'Supply as standard'
-                                  : 'Set as default'
-                              : undefined)
-                          }
-                          onClick={() => toggleDefaultOption(block.id, row.id, o.code)}
-                          className={classNames(
-                            'chip',
-                            o.isDefault && 'ring-1 ring-brand-400',
-                            o.requiresText && 'italic',
-                            canEdit && 'cursor-pointer hover:bg-surface-200'
-                          )}
-                        >
-                          {o.isDefault && <Check className="mr-0.5 inline h-3 w-3 text-brand-600" />}
-                          <span className="font-medium">{o.code}</span> — {o.label}
-                          {o.traits?.length ? (
-                            <span
-                              title={o.traits.map((t) => TRAIT_LABEL[t]).join(', ')}
-                              className={classNames(
-                                'ml-1 h-1.5 w-1.5 rounded-full',
-                                o.traits.some((t) => t === 'corrosion_prone')
-                                  ? 'bg-rose-500'
-                                  : o.traits.some((t) => t === 'chloride_sensitive' || t === 'temperature_limited' || t === 'brittle')
-                                    ? 'bg-amber-500'
-                                    : 'bg-emerald-500'
-                              )}
-                            />
-                          ) : null}
-                          {o.note ? ' *' : ''}
-                        </button>
-                      ))}
-                    </div>
-                    {row.kind === 'select' && row.note && (
-                      <p className="mt-1 text-xs text-surface-500">{row.note}</p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-        {canEdit && viewing && (
-          <Button
-            variant="secondary"
-            leftIcon={<Pencil className="h-4 w-4" />}
-            onClick={() => {
-              setEditing(viewing);
-              setViewingId(null);
-            }}
-          >
-            Edit this master
-          </Button>
-        )}
-        {canEdit && (
-          <p className="mt-2 text-xs text-surface-500">
-            Click an option to make it the default. Quotation users choose from these options
-            without changing the master.
-          </p>
-        )}
-      </Modal>
+        onEdit={() => {
+          if (!viewing) return;
+          setEditing(viewing);
+          setViewingId(null);
+        }}
+        onToggleDefault={toggleDefaultOption}
+      />
 
       <NewProductFamily open={wizard} onClose={() => setWizard(false)} />
+      <DecodificationBulkPaste open={bulkOpen} onClose={() => setBulkOpen(false)} />
 
       <DecodeModal
         open={decoding !== null}
@@ -540,6 +440,316 @@ export default function DecodificationMasterPage() {
  * lists further down say what each position can hold; this says what the
  * number is made of, which is the thing you cannot see by scrolling forty rows.
  */
+/* ------------------------------------------------------------------ *
+ * View — the same master, read-only, but folded down to one screen.
+ *
+ * A datasheet is 40-odd rows deep; laid out flat it was several screens of
+ * scrolling. The number pattern (the thing people open this for) stays pinned
+ * at the top, and everything under it is grouped by the datasheet's own
+ * section headings into accordions, shut except the first. Short text fields
+ * inside a section go two or three to a line instead of one each.
+ * ------------------------------------------------------------------ */
+
+/** Consecutive rows of the same shape, so a stretch of short fields can be
+ *  gridded while option groups keep their own label-and-chips layout. */
+type Run = { fields: boolean; rows: SpecRow[] };
+
+function splitRuns(rows: SpecRow[]): Run[] {
+  const out: Run[] = [];
+  for (const row of rows) {
+    if (row.kind === 'section') continue;
+    const fields = row.kind === 'field';
+    const last = out[out.length - 1];
+    if (last && last.fields === fields) last.rows.push(row);
+    else out.push({ fields, rows: [row] });
+  }
+  return out;
+}
+
+const FIELD_RUN_GRID = 'grid grid-cols-1 gap-x-2 gap-y-1 sm:grid-cols-2 lg:grid-cols-3';
+const OPTION_ROW_GRID =
+  'grid grid-cols-1 gap-x-3 gap-y-1 px-2 py-1.5 sm:grid-cols-[minmax(8rem,13rem)_minmax(0,1fr)] sm:items-baseline';
+
+function OptionChips({
+  blockId,
+  row,
+  canEdit,
+  onToggleDefault,
+}: {
+  blockId: string;
+  row: SpecRow;
+  canEdit: boolean;
+  onToggleDefault: (blockId: string, rowId: string, code: string) => void;
+}) {
+  if (row.kind !== 'select' && row.kind !== 'components') return null;
+  return (
+    <div className={OPTION_ROW_GRID}>
+      <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-surface-700">
+        <span>{row.label}</span>
+        {row.kind === 'select' && row.codePosition !== undefined && (
+          <span className="chip">pos {row.codePosition}</span>
+        )}
+        {row.kind === 'components' && <span className="chip">components</span>}
+        {row.kind === 'select' && row.contact === 'wetted' && (
+          <span
+            title="This part touches the process medium, so its material has to survive the service"
+            className="inline-flex items-center gap-1 rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700"
+          >
+            <Droplet className="h-3 w-3" /> Wetted
+          </span>
+        )}
+        {row.kind === 'select' && row.contact === 'non_wetted' && (
+          <span className="chip text-[10px] text-surface-400">Non-wetted</span>
+        )}
+      </div>
+      <div>
+        <div className="flex flex-wrap gap-1">
+          {row.options.map((o: SpecOption) => (
+            <button
+              key={o.code}
+              type="button"
+              disabled={!canEdit}
+              title={
+                o.note ??
+                (canEdit
+                  ? o.isDefault
+                    ? 'Click to clear'
+                    : row.kind === 'components'
+                      ? 'Supply as standard'
+                      : 'Set as default'
+                  : undefined)
+              }
+              onClick={() => onToggleDefault(blockId, row.id, o.code)}
+              className={classNames(
+                'chip',
+                o.isDefault && 'ring-1 ring-brand-400',
+                o.requiresText && 'italic',
+                canEdit && 'cursor-pointer hover:bg-surface-200'
+              )}
+            >
+              {o.isDefault && <Check className="mr-0.5 inline h-3 w-3 text-brand-600" />}
+              <span className="font-medium">{o.code}</span> — {o.label}
+              {o.traits?.length ? (
+                <span
+                  title={o.traits.map((t) => TRAIT_LABEL[t]).join(', ')}
+                  className={classNames(
+                    'ml-1 h-1.5 w-1.5 rounded-full',
+                    o.traits.some((t) => t === 'corrosion_prone')
+                      ? 'bg-rose-500'
+                      : o.traits.some(
+                            (t) => t === 'chloride_sensitive' || t === 'temperature_limited' || t === 'brittle'
+                          )
+                        ? 'bg-amber-500'
+                        : 'bg-emerald-500'
+                  )}
+                />
+              ) : null}
+              {o.note ? ' *' : ''}
+            </button>
+          ))}
+        </div>
+        {row.kind === 'select' && row.note && (
+          <p className="mt-1 text-[11px] text-surface-500">{row.note}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SectionBody({
+  blockId,
+  rows,
+  canEdit,
+  onToggleDefault,
+}: {
+  blockId: string;
+  rows: SpecRow[];
+  canEdit: boolean;
+  onToggleDefault: (blockId: string, rowId: string, code: string) => void;
+}) {
+  const runs = splitRuns(rows);
+  if (!runs.length)
+    return <p className="text-[12px] italic text-surface-400">Nothing under this heading.</p>;
+
+  return (
+    <div className="space-y-1.5">
+      {runs.map((run, i) =>
+        run.fields ? (
+          <div key={i} className={FIELD_RUN_GRID}>
+            {run.rows.map((r) =>
+              r.kind === 'field' ? (
+                <div
+                  key={r.id}
+                  className="flex items-baseline justify-between gap-2 rounded bg-surface-50 px-2 py-1"
+                >
+                  <span
+                    title={r.label}
+                    className="truncate text-[11px] font-medium uppercase tracking-wide text-surface-500"
+                  >
+                    {r.label}
+                  </span>
+                  <span className="shrink-0 text-[12px] text-surface-800">
+                    {r.control === 'boolean' ? 'Yes / No' : r.defaultValue || '—'}
+                  </span>
+                </div>
+              ) : null
+            )}
+          </div>
+        ) : (
+          <div key={i} className="divide-y divide-surface-100 rounded border border-surface-200">
+            {run.rows.map((r) => (
+              <OptionChips
+                key={r.id}
+                blockId={blockId}
+                row={r}
+                canEdit={canEdit}
+                onToggleDefault={onToggleDefault}
+              />
+            ))}
+          </div>
+        )
+      )}
+    </div>
+  );
+}
+
+function MasterViewModal({
+  master,
+  group,
+  canEdit,
+  onClose,
+  onEdit,
+  onToggleDefault,
+}: {
+  master: DecodificationMaster | null;
+  group?: ItemGroup;
+  canEdit: boolean;
+  onClose: () => void;
+  onEdit: () => void;
+  onToggleDefault: (blockId: string, rowId: string, code: string) => void;
+}) {
+  const [openKeys, setOpenKeys] = useState<Record<string, boolean>>({});
+
+  const groups = useMemo(
+    () =>
+      master
+        ? master.blocks.map((block) => ({ block, sections: groupIntoSections(block.rows) }))
+        : [],
+    [master]
+  );
+
+  // Opening a different master starts fresh: first section of the first block
+  // expanded, the rest shut.
+  useEffect(() => {
+    const first = groups[0];
+    setOpenKeys(first && first.sections.length ? { [`${first.block.id}::0`]: true } : {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [master?.id]);
+
+  const allKeys = groups.flatMap(({ block, sections }) =>
+    sections.map((_, i) => `${block.id}::${i}`)
+  );
+  const setAll = (v: boolean) => setOpenKeys(Object.fromEntries(allKeys.map((k) => [k, v])));
+  const openCount = allKeys.filter((k) => openKeys[k]).length;
+
+  const stats = master ? countRows(master) : null;
+
+  return (
+    <Modal
+      open={!!master}
+      onClose={onClose}
+      title={master?.name}
+      subtitle={master ? `v${master.version} · ${group?.modelPrefix ?? ''}` : ''}
+      size="xl"
+      fitViewport
+      footer={
+        canEdit ? (
+          <>
+            <p className="mr-auto max-w-[26rem] text-[11px] leading-snug text-surface-500">
+              Click an option to make it the default. Quotation users choose from these options
+              without changing the master.
+            </p>
+            <Button variant="secondary" leftIcon={<Pencil className="h-4 w-4" />} onClick={onEdit}>
+              Edit this master
+            </Button>
+          </>
+        ) : undefined
+      }
+    >
+      {master && (
+        <div className="space-y-2">
+          <ModelNoPattern master={master} group={group} />
+
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-surface-500">
+            <span>
+              {stats?.fields} field{stats?.fields === 1 ? '' : 's'} · {stats?.options} option
+              {stats?.options === 1 ? '' : 's'} · {allKeys.length} section
+              {allKeys.length === 1 ? '' : 's'}
+            </span>
+            <span className="ml-auto flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setAll(true)}
+                disabled={openCount === allKeys.length}
+                className="text-surface-500 underline-offset-2 hover:text-surface-800 hover:underline disabled:opacity-40 disabled:no-underline"
+              >
+                Expand all
+              </button>
+              <button
+                type="button"
+                onClick={() => setAll(false)}
+                disabled={openCount === 0}
+                className="text-surface-500 underline-offset-2 hover:text-surface-800 hover:underline disabled:opacity-40 disabled:no-underline"
+              >
+                Collapse all
+              </button>
+            </span>
+          </div>
+
+          {groups.map(({ block, sections }) => (
+            <Fragment key={block.id}>
+              {master.blocks.length > 1 && (
+                <h3 className="pt-1 text-sm font-semibold text-surface-800">{block.name}</h3>
+              )}
+              <div className="space-y-1.5">
+                {sections.map((sec, i) => {
+                  const key = `${block.id}::${i}`;
+                  const fields = sec.rows.filter((r) => r.kind === 'field').length;
+                  const picks = sec.rows.length - fields;
+                  return (
+                    <FormSection
+                      key={key}
+                      title={sec.head?.label ?? 'Details'}
+                      summary={
+                        [
+                          fields ? `${fields} field${fields === 1 ? '' : 's'}` : '',
+                          picks ? `${picks} choice${picks === 1 ? '' : 's'}` : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ') || 'empty'
+                      }
+                      open={!!openKeys[key]}
+                      onToggle={() => setOpenKeys((p) => ({ ...p, [key]: !p[key] }))}
+                      bodyClassName="p-2"
+                    >
+                      <SectionBody
+                        blockId={block.id}
+                        rows={sec.rows}
+                        canEdit={canEdit}
+                        onToggleDefault={onToggleDefault}
+                      />
+                    </FormSection>
+                  );
+                })}
+              </div>
+            </Fragment>
+          ))}
+        </div>
+      )}
+    </Modal>
+  );
+}
+
 function ModelNoPattern({
   master,
   group,
@@ -561,7 +771,7 @@ function ModelNoPattern({
   const example = composeModelNo(group, master, applyDefaults(master), []);
 
   return (
-    <div className="mb-5 rounded-lg border border-surface-200">
+    <div className="rounded-lg border border-surface-200">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-surface-100 bg-surface-50 px-3 py-2">
         <span className="text-[11px] font-semibold uppercase tracking-wide text-surface-500">
           Decodification number
@@ -572,7 +782,7 @@ function ModelNoPattern({
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1 px-3 py-2.5">
+      <div className="flex flex-wrap items-center gap-1 px-3 py-2">
         <span className="rounded bg-surface-800 px-1.5 py-1 font-mono text-[11px] font-medium text-white">
           {head}
         </span>

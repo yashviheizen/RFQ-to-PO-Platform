@@ -4,6 +4,7 @@ import { ChevronRight, X } from 'lucide-react';
 import type { ModuleKey } from '@/types';
 import { useApp, useOfficeScope } from '@/context/AppContext';
 import { NAV, CHILD_SECTION, type NavChild } from './nav';
+import { canAccessAdministration } from '@/lib/administration';
 import { classNames } from '@/lib/format';
 import { FlowtechLogo, FlowtechMonogram } from '@/components/Brand';
 import { APP_SUBTITLE } from '@/lib/brand';
@@ -36,13 +37,14 @@ export function Sidebar({
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }) {
-  const { can, canInbox, emails, setSidebarCollapsed, currentUser } = useApp();
+  const { can, canInbox, emails, setSidebarCollapsed, currentUser, roles } = useApp();
   const inScope = useOfficeScope();
   const location = useLocation();
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     master: true,
     quotations: true,
     sales_orders: true,
+    administration: true,
   });
 
   // The nav group (if any) that owns the current route — used to highlight the
@@ -86,9 +88,14 @@ export function Sidebar({
     };
   }, [emails, inScope]);
 
-  const items = NAV.filter((item) =>
-    item.special === 'inbox' ? canInbox('view') : visibleModule(can as any, item.module)
-  );
+  // Administration is reachable only by an Admin-category role, whatever the
+  // section View flags say — see lib/administration.ts.
+  const isAdministrator = canAccessAdministration(currentUser, roles);
+
+  const items = NAV.filter((item) => {
+    if (item.adminOnly && !isAdministrator) return false;
+    return item.special === 'inbox' ? canInbox('view') : visibleModule(can as any, item.module);
+  });
 
   const content = (
     <div className="flex h-full flex-col border-r border-surface-200 bg-white text-surface-700">
@@ -180,6 +187,7 @@ export function Sidebar({
           // gated individually — a Management Viewer sees the group but not
           // "Create SO Manually".
           const children = item.children.filter((c) => {
+            if (c.adminOnly && !isAdministrator) return false;
             const section = CHILD_SECTION[c.to];
             if (!section) return true;
             return !!currentUser.featurePermissions?.[section]?.view;

@@ -12,6 +12,9 @@ import {
   Download,
   Phone,
   MessageSquare,
+  Link2,
+  UserPlus,
+  CheckCircle2,
 } from 'lucide-react';
 import { PageHeader } from '@/layout/PageHeader';
 import {
@@ -21,11 +24,13 @@ import {
   SelectField,
   TextAreaField,
   ItemLineEditor,
+  SearchSelect,
   Modal,
   ConfirmDialog,
   InfoRow,
   Toggle,
 } from '@/components/ui';
+import type { SearchOption } from '@/components/ui';
 import { COMPANY_NAME } from '@/lib/brand';
 import { useApp, useNoOfficeAssigned } from '@/context/AppContext';
 import { NoOfficeAssigned } from '@/components/NoOfficeAssigned';
@@ -33,8 +38,8 @@ import { SalesOrderDocument } from '@/components/sales-order/SalesOrderDocument'
 import { resolveSalesOrder } from '@/lib/salesOrder';
 import { OFFICES, officeName } from '@/data/offices';
 import { OWNERS, USERS } from '@/data/users';
-import type { CommercialTerms, LineItem, PaymentTerms, PoProofType, SalesOrder } from '@/types';
-import { computeTotals, downloadText, formatINR, classNames } from '@/lib/format';
+import type { CommercialTerms, LineItem, Party, PaymentTerms, PoProofType, SalesOrder } from '@/types';
+import { computeTotals, downloadText, formatDate, formatINR, classNames } from '@/lib/format';
 import {
   activeDeliveryOptions,
   defaultDeliveryOption,
@@ -58,6 +63,16 @@ const PO_PROOF_OPTIONS: { value: PoProofType; label: string; icon: typeof Phone 
   { value: 'phone_call', label: 'Phone Call', icon: Phone },
   { value: 'message', label: 'Message / WhatsApp', icon: MessageSquare },
 ];
+
+// Party Master keeps no PIN column of its own — the PIN code lives inside the
+// address it was captured with, so that is where the SO's Pincode is read from.
+function pincodeFrom(...addresses: (string | undefined)[]): string {
+  for (const a of addresses) {
+    const m = /\b(\d{6})\b/.exec(a ?? '');
+    if (m) return m[1];
+  }
+  return '';
+}
 
 interface FormState {
   useNewCustomer: boolean;
@@ -140,7 +155,7 @@ const initialForm = (officeId: string, ct: CommercialTerms): FormState => ({
 });
 
 export default function CreateSalesOrder() {
-  const { parties, itemCodes: items, itemGroups, decodificationMasters, quotations, commercialTerms, role, currentUser, salesOrders, addSalesOrder, addToast } = useApp();
+  const { parties, itemCodes: items, itemGroups, decodificationMasters, quotations, commercialTerms, role, currentUser, salesOrders, addSalesOrder, upsertParty, addToast } = useApp();
   const noOffice = useNoOfficeAssigned();
   const navigate = useNavigate();
 
@@ -155,6 +170,9 @@ export default function CreateSalesOrder() {
   // (React state updates are async and would not block the second click).
   const submittedRef = useRef(false);
   const [pendingQuotationId, setPendingQuotationId] = useState<string | null>(null);
+  // The Party Master record written by "Save to Party Master", kept so the
+  // action can report itself as done instead of writing a second copy.
+  const [savedParty, setSavedParty] = useState<Party | null>(null);
   const [dirty, setDirty] = useState(false);
 
   const clearError = (key: string) => {
@@ -241,6 +259,9 @@ export default function CreateSalesOrder() {
       consigneeEmail: p?.email ?? '',
       consigneeGstin: p?.gstin ?? '',
       consigneeAddress: shipping,
+      // Party Master stores the PIN inside the address; lift it into its own
+      // field so the Sales Order carries it explicitly.
+      pincode: pincodeFrom(billing, shipping),
       officeId: p?.officeId ?? f.officeId,
     }));
     setDirty(true);
@@ -254,6 +275,11 @@ export default function CreateSalesOrder() {
     }
     setLines(q.items.map((it) => ({ ...it, id: `soln-${it.id}` })));
     const party = parties.find((p) => p.id === q.partyId);
+    // A quoted delivery term is only applied when it still exists in T&C
+    // Master — the form's terms stay bound to the master's option list.
+    const quotedDelivery = deliveryChoices.find(
+      (d) => d.name.trim().toLowerCase() === (q.deliveryTerms ?? '').trim().toLowerCase()
+    );
     // Linking a quotation prefills its items, customer, sales office and owner.
     // Commercial terms stay driven by T&C Master defaults (single source of truth).
     const billing = party?.billingAddress ?? form.billingAddress;
@@ -263,8 +289,13 @@ export default function CreateSalesOrder() {
       ...f,
       quotationId: id,
       partyId: q.partyId,
+      // The quote already names a Party Master customer, so the form switches
+      // out of manual entry rather than leaving a half-filled new customer.
+      useNewCustomer: party ? false : f.useNewCustomer,
+      newCustomerName: party ? '' : f.newCustomerName,
       officeId: q.officeId || f.officeId,
       owner: q.owner || f.owner,
+      deliveryTerms: quotedDelivery ? quotedDelivery.name : f.deliveryTerms,
       billingAddress: party?.billingAddress ?? f.billingAddress,
       phone: party?.phone ?? f.phone,
       email: party?.email ?? f.email,
@@ -278,6 +309,7 @@ export default function CreateSalesOrder() {
       consigneeEmail: party?.email ?? f.consigneeEmail,
       consigneeGstin: party?.gstin ?? f.consigneeGstin,
       consigneeAddress: shipping || f.consigneeAddress,
+      pincode: party ? pincodeFrom(party.billingAddress, party.shippingAddress) : f.pincode,
     }));
     setDirty(true);
   };
@@ -289,6 +321,100 @@ export default function CreateSalesOrder() {
       return;
     }
     applyQuotation(id);
+  };
+
+  const linkedQuotation = quotations.find((q) => q.id === form.quotationId) ?? null;
+
+  // Searchable option lists. The linked quotation is always present even when a
+  // later office / customer change pushes it out of scope, so the picker never
+  // renders a link the form still holds as an empty box.
+  const quotationOptions = useMemo<SearchOption[]>(() => {
+    const list = linkedQuotation && !scopedQuotations.some((q) => q.id === linkedQuotation.id)
+      ? [linkedQuotation, ...scopedQuotations]
+      : scopedQuotations;
+    return list.map((q) => ({
+      value: q.id,
+      label: `${q.number} — ${q.customerName}`,
+      sublabel: `${q.owner} · ${q.items.length} item(s) · ${formatDate(q.quoteDate, { short: true })}`,
+      meta: formatINR(q.value, { compact: true }),
+      keywords: `${q.customerCode} ${q.stage} ${q.status} ${officeName(q.officeId)}`,
+    }));
+  }, [scopedQuotations, linkedQuotation]);
+
+  const partyOptions = useMemo<SearchOption[]>(
+    () =>
+      scopedParties.map((p) => ({
+        value: p.id,
+        label: `${p.companyName} (${p.code})`,
+        sublabel: `${p.contactPerson} · ${p.phone}`,
+        meta: p.active ? undefined : 'Inactive',
+        keywords: `${p.gstin} ${p.email} ${p.sector} ${p.billingAddress}`,
+      })),
+    [scopedParties]
+  );
+
+  // Party codes run CUST-<office series><seq> (Mumbai 1xxx, Delhi 2xxx…); a new
+  // customer joins its own office's series one past the highest already in use.
+  const nextPartyCode = (officeId: string) => {
+    const seqOf = (list: Party[]) =>
+      list
+        .map((p) => /^CUST-(\d+)$/.exec(p.code)?.[1])
+        .filter(Boolean)
+        .map((n) => parseInt(n as string, 10));
+    const mine = seqOf(parties.filter((p) => p.officeId === officeId));
+    if (mine.length) return `CUST-${Math.max(...mine) + 1}`;
+    const all = seqOf(parties);
+    const series = (all.length ? Math.floor(Math.max(...all) / 1000) + 1 : 1) * 1000;
+    return `CUST-${series + 1}`;
+  };
+
+  // True only while the saved record still describes the name in the form — a
+  // renamed customer is a different customer and can be saved again.
+  const savedThisCustomer = !!savedParty && savedParty.companyName === form.newCustomerName.trim();
+
+  /**
+   * Optional: promote the manually-typed customer into Party Master. The Sales
+   * Order is created with or without this; saving only adds the master record
+   * (and gives the SO a real customer code). Everything on this form stays the
+   * Sales Order's own copy — editing a field afterwards never writes back.
+   */
+  const saveNewCustomerToMaster = () => {
+    const missing: Record<string, string> = {};
+    if (!form.newCustomerName.trim()) missing.newCustomerName = 'Customer name is required';
+    if (!form.billingAddress.trim()) missing.billingAddress = 'Billing address is required';
+    if (Object.keys(missing).length) {
+      setErrors((e) => ({ ...e, ...missing }));
+      addToast({
+        type: 'error',
+        title: 'Cannot save to Party Master',
+        message: 'Add the customer name and billing address first.',
+      });
+      return;
+    }
+    const party: Party = {
+      id: `pty-${Date.now()}`,
+      code: nextPartyCode(form.officeId),
+      companyName: form.newCustomerName.trim(),
+      contactPerson: form.kindAttentionName.trim() || form.newCustomerName.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      billingAddress: form.billingAddress.trim(),
+      shippingAddress: (form.consigneeSameAsBuyer ? form.billingAddress : form.consigneeAddress).trim(),
+      gstin: form.gstin.trim().toUpperCase(),
+      sector: 'Not specified',
+      officeId: form.officeId,
+      active: true,
+    };
+    upsertParty(party);
+    setSavedParty(party);
+    // The SO now points at a real master record, so it carries the real
+    // customer code instead of the NEW placeholder.
+    setForm((f) => ({ ...f, partyId: party.id }));
+    addToast({
+      type: 'success',
+      title: 'Saved to Party Master',
+      message: `${party.companyName} added as ${party.code}.`,
+    });
   };
 
   // Consignee (ship-to) address — mirrors the buyer's billing address while
@@ -575,27 +701,126 @@ export default function CreateSalesOrder() {
         }
       />
 
+      {/* 1. Link Quotation — the first decision on the page: an SO built from an
+          accepted quote inherits its customer, items, office and owner. */}
+      <SectionCard
+        // SectionCard clips its content; the searchable dropdown has to escape
+        // the card or it opens into a 20px sliver.
+        className="mb-5 !overflow-visible"
+        title={<Section icon={<Link2 className="h-4 w-4" />} n={1} label="Link Quotation" />}
+        action={<span className="text-xs text-surface-400">Optional — start from an accepted quotation</span>}
+      >
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+          <SearchSelect
+            wrapClassName="lg:col-span-2"
+            label="Quotation"
+            value={form.quotationId}
+            onChange={onSelectQuotation}
+            options={quotationOptions}
+            placeholder="Search quotations…"
+            searchPlaceholder="Quotation number, customer or owner…"
+            emptyText={
+              form.partyId
+                ? 'No quotations for this customer in the selected office'
+                : 'No quotations in the selected office'
+            }
+            hint="Auto-fills the customer, contact details, sales office, owner and line items."
+          />
+          <div className="lg:col-span-3">
+            {linkedQuotation ? (
+              <div className="rounded-xl border border-brand-200 bg-brand-50/60 p-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-semibold text-brand-800">
+                      {linkedQuotation.number} · {linkedQuotation.customerName}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-brand-700/80">
+                      {officeName(linkedQuotation.officeId)} · {linkedQuotation.owner} ·{' '}
+                      {formatDate(linkedQuotation.quoteDate)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="text-right">
+                      <p className="text-[11px] text-brand-700/80">Quotation Value</p>
+                      <p className="text-sm font-bold text-brand-800">{formatINR(linkedQuotation.value)}</p>
+                    </div>
+                    <Button variant="ghost" size="sm" onClick={() => onSelectQuotation('')}>Unlink</Button>
+                  </div>
+                </div>
+                <div className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 border-t border-brand-200/70 pt-2 text-[11px] text-brand-900/70 sm:grid-cols-2">
+                  <span><strong className="font-semibold">Items:</strong> {linkedQuotation.items.length} line(s) copied to this order</span>
+                  <span><strong className="font-semibold">Payment (quoted):</strong> {linkedQuotation.paymentTerms || '—'}</span>
+                  <span><strong className="font-semibold">Delivery (quoted):</strong> {linkedQuotation.deliveryTerms || '—'}</span>
+                  <span><strong className="font-semibold">Warranty (quoted):</strong> {linkedQuotation.warranty || '—'}</span>
+                </div>
+                <p className="mt-2 text-[11px] text-brand-700/70">
+                  Everything pulled in stays editable below and applies to this Sales Order only — the quotation and
+                  Party Master records are not changed.
+                </p>
+              </div>
+            ) : (
+              <div className="h-full rounded-xl border border-dashed border-surface-300 bg-surface-50/60 p-3">
+                <p className="text-[13px] font-semibold text-surface-700">No quotation linked</p>
+                <p className="mt-1 text-[12px] text-surface-500">
+                  Pick a quotation to auto-fill the customer, contact details, office, owner and line items — or leave
+                  this empty and enter the order manually below. An SO without a linked quotation is created as
+                  <span className="font-medium text-surface-600"> Mismatch Found</span> until one is associated.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </SectionCard>
+
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         <div className="space-y-5 xl:col-span-2">
-          {/* 1. Client Details */}
-          <SectionCard title={<Section icon={<User2 className="h-4 w-4" />} n={1} label="Client Details" />}>
+          {/* 2. Client Details */}
+          <SectionCard
+            className="!overflow-visible"
+            title={<Section icon={<User2 className="h-4 w-4" />} n={2} label="Client Details" />}
+            action={<span className="text-xs text-surface-400">Auto-filled values apply to this SO only</span>}
+          >
             <div className="mb-4 flex gap-2 rounded-lg bg-surface-100 p-1">
               <ToggleTab active={!form.useNewCustomer} onClick={() => set('useNewCustomer', false)}>Existing Customer</ToggleTab>
-              <ToggleTab active={form.useNewCustomer} onClick={() => set('useNewCustomer', true)}>Add New Customer</ToggleTab>
+              <ToggleTab active={form.useNewCustomer} onClick={() => set('useNewCustomer', true)}>New Customer</ToggleTab>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {form.useNewCustomer ? (
-                <TextField wrapClassName="sm:col-span-2" label="Customer / Party" required value={form.newCustomerName} error={errors.newCustomerName} onChange={(e) => set('newCustomerName', e.target.value)} placeholder="New customer name" hint="New customers are not added to Party Master automatically." />
+                <>
+                  <TextField wrapClassName="sm:col-span-2" label="Customer / Party" required value={form.newCustomerName} error={errors.newCustomerName} onChange={(e) => set('newCustomerName', e.target.value)} placeholder="New customer name" hint="Enter the customer's details below; saving them to Party Master is optional." />
+                  <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-surface-300 bg-surface-50/60 px-3 py-2.5">
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-semibold text-surface-700">Save to Party Master</p>
+                      <p className="text-[11px] text-surface-500">
+                        {savedThisCustomer
+                          ? `Added as ${savedParty?.code}. Edits below still apply to this Sales Order only.`
+                          : 'Optional — reuse this customer on future orders. The Sales Order is created either way.'}
+                      </p>
+                    </div>
+                    {savedThisCustomer ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Saved to Party Master
+                      </span>
+                    ) : (
+                      <Button variant="secondary" size="sm" leftIcon={<UserPlus className="h-4 w-4" />} onClick={saveNewCustomerToMaster}>
+                        Save to Party Master
+                      </Button>
+                    )}
+                  </div>
+                </>
               ) : (
-                <SelectField
+                <SearchSelect
                   wrapClassName="sm:col-span-2"
                   label="Customer / Party"
                   required
                   value={form.partyId}
                   error={errors.partyId}
-                  onChange={(e) => onSelectParty(e.target.value)}
-                  options={scopedParties.map((p) => ({ value: p.id, label: `${p.companyName} (${p.code})` }))}
+                  onChange={onSelectParty}
+                  options={partyOptions}
                   placeholder="Select existing customer…"
+                  searchPlaceholder="Company, code, GSTIN or contact…"
+                  emptyText="No customers in Party Master for this office"
+                  hint="Auto-fills contact details, phone, email, GSTIN and PIN code from Party Master."
                 />
               )}
               <TextField label="Phone" value={form.phone} error={errors.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+91 98200 41122" />
@@ -635,20 +860,18 @@ export default function CreateSalesOrder() {
             </div>
           </SectionCard>
 
-          {/* 2. Order Details */}
-          <SectionCard title={<Section icon={<FileText className="h-4 w-4" />} n={2} label="Order Details" />}>
+          {/* 3. Order Details */}
+          <SectionCard
+            title={<Section icon={<FileText className="h-4 w-4" />} n={3} label="Order Details" />}
+            action={
+              <span className="text-xs text-surface-400">
+                {linkedQuotation ? `Linked to ${linkedQuotation.number}` : 'No linked quotation'}
+              </span>
+            }
+          >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TextField label="PO Number" required value={form.poNumber} error={errors.poNumber} onChange={(e) => set('poNumber', e.target.value)} placeholder="e.g. PO-1001-0700" />
               <TextField label="PO Date" required type="date" value={form.poDate} error={errors.poDate} onChange={(e) => set('poDate', e.target.value)} />
-              <SelectField
-                label="Linked Quotation (optional)"
-                value={form.quotationId}
-                disabled={form.useNewCustomer}
-                onChange={(e) => onSelectQuotation(e.target.value)}
-                options={scopedQuotations.map((q) => ({ value: q.id, label: `${q.number} — ${q.customerName}` }))}
-                placeholder={form.useNewCustomer ? 'Not available for new customers' : 'No linked quotation'}
-                hint={form.useNewCustomer ? undefined : 'Prefills items, terms, office & owner'}
-              />
               <SelectField label="Sales Office" required value={form.officeId} error={errors.officeId} onChange={(e) => set('officeId', e.target.value)} options={(role === 'super_admin' ? OFFICES : OFFICES.filter((o) => o.id === currentUser.officeId)).map((o) => ({ value: o.id, label: o.name }))} />
               <SelectField label="Owner / Sales Person" required value={form.owner} error={errors.owner} onChange={(e) => set('owner', e.target.value)} options={OWNERS.map((o) => ({ value: o, label: o }))} />
               <SelectField label="Office Admin" value={form.officeAdmin} onChange={(e) => set('officeAdmin', e.target.value)} options={officeAdmins.map((o) => ({ value: o, label: o }))} placeholder="Select office admin" />
@@ -697,9 +920,9 @@ export default function CreateSalesOrder() {
             </div>
           </SectionCard>
 
-          {/* 3. Catalogue Items */}
+          {/* 4. Catalogue Items */}
           <SectionCard
-            title={<Section icon={<Boxes className="h-4 w-4" />} n={3} label="Catalogue Items" />}
+            title={<Section icon={<Boxes className="h-4 w-4" />} n={4} label="Catalogue Items" />}
             action={<span className="text-xs text-surface-400">{lines.length} line item(s)</span>}
           >
             <ItemLineEditor
@@ -714,9 +937,9 @@ export default function CreateSalesOrder() {
             {errors.lines && <p className="mt-2 text-xs font-medium text-rose-600">{errors.lines}</p>}
           </SectionCard>
 
-          {/* 4. Commercial Terms */}
+          {/* 5. Commercial Terms */}
           <SectionCard
-            title={<Section icon={<Receipt className="h-4 w-4" />} n={4} label="Commercial Terms" />}
+            title={<Section icon={<Receipt className="h-4 w-4" />} n={5} label="Commercial Terms" />}
             action={<span className="text-xs text-surface-400">Defaults from T&amp;C Master</span>}
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -790,12 +1013,13 @@ export default function CreateSalesOrder() {
           </SectionCard>
         </div>
 
-        {/* 5. Summary (sticky) */}
+        {/* 6. Summary (sticky) */}
         <div className="xl:col-span-1">
           <div className="sticky top-20 space-y-4">
-            <SectionCard title={<Section icon={<Calculator className="h-4 w-4" />} n={5} label="Summary" />}>
+            <SectionCard title={<Section icon={<Calculator className="h-4 w-4" />} n={6} label="Summary" />}>
               <div className="space-y-1">
                 <InfoRow label="Customer" value={customerName || '—'} />
+                <InfoRow label="Linked Quotation" value={linkedQuotation ? linkedQuotation.number : 'Not linked'} />
                 <InfoRow label="Sales Office" value={officeName(form.officeId)} />
                 <InfoRow label="Owner" value={form.owner || '—'} />
                 <InfoRow label="PO Number" value={form.poNumber || '—'} />

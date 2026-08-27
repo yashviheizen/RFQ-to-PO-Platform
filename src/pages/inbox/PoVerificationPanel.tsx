@@ -5,6 +5,7 @@ import {
   CalendarClock,
   CheckCircle2,
   AlertTriangle,
+  Check,
   ClipboardCheck,
   FileSpreadsheet,
   Mail,
@@ -268,7 +269,7 @@ export function PoVerificationPanel({
   return (
     <div className="flex h-full flex-col">
       {/* Case header */}
-      <div className="flex-none border-b border-surface-100 px-4 py-3">
+      <div className="flex-none border-b border-surface-100 px-4 py-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <StatusBadge tone={statusMeta.tone} label={statusMeta.label} />
@@ -276,52 +277,64 @@ export function PoVerificationPanel({
           </div>
           <span className="text-[11px] font-semibold text-surface-400">{so.number}</span>
         </div>
-        <div className="mt-2 grid grid-cols-1 gap-y-0.5 text-[12px]">
-          <p><span className="text-surface-400">PO Number:</span> <span className="font-semibold text-surface-800">{so.poNumber}</span></p>
-          <p><span className="text-surface-400">Quotation:</span> <span className="font-medium text-surface-700">{so.quotationNumber ?? '—'}</span></p>
-          <p><span className="text-surface-400">Customer:</span> <span className="font-medium text-surface-700">{so.customerName}</span></p>
-          <p><span className="text-surface-400">Sales Office:</span> <span className="font-medium text-surface-700">{officeName(so.officeId)}</span> · <span className="text-surface-400">Owner:</span> <span className="font-medium text-surface-700">{so.owner}</span></p>
+        {/* Two columns: the same eight facts in half the height. */}
+        <div className="mt-1.5 grid grid-cols-1 gap-x-4 gap-y-0.5 text-[12px] sm:grid-cols-2">
+          <p className="truncate" title={so.poNumber}><span className="text-surface-400">PO Number:</span> <span className="font-semibold text-surface-800">{so.poNumber}</span></p>
+          <p className="truncate" title={so.quotationNumber ?? '—'}><span className="text-surface-400">Quotation:</span> <span className="font-medium text-surface-700">{so.quotationNumber ?? '—'}</span></p>
+          <p className="truncate" title={so.customerName}><span className="text-surface-400">Customer:</span> <span className="font-medium text-surface-700">{so.customerName}</span></p>
+          <p className="truncate" title={officeName(so.officeId)}><span className="text-surface-400">Sales Office:</span> <span className="font-medium text-surface-700">{officeName(so.officeId)}</span></p>
+          <p className="truncate" title={so.owner}><span className="text-surface-400">Owner:</span> <span className="font-medium text-surface-700">{so.owner}</span></p>
           {(() => {
             const receivedAt = poReceivedAtOf(so);
             if (!receivedAt) return null;
             return (
-              <p><span className="text-surface-400">PO Received:</span> <span className="font-medium text-surface-700">{formatDateTime(receivedAt)}</span> · <span className="text-surface-400">Due Date:</span> <span className="font-medium text-surface-700">{formatDateTime(slaDueAt(receivedAt))}</span></p>
+              <>
+                <p className="truncate"><span className="text-surface-400">PO Received:</span> <span className="font-medium text-surface-700">{formatDateTime(receivedAt)}</span></p>
+                <p className="truncate"><span className="text-surface-400">Due Date:</span> <span className="font-medium text-surface-700">{formatDateTime(slaDueAt(receivedAt))}</span></p>
+              </>
             );
           })()}
           {so.reviewDate && (
-            <p className="flex items-center gap-1 text-surface-500"><CalendarClock className="h-3 w-3" /> Next review (manual) {formatDate(so.reviewDate, { short: true })}</p>
+            <p className="flex items-center gap-1 truncate text-surface-500"><CalendarClock className="h-3 w-3 flex-none" /> Next review (manual) {formatDate(so.reviewDate, { short: true })}</p>
           )}
         </div>
       </div>
 
       {/* Two-step tab strip — Tab 2 stays locked until every field is resolved */}
       <div className="flex-none border-b border-surface-200 px-4">
-        <div className="flex gap-1">
-          <TabButton active={tab === 'compare'} onClick={() => setTab('compare')} icon={<ClipboardCheck className="h-3.5 w-3.5" />}>
-            PO vs Quote
-          </TabButton>
-          <TabButton
-            active={tab === 'generate'}
-            onClick={() => resolvedAll && setTab('generate')}
-            disabled={!resolvedAll}
-            icon={resolvedAll ? <FileSpreadsheet className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
-          >
-            SO Generation
-          </TabButton>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex gap-1">
+            <TabButton active={tab === 'compare'} onClick={() => setTab('compare')} icon={<ClipboardCheck className="h-3.5 w-3.5" />}>
+              PO vs Quote
+            </TabButton>
+            <TabButton
+              active={tab === 'generate'}
+              onClick={() => resolvedAll && setTab('generate')}
+              disabled={!resolvedAll}
+              icon={resolvedAll ? <FileSpreadsheet className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
+            >
+              SO Generation
+            </TabButton>
+          </div>
+          {/* The gate, stated once and on the same line as the locked tab. */}
+          {!resolvedAll && (
+            <span
+              title="Resolve all PO and quotation mismatches before generating the Sales Order."
+              className="flex flex-none items-center gap-1 text-[11px] text-surface-400"
+            >
+              <Lock className="h-3 w-3" /> Resolve {unresolved.length} mismatch{unresolved.length === 1 ? '' : 'es'} to continue.
+            </span>
+          )}
         </div>
-        {!resolvedAll && (
-          <p className="flex items-center gap-1 py-1.5 text-[11px] text-surface-400">
-            <Lock className="h-3 w-3" /> Resolve all PO and quotation mismatches before generating the Sales Order.
-          </p>
-        )}
       </div>
 
       {/* Body */}
-      <div className="flex-1 overflow-y-auto px-4 py-3">
+      <div className="flex-1 overflow-y-auto px-4 py-2.5">
         {tab === 'generate' ? (
           <GenerateTab email={email} so={so} quote={quote} onCompose={onCompose} onOpenSoModal={onGenerateSo} />
         ) : (
           <CompareTab
+            key={email.id}
             fields={fields}
             unresolvedCount={unresolved.length}
             resolvedAll={resolvedAll}
@@ -423,49 +436,128 @@ function CompareTab({
     );
   }
 
+  // Which side the user has chosen to correct. Both buttons still fire their
+  // action straight away; picking one also unfolds that path's follow-through,
+  // so the panel never shows two half-started workflows at once. A correction
+  // already out with the customer picks its own side back up on reopen.
+  const [picked, setPicked] = useState<'po' | 'quote' | null>(null);
+  const active: 'po' | 'quote' | null =
+    picked ??
+    (hasPoIntent || awaitingPoCount > 0
+      ? 'po'
+      : hasQuoteIntent || awaitingQuoteCount > 0
+        ? 'quote'
+        : null);
+
   return (
     <>
-      {/* AI comparison banner + summary */}
-      <div className="mb-3 flex items-center gap-1.5">
-        <h3 className="text-[12px] font-semibold uppercase tracking-wide text-surface-500">Accepted Quotation vs Customer PO</h3>
+      {/* Comparison header — the report actions live here now, as small
+          secondary buttons, rather than in a card of their own below. */}
+      <div className="mb-1.5 flex items-center gap-1">
+        <h3 className="min-w-0 flex-1 truncate text-[12px] font-semibold uppercase tracking-wide text-surface-500">
+          Accepted Quotation vs Customer PO
+        </h3>
+        {!resolvedAll && (
+          <>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="!px-2 text-[11px]"
+              leftIcon={<FileDown className="h-3.5 w-3.5" />}
+              onClick={onDownloadReport}
+              disabled={!canDownload}
+              title={
+                canDownload
+                  ? `Download the mismatch report as a PDF — customer, PO number, quotation number, the ${matchedCount} matched field${matchedCount === 1 ? '' : 's'} and every mismatch with its quote value against the PO value`
+                  : 'You do not have permission to download Sales Order documents'
+              }
+            >
+              PDF
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="!px-2 text-[11px]"
+              leftIcon={<Paperclip className="h-3.5 w-3.5" />}
+              onClick={onAttachReport}
+              disabled={!canSend}
+              title={
+                canSend
+                  ? 'Open the compose window with the mismatch report attached'
+                  : 'Your role cannot send from the inbox'
+              }
+            >
+              Attach
+            </Button>
+          </>
+        )}
       </div>
 
-      <div
+      <p
         className={classNames(
-          'mb-3 flex items-center gap-2 rounded-lg border px-3 py-2 text-[12px]',
-          resolvedAll ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-800'
+          'mb-1.5 flex items-center gap-1.5 text-[11px]',
+          resolvedAll ? 'text-emerald-700' : 'text-amber-700'
         )}
       >
-        {resolvedAll ? <CheckCircle2 className="h-4 w-4 flex-none" /> : <AlertTriangle className="h-4 w-4 flex-none" />}
-        <span>
-          {resolvedAll
-            ? 'All fields resolved — the Sales Order can now be generated.'
-            : `${unresolvedCount} field${unresolvedCount === 1 ? '' : 's'} require resolution before a Sales Order can be generated.`}
-        </span>
-      </div>
+        {resolvedAll ? <CheckCircle2 className="h-3.5 w-3.5 flex-none" /> : <AlertTriangle className="h-3.5 w-3.5 flex-none" />}
+        {resolvedAll
+          ? 'All fields resolved — the Sales Order can now be generated.'
+          : `${unresolvedCount} field${unresolvedCount === 1 ? '' : 's'} to resolve · ${matchedCount} matched`}
+      </p>
 
-      {/* Comparison table */}
-      <div className="overflow-hidden rounded-xl border border-surface-200">
+      {hasReportIntent && (
+        <button
+          onClick={onAttachReport}
+          disabled={!canSend}
+          className="mb-1.5 flex items-center gap-1 text-[11px] font-medium text-emerald-600 hover:underline disabled:no-underline"
+        >
+          <CheckCircle2 className="h-3 w-3" /> Report attached — reopen the compose window.
+        </button>
+      )}
+
+      {/* Comparison table. Rows that agree recede to grey; only the rows that
+          block the Sales Order carry weight, colour and a red edge. */}
+      <div className="overflow-hidden rounded-lg border border-surface-200">
         <table className="w-full border-collapse text-[12px]">
           <thead>
-            <tr className="border-b border-surface-200 bg-surface-50 text-[11px] font-semibold uppercase tracking-[0.02em] text-surface-500">
-              <th className="px-2.5 py-2 text-left">Field</th>
-              <th className="px-2.5 py-2 text-left">Accepted Quotation</th>
-              <th className="px-2.5 py-2 text-left">Customer PO</th>
-              <th className="px-2.5 py-2 text-left">Status</th>
+            <tr className="border-b border-surface-200 bg-surface-50 text-[10px] font-semibold uppercase tracking-[0.02em] text-surface-400">
+              <th className="px-2 py-1.5 text-left">Field</th>
+              <th className="px-2 py-1.5 text-left">Accepted Quotation</th>
+              <th className="px-2 py-1.5 text-left">Customer PO</th>
+              <th className="px-2 py-1.5 text-left">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-surface-100">
             {fields.map((f) => {
               const res = fieldResolution(f);
               const meta = FIELD_RESOLUTION_META[res];
-              const bad = res !== 'matched' && res !== 'resolved';
+              const settled = res === 'matched' || res === 'resolved';
               return (
-                <tr key={f.key}>
-                  <td className="px-2.5 py-2 align-top font-medium text-surface-800">{f.label}</td>
-                  <td className="px-2.5 py-2 align-top text-surface-700">{f.quoteValue}</td>
-                  <td className={classNames('px-2.5 py-2 align-top', bad ? 'font-medium text-rose-700' : 'text-surface-700')}>{f.poValue}</td>
-                  <td className="px-2.5 py-2 align-top"><StatusBadge tone={meta.tone} label={meta.label} dot /></td>
+                <tr key={f.key} className={classNames(!settled && 'bg-rose-50/50')}>
+                  <td
+                    className={classNames(
+                      'border-l-2 px-2 py-1 align-top',
+                      settled ? 'border-transparent text-surface-500' : 'border-rose-400 font-medium text-surface-800'
+                    )}
+                  >
+                    {f.label}
+                  </td>
+                  <td className={classNames('px-2 py-1 align-top', settled ? 'text-surface-400' : 'text-surface-700')}>
+                    {f.quoteValue}
+                  </td>
+                  <td className={classNames('px-2 py-1 align-top', settled ? 'text-surface-400' : 'font-semibold text-rose-700')}>
+                    {f.poValue}
+                  </td>
+                  <td className="px-2 py-1 align-top">
+                    {settled ? (
+                      <span className="flex items-center gap-1 whitespace-nowrap text-[11px] text-surface-400">
+                        <Check className="h-3 w-3 flex-none" />
+                        {meta.label}
+                      </span>
+                    ) : (
+                      <StatusBadge tone={meta.tone} label={meta.label} dot />
+                    )}
+                  </td>
                 </tr>
               );
             })}
@@ -473,113 +565,130 @@ function CompareTab({
         </table>
       </div>
 
-      {/* Mismatch report — the comparison above as a shareable document. Read
-          straight from the same fields, so it can never state anything the
-          table does not. Download keeps it internal; Attach hands it to the
-          shared composer, which is still the only thing that can send. */}
+      {/* Resolution — exactly two, because a mismatch has exactly two causes:
+          the customer's PO is wrong, or our quotation is. One asks them to
+          reissue, the other re-prices ours. Both end at the same composer. */}
       {!resolvedAll && (
-        <section className="mt-4">
-          <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-surface-400">Mismatch Report</h4>
-          <div className="space-y-2 rounded-xl border border-surface-200 p-3">
-            <p className="text-[12px] text-surface-600">
-              A PDF of this comparison — customer, PO number, quotation number, the {matchedCount} matched field
-              {matchedCount === 1 ? '' : 's'} and every mismatch with its quote value against the PO value.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                className="min-w-0 flex-1"
-                leftIcon={<FileDown className="h-4 w-4" />}
-                onClick={onDownloadReport}
-                disabled={!canDownload}
-                title={!canDownload ? 'You do not have permission to download Sales Order documents' : 'Save the mismatch report as a PDF'}
-              >
-                Download Mismatch PDF
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                className="min-w-0 flex-1"
-                leftIcon={<Paperclip className="h-4 w-4" />}
-                onClick={onAttachReport}
-                disabled={!canSend}
-                title={!canSend ? 'Your role cannot send from the inbox' : 'Open the compose window with the report attached'}
-              >
-                Attach Report to Email
-              </Button>
-            </div>
-            {hasReportIntent && (
-              <button onClick={onAttachReport} disabled={!canSend} className="flex items-center gap-1 pl-1 text-[11px] font-medium text-emerald-600 hover:underline disabled:no-underline">
-                <CheckCircle2 className="h-3 w-3" /> Report attached — reopen the compose window.
-              </button>
-            )}
-            {!canDownload && <p className="text-[11px] font-medium text-rose-600">Download permission required to export the report.</p>}
-          </div>
-        </section>
-      )}
-
-      {/* Resolution actions — exactly two, because a mismatch has exactly two
-          causes: the customer's PO is wrong, or our quotation is. One asks them
-          to reissue, the other re-prices ours. Both end at the same composer. */}
-      {!resolvedAll && (
-        <section className="mt-4">
-          <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-surface-400">Resolve Mismatches</h4>
-
-          <div className="space-y-2 rounded-xl border border-surface-200 p-3">
-            <p className="text-[12px] text-surface-600">
-              {unresolvedCount} field{unresolvedCount === 1 ? '' : 's'} still to reconcile. Correct whichever side is wrong:
-            </p>
-            <div className="space-y-2.5">
-              <div>
-                <Button variant="primary" size="sm" className="w-full justify-start" leftIcon={<Mail className="h-4 w-4" />} onClick={onRequestPo} disabled={!canSend}>
-                  Request Updated PO
-                </Button>
-                <p className="mt-1 pl-1 text-[11px] text-surface-400">Customer PO is wrong — ask for a corrected PO. Opens the compose window with the mismatch details filled in.</p>
-                {hasPoIntent && (
-                  <button onClick={onRequestPo} disabled={!canSend} className="mt-1 flex items-center gap-1 pl-1 text-[11px] font-medium text-emerald-600 hover:underline disabled:no-underline">
-                    <CheckCircle2 className="h-3 w-3" /> Draft ready — reopen the compose window.
-                  </button>
-                )}
-              </div>
-              <div>
-                <Button variant="secondary" size="sm" className="w-full justify-start" leftIcon={<Wand2 className="h-4 w-4" />} onClick={onCorrectQuote} disabled={!canCorrect}>
-                  Correct Quote
-                </Button>
-                <p className="mt-1 pl-1 text-[11px] text-surface-400">Our quotation is wrong — re-price it in the editor, then attach the corrected quote to the email.</p>
-                {hasQuoteIntent && (
-                  <button onClick={onReopenCompose} disabled={!canSend} className="mt-1 flex items-center gap-1 pl-1 text-[11px] font-medium text-emerald-600 hover:underline disabled:no-underline">
-                    <CheckCircle2 className="h-3 w-3" /> Corrected quote attached — reopen the compose window.
-                  </button>
-                )}
-              </div>
-            </div>
-            {!canSend && <p className="text-[11px] font-medium text-rose-600">Send permission required to email the customer.</p>}
-            {!canCorrect && <p className="text-[11px] font-medium text-rose-600">Edit permission and a linked quotation are required to correct the quote.</p>}
+        <section className="mt-2.5">
+          <div className="mb-1.5 flex items-baseline gap-2">
+            <h4 className="flex-none text-[11px] font-semibold uppercase tracking-wide text-surface-400">
+              Resolve Mismatches
+            </h4>
+            <span className="truncate text-[11px] text-surface-400">Correct whichever side is wrong</span>
           </div>
 
-          {/* Re-run, never auto-run: a reply landing in the thread is not proof
-              the numbers now agree. The comparison is redone on demand, once
-              the corrected document is actually in hand. */}
-          {(awaitingPoCount > 0 || awaitingQuoteCount > 0) && (
-            <div className="mt-2 space-y-2 rounded-xl border border-surface-200 bg-surface-50/60 p-3">
-              <p className="text-[12px] text-surface-600">Correction sent — re-run the comparison once the updated document is in hand:</p>
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              variant={active === 'po' ? 'primary' : 'secondary'}
+              size="sm"
+              className="min-w-0"
+              leftIcon={<Mail className="h-4 w-4" />}
+              onClick={() => {
+                setPicked('po');
+                onRequestPo();
+              }}
+              disabled={!canSend}
+              title={
+                canSend
+                  ? 'Customer PO is wrong — opens the compose window with the mismatch details filled in'
+                  : 'Your role cannot send from the inbox'
+              }
+            >
+              Request Updated PO
+            </Button>
+            <Button
+              variant={active === 'quote' ? 'primary' : 'secondary'}
+              size="sm"
+              className="min-w-0"
+              leftIcon={<Wand2 className="h-4 w-4" />}
+              onClick={() => {
+                setPicked('quote');
+                onCorrectQuote();
+              }}
+              disabled={!canCorrect}
+              title={
+                canCorrect
+                  ? 'Our quotation is wrong — re-price it in the editor, then attach the corrected quote to the email'
+                  : 'Edit permission and a linked quotation are required to correct the quote'
+              }
+            >
+              Correct Quote
+            </Button>
+          </div>
+
+          {/* Only the chosen path's follow-through is on screen. */}
+          {active && (
+            <div className="mt-2 space-y-1.5 rounded-lg border border-surface-200 bg-surface-50/70 p-2">
+              <p className="text-[11px] text-surface-500">
+                {active === 'po'
+                  ? 'Customer PO is wrong. Send the request from the compose window, then re-run the comparison once the corrected PO is in hand.'
+                  : 'Our quotation is wrong. Re-price it in the editor, attach the corrected quote to the email, then re-run the comparison once it is in hand.'}
+              </p>
+
+              {active === 'po' && hasPoIntent && (
+                <button
+                  onClick={onRequestPo}
+                  disabled={!canSend}
+                  className="flex items-center gap-1 text-[11px] font-medium text-emerald-600 hover:underline disabled:no-underline"
+                >
+                  <CheckCircle2 className="h-3 w-3" /> Draft ready — reopen the compose window.
+                </button>
+              )}
+              {active === 'quote' && hasQuoteIntent && (
+                <button
+                  onClick={onReopenCompose}
+                  disabled={!canSend}
+                  className="flex items-center gap-1 text-[11px] font-medium text-emerald-600 hover:underline disabled:no-underline"
+                >
+                  <CheckCircle2 className="h-3 w-3" /> Corrected quote attached — reopen the compose window.
+                </button>
+              )}
+
+              {/* Re-run, never auto-run: a reply landing in the thread is not
+                  proof the numbers now agree. */}
               {awaitingPoCount > 0 && (
-                <Button variant="secondary" size="sm" className="w-full justify-start" leftIcon={<RefreshCw className="h-4 w-4" />} onClick={onRerunWithPo} disabled={!canVerify}>
-                  Re-run Comparison with Updated PO ({awaitingPoCount})
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="w-full justify-start"
+                  leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+                  onClick={onRerunWithPo}
+                  disabled={!canVerify}
+                  title={!canVerify ? 'Edit permission required to re-run the comparison' : undefined}
+                >
+                  Re-run with Updated PO ({awaitingPoCount})
                 </Button>
               )}
               {awaitingQuoteCount > 0 && (
-                <Button variant="secondary" size="sm" className="w-full justify-start" leftIcon={<RefreshCw className="h-4 w-4" />} onClick={onRerunWithQuote} disabled={!canVerify}>
-                  Re-run Comparison with Corrected Quote ({awaitingQuoteCount})
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="w-full justify-start"
+                  leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+                  onClick={onRerunWithQuote}
+                  disabled={!canVerify}
+                  title={!canVerify ? 'Edit permission required to re-run the comparison' : undefined}
+                >
+                  Re-run with Corrected Quote ({awaitingQuoteCount})
                 </Button>
               )}
-              {!canVerify && <p className="text-[11px] font-medium text-rose-600">Edit permission required to re-run the comparison.</p>}
+              {!canVerify && (awaitingPoCount > 0 || awaitingQuoteCount > 0) && (
+                <p className="text-[11px] font-medium text-rose-600">
+                  Edit permission required to re-run the comparison.
+                </p>
+              )}
             </div>
+          )}
+
+          {(!canSend || !canCorrect || !canDownload) && (
+            <p className="mt-1.5 text-[11px] font-medium text-rose-600">
+              {!canSend && 'Send permission required to email the customer. '}
+              {!canCorrect && 'Edit permission and a linked quotation are required to correct the quote. '}
+              {!canDownload && 'Download permission required to export the report.'}
+            </p>
           )}
         </section>
       )}
-
     </>
   );
 }

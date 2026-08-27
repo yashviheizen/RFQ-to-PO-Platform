@@ -20,6 +20,9 @@ import { isQuoteSent, isSOSent } from '@/lib/metrics';
 //                          Inquiries Received.
 //   - SOs Sent           : sales order dispatched -> status 'so_sent' (isSOSent,
 //                          exact; 'finalised' is deliberately NOT folded in).
+//   - Value              : the money behind POs Received — the grand total of
+//                          every in-scope Sales Order. Reported in INR, so it
+//                          is the one figure that is not a count.
 //
 // A single event date per record scopes the Date Range filter, mirroring the
 // Dashboard's scopeRecords model:
@@ -50,6 +53,7 @@ export interface Metrics {
   negotiation: number;
   finalised: number;
   sosSent: number;
+  value: number;
 }
 
 export const EMPTY_METRICS: Metrics = {
@@ -61,6 +65,7 @@ export const EMPTY_METRICS: Metrics = {
   negotiation: 0,
   finalised: 0,
   sosSent: 0,
+  value: 0,
 };
 
 /** The reported counts for an already-scoped quotation + sales-order slice. */
@@ -75,6 +80,7 @@ export function computeMetrics(quotations: Quotation[], salesOrders: SalesOrder[
     negotiation: atStage('negotiation'),
     finalised: atStage('finalised'),
     sosSent: salesOrders.filter(isSOSent).length,
+    value: salesOrders.reduce((sum, s) => sum + (s.value || 0), 0),
   };
 }
 
@@ -217,3 +223,17 @@ export const METRIC_LABELS: { key: keyof Metrics; label: string }[] = [
   { key: 'finalised', label: 'Finalised' },
   { key: 'sosSent', label: 'SOs Sent' },
 ];
+
+/**
+ * Total order value. Kept out of METRIC_LABELS because that list feeds the
+ * Metric / Count summary, and this one column is money rather than a count.
+ */
+export const VALUE_COLUMN = { key: 'value' as const, label: 'Value' };
+
+/**
+ * Office-to-Office Comparison columns — the reported metrics plus the order
+ * value, placed just before SOs Sent so the two tables read the same way.
+ */
+export const COMPARISON_COLUMNS: { key: keyof Metrics; label: string }[] = METRIC_LABELS.flatMap(
+  (m) => (m.key === 'sosSent' ? [VALUE_COLUMN, m] : [m])
+);
