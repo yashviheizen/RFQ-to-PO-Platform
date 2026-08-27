@@ -10,7 +10,7 @@ import { selectRows } from '@/lib/masterDatasheet';
 // certify it for Zone 0, and the same code is a materially different meter that
 // the catalogue price no longer describes.
 //
-// Master → Decodification carries a `priceDelta` on every option for exactly
+// Master → Decodification carries a `priceAdjust` on every option for exactly
 // this, but it is unset across the whole imported dataset, and the masters file
 // is generated — hand-editing 500 KB of it to invent numbers would be worse
 // than useless. So the uplift is derived from what the option IS, as a
@@ -18,7 +18,7 @@ import { selectRows } from '@/lib/masterDatasheet';
 // proportion of the meter, not a flat fee that would be absurd on a 25 NB line
 // and invisible on a 200 NB one.
 //
-// An explicit `priceDelta` always wins where the data ever gets one, so filling
+// An explicit `priceAdjust` always wins where the data ever gets one, so filling
 // the master in later silently retires the estimate for that option.
 //
 // Every contribution is itemised and carries its own reason, because a price
@@ -166,12 +166,16 @@ export function priceLine(
       const option = row.options.find((o: SpecOption) => o.code === code);
       if (!option) continue;
 
-      if (typeof option.priceDelta === 'number' && option.priceDelta !== 0) {
+      // An adjustment authored on the master is a number someone signed off
+      // on, so it retires the estimate below for this option outright.
+      const adjust = option.priceAdjust;
+      if (adjust && adjust.value !== 0) {
         components.push({
           key: `price:${row.key}`,
           label: `${row.label} — ${optionLabel(option)}`,
-          reason: 'Price from the decodification master',
-          amount: option.priceDelta,
+          reason: adjust.note ?? 'Price from the decodification master',
+          amount:
+            adjust.mode === 'percent' ? round((listPrice * adjust.value) / 100) : adjust.value,
         });
         continue;
       }

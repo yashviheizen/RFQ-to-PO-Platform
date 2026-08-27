@@ -23,6 +23,7 @@ import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import { IconBtn } from './ItemMaster';
 import { DecodificationEditor, groupIntoSections } from './DecodificationEditor';
 import { TRAIT_LABEL } from '@/lib/decoder';
+import { formatPriceAdjust } from '@/lib/pricing';
 import { applyDefaults } from '@/lib/decodification';
 import { composeModelNo } from '@/lib/itemCoding';
 import { blankMaster, cloneMasterForGroup, templateCandidates } from '@/lib/masterTemplates';
@@ -111,40 +112,6 @@ export default function DecodificationMasterPage() {
   // Read the live record so an edit re-renders the open drawer with its new version.
   const viewing = viewingId ? decodificationMasters.find((m) => m.id === viewingId) ?? null : null;
 
-  const filtered = useMemo(() => {
-    const s = search.trim().toLowerCase();
-    return decodificationMasters.filter((m) => {
-      if (status === 'active' && !m.active) return false;
-      if (status === 'inactive' && m.active) return false;
-      const groupName = groupById.get(m.itemGroupId)?.name ?? '';
-      if (s && !`${m.name} ${groupName}`.toLowerCase().includes(s)) return false;
-      return true;
-    });
-  }, [decodificationMasters, search, status, groupById]);
-
-  const { page, pageSize, setPage, setPageSize, pageRows, total } = usePaginated(filtered);
-
-  const chips: FilterChip[] = [];
-  if (status) chips.push({ key: 'st', label: `Status: ${status}`, onRemove: () => setStatus('') });
-  if (search) chips.push({ key: 'q', label: `Search: "${search}"`, onRemove: () => setSearch('') });
-
-  const exportCSV = () => {
-    const header = ['Master', 'Item Group', 'Version', 'Fields', 'Options', 'Status'];
-    const rows = filtered.map((m) => {
-      const c = countRows(m);
-      return [
-        m.name,
-        groupById.get(m.itemGroupId)?.name ?? '—',
-        m.version,
-        c.fields,
-        c.options,
-        m.active ? 'Active' : 'Inactive',
-      ];
-    });
-    downloadCSV('decodification-master.csv', [header, ...rows]);
-    addToast({ type: 'success', title: 'Export complete', message: `${filtered.length} masters exported to CSV.` });
-  };
-
   /**
    * Toggle an option's default. A select holds at most one, so picking a new
    * one clears its siblings — but clicking the current default clears it, since
@@ -183,6 +150,40 @@ export default function DecodificationMasterPage() {
       ),
     });
     addToast({ type: 'success', title: 'Datasheet updated', message });
+  };
+
+  const filtered = useMemo(() => {
+    const s = search.trim().toLowerCase();
+    return decodificationMasters.filter((m) => {
+      if (status === 'active' && !m.active) return false;
+      if (status === 'inactive' && m.active) return false;
+      const groupName = groupById.get(m.itemGroupId)?.name ?? '';
+      if (s && !`${m.name} ${groupName}`.toLowerCase().includes(s)) return false;
+      return true;
+    });
+  }, [decodificationMasters, search, status, groupById]);
+
+  const { page, pageSize, setPage, setPageSize, pageRows, total } = usePaginated(filtered);
+
+  const chips: FilterChip[] = [];
+  if (status) chips.push({ key: 'st', label: `Status: ${status}`, onRemove: () => setStatus('') });
+  if (search) chips.push({ key: 'q', label: `Search: "${search}"`, onRemove: () => setSearch('') });
+
+  const exportCSV = () => {
+    const header = ['Master', 'Item Group', 'Version', 'Fields', 'Options', 'Status'];
+    const rows = filtered.map((m) => {
+      const c = countRows(m);
+      return [
+        m.name,
+        groupById.get(m.itemGroupId)?.name ?? '—',
+        m.version,
+        c.fields,
+        c.options,
+        m.active ? 'Active' : 'Inactive',
+      ];
+    });
+    downloadCSV('decodification-master.csv', [header, ...rows]);
+    addToast({ type: 'success', title: 'Export complete', message: `${filtered.length} masters exported to CSV.` });
   };
 
   const columns: Column<DecodificationMaster>[] = [
@@ -434,12 +435,6 @@ export default function DecodificationMasterPage() {
   );
 }
 
-/**
- * The whole decodification number this family builds: the model prefix, then
- * every option group that contributes a code, in position order. The option
- * lists further down say what each position can hold; this says what the
- * number is made of, which is the thing you cannot see by scrolling forty rows.
- */
 /* ------------------------------------------------------------------ *
  * View — the same master, read-only, but folded down to one screen.
  *
@@ -490,16 +485,16 @@ function OptionChips({
           <span className="chip">pos {row.codePosition}</span>
         )}
         {row.kind === 'components' && <span className="chip">components</span>}
-        {row.kind === 'select' && row.contact === 'wetted' && (
+        {row.kind === 'select' && row.processContact === 'process_contact' && (
           <span
             title="This part touches the process medium, so its material has to survive the service"
             className="inline-flex items-center gap-1 rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700"
           >
-            <Droplet className="h-3 w-3" /> Wetted
+            <Droplet className="h-3 w-3" /> Process contact
           </span>
         )}
-        {row.kind === 'select' && row.contact === 'non_wetted' && (
-          <span className="chip text-[10px] text-surface-400">Non-wetted</span>
+        {row.kind === 'select' && row.processContact === 'non_process_contact' && (
+          <span className="chip text-[10px] text-surface-400">Non-process contact</span>
         )}
       </div>
       <div>
@@ -529,6 +524,13 @@ function OptionChips({
             >
               {o.isDefault && <Check className="mr-0.5 inline h-3 w-3 text-brand-600" />}
               <span className="font-medium">{o.code}</span> — {o.label}
+              {/* What this option costs over the standard one — the master is
+                  where that is authored, so it is also where it belongs. */}
+              {o.priceAdjust && (
+                <span className="ml-1 font-mono font-semibold text-emerald-700">
+                  {formatPriceAdjust(o.priceAdjust)}
+                </span>
+              )}
               {o.traits?.length ? (
                 <span
                   title={o.traits.map((t) => TRAIT_LABEL[t]).join(', ')}
@@ -770,6 +772,22 @@ function ModelNoPattern({
   const head = group.modelPrefix.replace(/-+$/, '');
   const example = composeModelNo(group, master, applyDefaults(master), []);
 
+  // Two of these families are pure field datasheets with no coded options at
+  // all. Rendering a lone prefix followed by nothing reads as a broken number
+  // rather than as a family that does not build one.
+  if (rows.length === 0)
+    return (
+      <div className="mb-5 rounded-lg border border-dashed border-surface-200 bg-surface-50 px-3 py-2.5">
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-surface-500">
+          Decodification number
+        </span>
+        <p className="mt-0.5 text-xs text-surface-500">
+          This datasheet has no coded option groups, so {group.name} builds no decodification
+          number — its codes carry the {head} prefix alone.
+        </p>
+      </div>
+    );
+
   return (
     <div className="rounded-lg border border-surface-200">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-surface-100 bg-surface-50 px-3 py-2">
@@ -791,10 +809,10 @@ function ModelNoPattern({
             <span key={row.id} className="flex items-center gap-1">
               <span className="font-mono text-surface-300">-</span>
               <span
-                title={`${row.options.length} options${row.contact ? ` · ${row.contact === 'wetted' ? 'wetted' : 'non-wetted'}` : ''}`}
+                title={`${row.options.length} options${row.processContact ? ` · ${row.processContact === 'process_contact' ? 'in contact with the medium' : 'no medium contact'}` : ''}`}
                 className={classNames(
                   'rounded border px-1.5 py-1 text-[11px]',
-                  row.contact === 'wetted'
+                  row.processContact === 'process_contact'
                     ? 'border-blue-200 bg-blue-50 text-blue-800'
                     : 'border-surface-200 bg-white text-surface-600'
                 )}

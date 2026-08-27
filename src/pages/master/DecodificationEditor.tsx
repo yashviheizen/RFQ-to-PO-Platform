@@ -14,6 +14,7 @@ import type {
   ComponentOption,
   DecodificationMaster,
   MaterialTrait,
+  PriceAdjust,
   SpecBlock,
   SpecOption,
   SpecRow,
@@ -76,8 +77,10 @@ const KIND_TONE: Record<SpecRow['kind'], string> = {
  * everything left, which is what made the sheet impossible to scan.
  */
 const ROW_GRID = 'grid grid-cols-[92px_minmax(0,1fr)_136px_minmax(0,1fr)_176px_100px] items-center gap-1.5';
-const SELECT_OPT_GRID = 'grid grid-cols-[84px_minmax(0,1fr)_112px_76px_76px_30px] items-center gap-1.5';
-const COMPONENT_OPT_GRID = 'grid grid-cols-[84px_minmax(0,1fr)_56px_72px_112px_76px_30px] items-center gap-1.5';
+const SELECT_OPT_GRID =
+  'grid grid-cols-[84px_minmax(0,1fr)_112px_98px_76px_76px_30px] items-center gap-1.5';
+const COMPONENT_OPT_GRID =
+  'grid grid-cols-[84px_minmax(0,1fr)_56px_72px_112px_98px_76px_30px] items-center gap-1.5';
 
 /** Two mutually exclusive values read better as a segment than a dropdown. */
 function Segmented<T extends string>({
@@ -148,6 +151,67 @@ function FlagChip({
   );
 }
 
+/**
+ * What this option adds to the unit price when a line takes it over the item
+ * code's own build. Percent for anything that scales with the item — a
+ * material upgrade costs more on a bigger body — and a flat amount for
+ * anything that does not, like a junction box or a test certificate.
+ *
+ * Blank is the normal state: none of the 1,189 imported options carries a
+ * price, and an option with no adjustment is simply free to choose.
+ */
+function PriceAdjustField({
+  value,
+  standard,
+  onChange,
+}: {
+  value?: PriceAdjust;
+  /** Supplied as standard, so it is inside the list price and never charged. */
+  standard: boolean;
+  onChange: (next: PriceAdjust | undefined) => void;
+}) {
+  const mode = value?.mode ?? 'percent';
+  if (standard)
+    return (
+      <span
+        title="Supplied as standard — already inside the item's list price"
+        className="h-7 truncate rounded-md border border-dashed border-surface-200 px-1.5 text-[11px] leading-7 text-surface-300"
+      >
+        in base
+      </span>
+    );
+  return (
+    <div className="flex h-7 items-center gap-0.5">
+      <button
+        type="button"
+        title={
+          mode === 'percent'
+            ? 'Percent of the base price. Click for a flat amount.'
+            : 'Flat amount. Click for a percent of the base price.'
+        }
+        onClick={() => onChange({ ...(value ?? { value: 0 }), mode: mode === 'percent' ? 'amount' : 'percent' })}
+        className="h-7 w-6 flex-none rounded-md border border-surface-200 bg-white text-[11px] font-semibold text-surface-500 hover:border-brand-300 hover:text-brand-700"
+      >
+        {mode === 'percent' ? '%' : '₹'}
+      </button>
+      <input
+        type="number"
+        placeholder="—"
+        title="Added to the unit price when a line takes this over the standard option"
+        value={value?.value ?? ''}
+        onChange={(e) => {
+          const raw = e.target.value.trim();
+          onChange(raw === '' ? undefined : { mode, value: Number(raw), note: value?.note });
+        }}
+        className={classNames(
+          'input h-7 min-w-0 flex-1 text-right font-mono text-[11px]',
+          value && 'border-emerald-300 bg-emerald-50/60 text-emerald-800'
+        )}
+      />
+    </div>
+  );
+}
+
 const ALL_TRAITS: MaterialTrait[] = [
   'corrosion_prone',
   'chloride_sensitive',
@@ -167,7 +231,8 @@ const TRAIT_TONE: Record<MaterialTrait, string> = {
 };
 
 /**
- * How this material behaves in service. Only consulted on wetted groups, where
+ * How this material behaves in service. Only consulted on process-contact
+ * groups, where
  * it drives the warning a quotation user sees before the quote goes out.
  */
 /**
@@ -275,7 +340,7 @@ export function groupIntoSections(rows: SpecRow[]): Section[] {
   return out;
 }
 
-function rowMatches(row: SpecRow, q: string): boolean {
+export function rowMatches(row: SpecRow, q: string): boolean {
   if (row.label.toLowerCase().includes(q)) return true;
   if (row.kind === 'select' || row.kind === 'components')
     return row.options.some(
@@ -326,13 +391,30 @@ export function DecodificationEditor({
   const query = search.trim().toLowerCase();
 
   const stats = useMemo(() => {
-    if (!draft) return { rows: 0, options: 0, positions: 0, ambiguous: [] as string[] };
+    if (!draft)
+      return {
+        rows: 0,
+        options: 0,
+        positions: 0,
+        ambiguous: [] as string[],
+        priced: 0,
+        pricedDefaults: [] as string[],
+      };
     const all = draft.blocks.flatMap((b) => b.rows);
     const ambiguous: string[] = [];
+    // Authored before the charge and the standard build were made exclusive.
+    // The editor cannot produce this any more; imported data still can.
+    const pricedDefaults: string[] = [];
     let options = 0;
+    let priced = 0;
     for (const r of all) {
       if (r.kind !== 'select' && r.kind !== 'components') continue;
       options += r.options.length;
+      for (const o of r.options) {
+        if (!o.priceAdjust) continue;
+        priced += 1;
+        if (o.isDefault) pricedDefaults.push(`${r.label} — ${o.label || o.code}`);
+      }
       if (r.kind === 'select' && r.options.filter((o) => o.isDefault).length > 1)
         ambiguous.push(r.label);
     }
@@ -341,6 +423,8 @@ export function DecodificationEditor({
       options,
       positions: all.filter((r) => r.kind === 'select' && r.codePosition !== undefined).length,
       ambiguous,
+      priced,
+      pricedDefaults,
     };
   }, [draft]);
 
@@ -412,6 +496,10 @@ export function DecodificationEditor({
       const r = rowOf(d, blockId, rowId);
       if (r.kind !== 'select' && r.kind !== 'components') return;
       Object.assign(r.options[idx], patch);
+      // What the item ships as is inside its list price already, so a standard
+      // option cannot also carry a charge. Clearing it here means the two can
+      // never be set at once rather than being caught later by a warning.
+      if (patch.isDefault) r.options[idx].priceAdjust = undefined;
       // A select holds at most one default; components are independent, since a
       // meter can ship with both a flange set and a gasket set as standard.
       if (patch.isDefault && r.kind === 'select')
@@ -469,7 +557,7 @@ export function DecodificationEditor({
       open={open}
       onClose={onClose}
       title={`Edit — ${draft.name}`}
-      subtitle={`v${draft.version} · ${stats.rows} rows · ${stats.options} options · ${stats.positions} in the model number`}
+      subtitle={`v${draft.version} · ${stats.rows} rows · ${stats.options} options · ${stats.positions} in the model number · ${stats.priced} priced`}
       size="xl"
       fitViewport
       footer={
@@ -533,6 +621,19 @@ export function DecodificationEditor({
               {stats.ambiguous.length > 4 ? '…' : ''}. The sheet states these conditionally
               (&ldquo;default in PTFE lining&rdquo;), so a line takes the first one. Pick one
               here, or express the condition as a rule.
+            </div>
+          </div>
+        )}
+
+        {stats.pricedDefaults.length > 0 && (
+          <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <div className="text-xs text-amber-900">
+              <b>{stats.pricedDefaults.length} standard option(s)</b> carry a price
+              adjustment: {stats.pricedDefaults.slice(0, 3).join(', ')}
+              {stats.pricedDefaults.length > 3 ? '…' : ''}. What the item ships as is
+              already inside its list price, so these are never charged. Clear the
+              adjustment, or make the option non-standard if it is genuinely an extra.
             </div>
           </div>
         )}
@@ -846,11 +947,16 @@ function RowEditor({
               }
             />
             <FlagChip
-              on={row.contact === 'wetted'}
-              label={row.contact === 'wetted' ? 'Wetted' : 'Non-wetted'}
-              title="Does the part this group describes touch the process medium? Only wetted materials are checked against the service."
+              on={row.processContact === 'process_contact'}
+              label={row.processContact === 'process_contact' ? 'In contact' : 'No contact'}
+              title="Does the part this group describes touch the process medium? Only materials in contact with it are checked against the service. The trade calls these the wetted parts."
               onToggle={() =>
-                onPatchRow({ contact: row.contact === 'wetted' ? 'non_wetted' : 'wetted' })
+                onPatchRow({
+                  processContact:
+                    row.processContact === 'process_contact'
+                      ? 'non_process_contact'
+                      : 'process_contact',
+                })
               }
             />
           </div>
@@ -905,6 +1011,12 @@ function RowEditor({
                 onChange={(traits) => onPatchOption(i, { traits: traits.length ? traits : undefined })}
               />
 
+              <PriceAdjustField
+                value={o.priceAdjust}
+                standard={o.isDefault}
+                onChange={(priceAdjust) => onPatchOption(i, { priceAdjust })}
+              />
+
               {row.kind === 'select' && (
                 <FlagChip
                   on={(o as SpecOption).requiresText ?? false}
@@ -952,7 +1064,14 @@ function RowEditor({
               {row.kind === 'components' ? 'Add component' : 'Add option'}
             </Button>
             {row.kind === 'select' && row.options.length > 0 && defaults === 0 && (
-              <span className="text-[11px] text-surface-400">No default. Opens unset.</span>
+              <span className="text-[11px] text-surface-400">
+                No default. Opens unset, and every pick is charged on its own.
+              </span>
+            )}
+            {hasOptions && row.options.length > 0 && (
+              <span className="text-[11px] text-surface-400">
+                {row.options.filter((o) => o.priceAdjust).length} of {row.options.length} priced
+              </span>
             )}
             {row.kind === 'select' && defaults > 1 && (
               <span className="text-[11px] text-amber-700">

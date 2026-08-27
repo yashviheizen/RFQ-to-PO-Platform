@@ -3,6 +3,7 @@ import type {
   ComponentOption,
   DecodificationMaster,
   ItemGroup,
+  ProcessContact,
   SpecBlock,
   SpecOption,
   SpecRow,
@@ -50,8 +51,8 @@ const KIND_OPTIONS = [
 ];
 
 const CONTACT_OPTIONS = [
-  { value: 'wetted', label: 'Wetted' },
-  { value: 'non_wetted', label: 'Non-wetted' },
+  { value: 'process_contact', label: 'Process contact' },
+  { value: 'non_process_contact', label: 'Non-process contact' },
 ];
 
 const YES_NO = [
@@ -76,7 +77,7 @@ interface Resolved {
   label: string;
   key: string;
   codePosition: number | null;
-  contact: 'wetted' | 'non_wetted' | null;
+  processContact: ProcessContact | null;
   optionCode: string;
   optionLabel: string;
   isDefault: boolean | null;
@@ -174,13 +175,13 @@ export function DecodificationBulkPaste({
         example: '3',
       },
       {
-        key: 'contact',
-        label: 'Contact',
+        key: 'processContact',
+        label: 'Process contact',
         width: '116px',
         hint: 'Whether the part touches the medium — drives suitability warnings.',
-        aliases: ['contact', 'wetted', 'wettedpart', 'contacttype'],
+        aliases: ['processcontact', 'contact', 'wetted', 'wettedpart', 'contacttype'],
         options: CONTACT_OPTIONS,
-        example: 'Wetted',
+        example: 'Process contact',
       },
       {
         key: 'optionCode',
@@ -277,10 +278,10 @@ export function DecodificationBulkPaste({
           cellWarnings.codePosition = 'Only an option group carries a code position — it is ignored here.';
       }
 
-      const contactText = (cells.contact ?? '').trim();
+      const contactText = (cells.processContact ?? '').trim();
       const contactMatch = contactText ? matchOption(contactText, CONTACT_OPTIONS) : null;
       if (contactText && !contactMatch)
-        cellErrors.contact = `"${contactText}" is neither wetted nor non-wetted.`;
+        cellErrors.processContact = `"${contactText}" is neither in process contact nor out of it.`;
 
       const defaultText = (cells.isDefault ?? '').trim();
       const isDefault = defaultText ? parseBoolCell(defaultText) : null;
@@ -307,7 +308,7 @@ export function DecodificationBulkPaste({
         label,
         key: (cells.rowKey ?? '').trim(),
         codePosition,
-        contact: (contactMatch as 'wetted' | 'non_wetted' | null) ?? null,
+        processContact: (contactMatch as ProcessContact | null) ?? null,
         optionCode,
         optionLabel: optionLabelText,
         isDefault,
@@ -442,7 +443,7 @@ export function DecodificationBulkPaste({
             (!!r.note && 'note' in existingRow && existingRow.note !== r.note) ||
             (existingRow.kind === 'select' &&
               ((r.codePosition !== null && existingRow.codePosition !== r.codePosition) ||
-                (r.contact !== null && existingRow.contact !== r.contact)));
+                (r.processContact !== null && existingRow.processContact !== r.processContact)));
           return rowChanged
             ? { action: 'update', errors, warnings, note: `Updates "${r.label}".` }
             : { action: 'skip', errors, warnings, note: `"${r.label}" already reads exactly this.` };
@@ -469,7 +470,7 @@ export function DecodificationBulkPaste({
         const optChanged =
           opt.label !== r.optionLabel ||
           (r.isDefault !== null && opt.isDefault !== r.isDefault) ||
-          (r.priceDelta !== null && opt.priceDelta !== r.priceDelta) ||
+          (r.priceDelta !== null && opt.priceAdjust?.value !== r.priceDelta) ||
           (!!r.note && opt.note !== r.note);
         return optChanged
           ? { action: 'update', errors, warnings, note: `Updates ${r.optionCode} on "${r.label}".` }
@@ -616,7 +617,7 @@ function mergeRow(master: DecodificationMaster, r: Resolved): void {
     if (r.note) target.note = r.note;
     if (target.kind === 'select') {
       if (r.codePosition !== null) target.codePosition = r.codePosition;
-      if (r.contact) target.contact = r.contact;
+      if (r.processContact) target.processContact = r.processContact;
     }
   }
 
@@ -629,7 +630,7 @@ function mergeRow(master: DecodificationMaster, r: Resolved): void {
   if (hit) {
     hit.label = r.optionLabel;
     if (r.isDefault !== null) hit.isDefault = r.isDefault;
-    if (r.priceDelta !== null) hit.priceDelta = r.priceDelta;
+    if (r.priceDelta !== null) hit.priceAdjust = { mode: 'amount', value: r.priceDelta };
     if (r.note) hit.note = r.note;
   } else if (target.kind === 'select') {
     const opt: SpecOption = {
@@ -637,7 +638,7 @@ function mergeRow(master: DecodificationMaster, r: Resolved): void {
       label: r.optionLabel,
       isDefault: wantsDefault,
     };
-    if (r.priceDelta !== null) opt.priceDelta = r.priceDelta;
+    if (r.priceDelta !== null) opt.priceAdjust = { mode: 'amount', value: r.priceDelta };
     if (r.note) opt.note = r.note;
     target.options.push(opt);
   } else {
@@ -646,7 +647,7 @@ function mergeRow(master: DecodificationMaster, r: Resolved): void {
       label: r.optionLabel,
       isDefault: wantsDefault,
     };
-    if (r.priceDelta !== null) opt.priceDelta = r.priceDelta;
+    if (r.priceDelta !== null) opt.priceAdjust = { mode: 'amount', value: r.priceDelta };
     if (r.note) opt.note = r.note;
     target.options.push(opt);
   }
@@ -686,7 +687,7 @@ function newRow(r: Resolved): SpecRow {
     key,
     label: r.label,
     codePosition: r.codePosition ?? undefined,
-    contact: r.contact ?? undefined,
+    processContact: r.processContact ?? undefined,
     options: [],
     note: r.note || undefined,
   };
