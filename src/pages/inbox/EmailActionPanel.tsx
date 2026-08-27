@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FileText,
@@ -7,6 +8,8 @@ import {
   Reply,
   UserCog,
   AlertTriangle,
+  ChevronDown,
+  MoreHorizontal,
 } from 'lucide-react';
 import type { InboxEmail } from '@/types';
 import type { RequirementExtraction } from '@/lib/requirementExtraction';
@@ -52,6 +55,7 @@ export function EmailActionPanel({
 }) {
   const { updateEmail, canInbox, addToast, users } = useApp();
   const navigate = useNavigate();
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const canReassign = canInbox('reassign');
 
@@ -91,11 +95,44 @@ export function EmailActionPanel({
 
   const classified = email.classification !== 'unclassified';
   const composeLabel = email.classification === 'inquiry' ? 'Send Acknowledgement' : 'Reply to Sender';
+  const compactSecondary = email.classification === 'inquiry';
+  const progress = extraction
+    ? `${extraction.confirmed} of ${extraction.items.length} items confirmed`
+    : null;
+
+  const secondaryControls = (
+    <>
+      {onCompose && (
+        <Button
+          variant={actions.length ? 'secondary' : 'primary'}
+          size="sm"
+          className="w-full justify-start"
+          leftIcon={<Reply className="h-4 w-4" />}
+          onClick={onCompose}
+        >
+          {composeLabel}
+        </Button>
+      )}
+      {canReassign && (
+        <div className="pt-1.5">
+          <label className="mb-1 flex items-center gap-1.5 text-[11px] font-medium text-surface-500"><UserCog className="h-3.5 w-3.5" /> Reassign owner</label>
+          <SelectField
+            className="w-full py-1.5 text-[13px]"
+            value={users.find((u) => u.fullName === email.owner)?.id ?? ''}
+            onChange={(e) => reassign(e.target.value)}
+            options={users.filter((u) => u.active).map((u) => ({ value: u.id, label: `${u.fullName} · ${officeName(u.officeId)}` }))}
+            placeholder="Select owner…"
+          />
+        </div>
+      )}
+    </>
+  );
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex-none border-b border-surface-100 px-3.5 py-2">
-        <h2 className="text-[14px] font-semibold text-surface-800">Business Action</h2>
+      <div className="flex flex-none items-center justify-between gap-3 border-b border-surface-100 px-3.5 py-2">
+        <h2 className="text-[14px] font-semibold text-surface-800">Next Action</h2>
+        {progress && <span className="text-[11px] font-medium text-surface-500">{progress}</span>}
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3.5 py-2.5">
@@ -109,7 +146,7 @@ export function EmailActionPanel({
             {actions.map((a) => (
               <Button
                 key={a.label}
-                variant={a.primary ? 'primary' : 'secondary'}
+                variant={a.primary && !extractionLocked ? 'primary' : 'secondary'}
                 size="sm"
                 className="w-full justify-start"
                 leftIcon={a.icon}
@@ -127,32 +164,23 @@ export function EmailActionPanel({
               </p>
             )}
 
-            {/* Replying is always available — it is a courtesy, not a workflow step. */}
-            {onCompose && (
-              <Button
-                variant={actions.length ? 'secondary' : 'primary'}
-                size="sm"
-                className="w-full justify-start"
-                leftIcon={<Reply className="h-4 w-4" />}
-                onClick={onCompose}
-              >
-                {composeLabel}
-              </Button>
-            )}
+            {!compactSecondary && secondaryControls}
           </div>
         )}
 
-        {/* Reassign */}
-        {canReassign && (
-          <div className="mt-3">
-            <label className="mb-1 flex items-center gap-1.5 text-[11px] font-medium text-surface-500"><UserCog className="h-3.5 w-3.5" /> Reassign owner</label>
-            <SelectField
-              className="w-full py-1.5 text-[13px]"
-              value={users.find((u) => u.fullName === email.owner)?.id ?? ''}
-              onChange={(e) => reassign(e.target.value)}
-              options={users.filter((u) => u.active).map((u) => ({ value: u.id, label: `${u.fullName} · ${officeName(u.officeId)}` }))}
-              placeholder="Select owner…"
-            />
+        {classified && compactSecondary && (onCompose || canReassign) && (
+          <div className="mt-2 border-t border-surface-100 pt-2">
+            <button
+              type="button"
+              onClick={() => setMoreOpen((open) => !open)}
+              aria-expanded={moreOpen}
+              className="flex w-full items-center gap-1.5 rounded-lg px-1 py-1 text-left text-[12px] font-medium text-surface-600 transition-colors hover:bg-surface-50 hover:text-surface-800"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+              <span className="flex-1">More actions</span>
+              <ChevronDown className={`h-4 w-4 transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
+            </button>
+            {moreOpen && <div className="mt-1.5 space-y-1.5">{secondaryControls}</div>}
           </div>
         )}
       </div>

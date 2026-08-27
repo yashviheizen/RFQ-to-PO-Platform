@@ -13,18 +13,18 @@ import type { Inquiry } from '@/lib/inquiry';
  */
 export function InquiryHeader({ inquiry }: { inquiry: Inquiry }) {
   return (
-    <div className="flex flex-none flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-brand-100 bg-brand-50/50 px-3 py-2">
+    <div className="flex flex-none flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-surface-200 bg-surface-50/70 px-3 py-2">
       <Layers className="h-4 w-4 flex-none text-brand-600" />
       <span className="text-[13px] font-semibold text-surface-900">{inquiry.number}</span>
-      <span className="chip !border-brand-200 !bg-white !py-0 !text-[11px] !text-brand-700">
+      <span className="chip !border-surface-200 !bg-white !py-0 !text-[11px] !text-surface-700">
         {inquiry.quotationNumber}
       </span>
       <span className="max-w-[220px] truncate text-[12px] text-surface-700">{inquiry.customerName}</span>
-      <span className="text-[12px] text-surface-500">
-        Owner: <span className="font-medium text-surface-700">{inquiry.owner}</span>
+      <span className="ml-auto text-[11px] text-surface-500">
+        Owner <span className="font-medium text-surface-700">{inquiry.owner}</span>
       </span>
-      <span className="text-[12px] text-surface-500">
-        Office: <span className="font-medium text-surface-700">{officeName(inquiry.officeId)}</span>
+      <span className="text-[11px] text-surface-500">
+        Office <span className="font-medium text-surface-700">{officeName(inquiry.officeId)}</span>
       </span>
     </div>
   );

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, CheckCircle2, ChevronRight, Columns2, Columns3, ListChecks, OctagonAlert, Package, PackageSearch, Tag, TriangleAlert } from 'lucide-react';
+import { ArrowRight, AlertTriangle, CheckCircle2, ChevronRight, Columns2, Columns3, ListChecks, OctagonAlert, Package, PackageSearch, Tag, TriangleAlert } from 'lucide-react';
 import type { InboxEmail } from '@/types';
 import type { RequirementItem, RequirementStatus } from '@/lib/requirementExtraction';
 import { requirementExtraction } from '@/lib/requirementExtraction';
@@ -55,6 +55,8 @@ const STATUS_ORDER: Record<RequirementStatus, number> = {
   confirmed: 2,
 };
 
+type ReviewFilter = 'all' | 'needs_review' | 'confirmed' | 'missing';
+
 const SCORE_META = {
   good: {
     label: 'Extraction reads reliably',
@@ -97,6 +99,7 @@ export function RequirementExtractionPanel({ email }: { email: InboxEmail }) {
   // from the matrix. When it was opened from the matrix the matrix stays
   // mounted underneath, so Back hands the review straight back to it.
   const [compareOpen, setCompareOpen] = useState(false);
+  const [filter, setFilter] = useState<ReviewFilter>('all');
 
   const extraction = requirementExtraction(email, quotations, salesOrders, catalog);
   // Looked up rather than held: the open line is re-derived on every render, so
@@ -127,6 +130,22 @@ export function RequirementExtractionPanel({ email }: { email: InboxEmail }) {
     extraction.state === 'good' && extraction.needsReview > 0
       ? `${meta.label} — ${extraction.needsReview} ${extraction.needsReview === 1 ? 'line still needs' : 'lines still need'} review`
       : meta.label;
+  const orderedItems = [...extraction.items].sort(
+    (a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.lineNo - b.lineNo
+  );
+  const filteredItems = orderedItems.filter((item) => {
+    if (filter === 'needs_review') return item.status === 'needs_review' || item.status === 'error';
+    if (filter === 'confirmed') return item.status === 'confirmed';
+    if (filter === 'missing') return item.missingFields.length > 0;
+    return true;
+  });
+  const nextReviewItem = orderedItems.find((item) => item.status !== 'confirmed') ?? null;
+  const filters: { key: ReviewFilter; label: string; count: number }[] = [
+    { key: 'all', label: 'All', count: extraction.items.length },
+    { key: 'needs_review', label: 'Needs Review', count: extraction.needsReview + extraction.errors },
+    { key: 'confirmed', label: 'Confirmed', count: extraction.confirmed },
+    { key: 'missing', label: 'Missing Fields', count: extraction.items.filter((item) => item.missingFields.length > 0).length },
+  ];
 
   return (
     <div className="flex h-full flex-col">
@@ -205,6 +224,37 @@ export function RequirementExtractionPanel({ email }: { email: InboxEmail }) {
             )}
           </p>
         </div>
+
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 border-b border-surface-100 pb-2">
+          {filters.map((option) => (
+            <button
+              key={option.key}
+              type="button"
+              onClick={() => setFilter(option.key)}
+              aria-pressed={filter === option.key}
+              className={classNames(
+                'inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-medium transition-colors',
+                filter === option.key
+                  ? 'border-surface-700 bg-surface-800 text-white'
+                  : 'border-surface-200 bg-white text-surface-600 hover:border-surface-300 hover:bg-surface-50'
+              )}
+            >
+              {option.label}
+              <span className={classNames('tabular-nums', filter === option.key ? 'text-white/75' : 'text-surface-400')}>
+                {option.count}
+              </span>
+            </button>
+          ))}
+          {nextReviewItem && (
+            <button
+              type="button"
+              onClick={() => setActiveId(nextReviewItem.id)}
+              className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-50"
+            >
+              Review next <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Line items — compact cards, scrolled independently of the header.
@@ -213,9 +263,7 @@ export function RequirementExtractionPanel({ email }: { email: InboxEmail }) {
           below it rather than as spacing between the gaps. */}
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2.5">
         <div className="space-y-1.5">
-          {[...extraction.items]
-            .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.lineNo - b.lineNo)
-            .map((item) => (
+          {filteredItems.map((item) => (
               <RequirementCard
                 key={item.id}
                 item={item}
@@ -223,6 +271,11 @@ export function RequirementExtractionPanel({ email }: { email: InboxEmail }) {
                 onOpen={() => setActiveId(item.id)}
               />
             ))}
+          {filteredItems.length === 0 && (
+            <div className="rounded-lg border border-dashed border-surface-200 px-3 py-6 text-center text-[12px] text-surface-500">
+              No line items in this view.
+            </div>
+          )}
         </div>
       </div>
 

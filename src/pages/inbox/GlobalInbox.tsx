@@ -41,7 +41,7 @@ type Tab = 'all' | 'needs_review' | 'drafts';
 
 // Width of the collapsed Company Emails rail — just wide enough for the
 // "Show Company Emails" button, its count and the upright label.
-const RAIL_WIDTH = 40;
+const RAIL_WIDTH = 52;
 
 export default function GlobalInbox() {
   const { emails, updateEmail, quotations, salesOrders, parties, addQuotation, addSalesOrder, addToast, currentUser, sidebarCollapsed, setSidebarCollapsed } = useApp();
@@ -572,8 +572,8 @@ export default function GlobalInbox() {
     ? undefined
     : panels === 3
     ? listCollapsed
-      ? `${RAIL_WIDTH}px minmax(0, 52fr) minmax(0, 48fr)`
-      : 'minmax(210px, 21fr) minmax(0, 41fr) minmax(0, 38fr)'
+      ? `${RAIL_WIDTH}px minmax(0, 51fr) minmax(0, 49fr)`
+      : 'minmax(250px, 22fr) minmax(0, 41fr) minmax(0, 37fr)'
     : panels === 2
     ? 'minmax(320px, 1fr) minmax(300px, 380px)'
     : undefined;
@@ -596,7 +596,7 @@ export default function GlobalInbox() {
       <div className="px-4 py-4 sm:px-6">
         <PageHeader
           title="Global Inbox"
-          description="AI classifies, extracts and drafts. Every outgoing email is human-reviewed and approved before sending."
+          description={selected ? undefined : 'AI classifies, extracts and drafts. Every outgoing email is human-reviewed and approved before sending.'}
           crumbs={[{ label: 'Global Inbox' }]}
         />
         <NoOfficeAssigned />
@@ -710,15 +710,13 @@ export default function GlobalInbox() {
               title={`Show Company Emails (${filtered.length})${customer ? ` — ${customer.companyName}` : ''}`}
               aria-label={`Show Company Emails (${filtered.length})`}
               aria-expanded={false}
-              className="flex min-h-0 flex-col items-center gap-1 rounded-lg px-1 py-1.5 text-surface-500 transition-colors hover:bg-surface-200/70 hover:text-brand-700"
+              className="flex flex-col items-center gap-1 rounded-lg px-1 py-1.5 text-surface-500 transition-colors hover:bg-surface-200/70 hover:text-brand-700"
             >
               <PanelLeftOpen className="h-4 w-4 flex-none" />
               <span className="flex-none rounded-full bg-surface-200 px-1.5 text-[10px] font-semibold leading-4 text-surface-700">
                 {filtered.length}
               </span>
-              <span className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-wide [writing-mode:vertical-rl]">
-                Company Emails
-              </span>
+              <span className="text-[9px] font-semibold uppercase tracking-wide">Mails</span>
             </button>
             <button
               onClick={exitToInbox}
@@ -745,6 +743,14 @@ export default function GlobalInbox() {
             >
               {/* Contextual mode names the company the list belongs to and
                   counts ITS emails — never the global total. */}
+              <button
+                onClick={exitToInbox}
+                title="Back to All Emails — the full Global Inbox"
+                aria-label="Back to All Emails"
+                className="flex flex-none items-center gap-1 rounded-lg p-1.5 text-surface-500 transition-colors hover:bg-surface-100 hover:text-brand-700"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+              </button>
               <span
                 className={classNames(
                   'min-w-0 truncate pl-2 text-[11px] font-semibold uppercase tracking-wide',
@@ -766,22 +772,6 @@ export default function GlobalInbox() {
                 <PanelLeftClose className="h-4 w-4" /> Hide
               </button>
             </div>
-            {/* The way back to the direct Global Inbox: it closes the
-                conversation and its workspace and widens the list back to every
-                company, so opening an email is never a one-way door. */}
-            {selected && (
-              <div className="flex-none border-b border-brand-100 bg-brand-50/60">
-                <button
-                  onClick={exitToInbox}
-                  title="Back to All Emails — the full Global Inbox"
-                  aria-label="Back to All Emails"
-                  className="flex w-full items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-brand-700 transition-colors hover:bg-brand-100/60"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5 flex-none" />
-                  <span className="truncate">Back to All Emails</span>
-                </button>
-              </div>
-            )}
             <div className="min-h-0 flex-1 overflow-y-auto">
               <EmailList emails={filtered} selectedId={selectedId} onSelect={onSelect} inquiryIds={inquiryEmailIds} />
             </div>
@@ -917,7 +907,7 @@ export default function GlobalInbox() {
                     <div className="min-h-0 flex-1">
                       <RequirementExtractionPanel email={selected} />
                     </div>
-                    <div className="max-h-[45%] flex-none overflow-y-auto border-t border-surface-200">
+                    <div className="flex-none border-t border-surface-200 bg-white">
                       <EmailActionPanel
                         email={selected}
                         extraction={inquiryExtraction}

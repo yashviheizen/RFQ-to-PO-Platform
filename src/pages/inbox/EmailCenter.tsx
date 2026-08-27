@@ -176,17 +176,21 @@ export function EmailCenter({
             {/* Related details stay inside this message's bubble. */}
             <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-lg border border-surface-200 bg-surface-50/60 px-3 py-2">
               <span className="text-[11px] font-semibold uppercase tracking-wide text-surface-400">Related</span>
-              <span className="inline-flex items-center gap-1 text-[12px] text-surface-600">
-                <Building2 className="h-3 w-3 text-surface-400" /> {officeName(email.officeId)}
-              </span>
-              <span className="text-surface-300">·</span>
-              <span className="inline-flex items-center gap-1 text-[12px] text-surface-600">
-                <UserRound className="h-3 w-3 text-surface-400" /> {email.owner}
-              </span>
-              {email.customerName && (
+              {!email.inquiryNo && (
                 <>
+                  <span className="inline-flex items-center gap-1 text-[12px] text-surface-600">
+                    <Building2 className="h-3 w-3 text-surface-400" /> {officeName(email.officeId)}
+                  </span>
                   <span className="text-surface-300">·</span>
-                  <span className="text-[12px] font-medium text-surface-700">{email.customerName}{email.customerCode ? ` · ${email.customerCode}` : ''}</span>
+                  <span className="inline-flex items-center gap-1 text-[12px] text-surface-600">
+                    <UserRound className="h-3 w-3 text-surface-400" /> {email.owner}
+                  </span>
+                  {email.customerName && (
+                    <>
+                      <span className="text-surface-300">·</span>
+                      <span className="text-[12px] font-medium text-surface-700">{email.customerName}{email.customerCode ? ` · ${email.customerCode}` : ''}</span>
+                    </>
+                  )}
                 </>
               )}
               {email.inquiryNo && <span className="chip !py-0 !text-[11px] !text-amber-700 !bg-amber-50 !border-amber-200">Inquiry: {email.inquiryNo}</span>}
@@ -263,7 +267,7 @@ function MessageBubble({
         className={classNames(
           'w-full rounded-xl border px-3.5 py-2.5 shadow-sm',
           received ? 'border-surface-200 bg-white' : 'border-brand-200 bg-brand-50/80',
-          highlight && 'border-brand-300 ring-2 ring-brand-400/40'
+          highlight && 'border-surface-300 ring-1 ring-surface-200'
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
