@@ -190,7 +190,7 @@ export function Sidebar({
             if (c.adminOnly && !isAdministrator) return false;
             const section = CHILD_SECTION[c.to];
             if (!section) return true;
-            return !!currentUser.featurePermissions?.[section]?.view;
+            return !!currentUser.featurePermissions?.[section]?.[c.action ?? 'view'];
           });
           if (children.length === 0) return null;
 

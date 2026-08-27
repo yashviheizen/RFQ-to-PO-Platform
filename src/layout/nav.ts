@@ -18,6 +18,8 @@ import {
 export interface NavChild {
   label: string;
   to: string;
+  /** Permission action required on the mapped section; defaults to View. */
+  action?: 'view' | 'create';
   /**
    * Sub-heading this entry sits under. Master carries several screens, which
    * reads as an undifferentiated list; the heading separates the product spine
@@ -86,6 +88,7 @@ export const NAV: NavItem[] = [
     icon: FileText,
     module: 'quotations',
     children: [
+      { label: 'Create Quotation Manually', to: '/quotations/create', action: 'create' },
       { label: 'Quotes Pending to be Sent', to: '/quotations/pending' },
       { label: 'Quotes Needing Revision', to: '/quotations/revisions' },
       { label: 'List of Quotations', to: '/quotations' },
@@ -155,6 +158,7 @@ export const CHILD_SECTION: Record<string, string> = {
   '/master/hsn': 'hsn_master',
   '/master/terms': 'tc_master',
   '/quotations/pending': 'quotes_pending',
+  '/quotations/create': 'quotes_pending',
   '/quotations/revisions': 'quotes_revision',
   '/quotations': 'quotes_list',
   '/sales-orders/verification': 'po_verification',
