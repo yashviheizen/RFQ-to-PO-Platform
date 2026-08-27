@@ -35,6 +35,7 @@ function seqOf(id: string): number {
 
 /** Complete inquiry identifier for a quotation, e.g. INQ/MUM/25-26/00007. */
 export function inquiryNumberFor(q: Quotation): string {
+  if (q.inquiryNo) return q.inquiryNo;
   const prefix = OFFICE_PREFIX[q.officeId] ?? 'INQ';
   return `INQ/${prefix}/25-26/${String(seqOf(q.id)).padStart(5, '0')}`;
 }

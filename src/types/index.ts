@@ -724,6 +724,12 @@ export interface ActivityEvent {
 export interface Quotation {
   id: string;
   number: string;
+  /** Source inquiry retained on the quotation, including manually-recorded verbal enquiries. */
+  inquiryId?: string;
+  sourceInquiryEmailId?: string;
+  inquiryNo?: string;
+  inquirySource?: 'email' | 'verbal';
+  inquirySummary?: string;
   partyId: string;
   customerName: string;
   customerCode: string;

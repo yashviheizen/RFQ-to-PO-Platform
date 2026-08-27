@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Download, X } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Download, Plus, X } from 'lucide-react';
 import { PageHeader } from '@/layout/PageHeader';
 import {
   Button,
@@ -34,6 +34,7 @@ const VIEW_LABELS: Record<string, string> = {
 
 export default function QuotationsList() {
   const { quotations, salesOrders, role, can, addToast } = useApp();
+  const navigate = useNavigate();
   const canEdit = can('quotations', 'edit');
   const inScope = useOfficeScope();
   const noOffice = useNoOfficeAssigned();
@@ -238,11 +239,18 @@ export default function QuotationsList() {
         description="Master view of all quotations. Every quotation is tagged to a sales office."
         crumbs={[{ label: 'Sales Quotations' }, { label: 'List of Quotations' }]}
         actions={
-          can('quotations', 'download') && (
-            <Button variant="secondary" leftIcon={<Download className="h-4 w-4" />} onClick={exportCSV}>
-              Download Filtered List ({filtered.length})
-            </Button>
-          )
+          <>
+            {can('quotations', 'create') && (
+              <Button variant="primary" leftIcon={<Plus className="h-4 w-4" />} onClick={() => navigate('/quotations/create')}>
+                Create Quotation
+              </Button>
+            )}
+            {can('quotations', 'download') && (
+              <Button variant="secondary" leftIcon={<Download className="h-4 w-4" />} onClick={exportCSV}>
+                Download Filtered List ({filtered.length})
+              </Button>
+            )}
+          </>
         }
       />
 

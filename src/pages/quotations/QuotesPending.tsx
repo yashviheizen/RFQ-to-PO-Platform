@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Inbox, AlertCircle } from 'lucide-react';
+import { Inbox, AlertCircle, UserRoundCog, Plus } from 'lucide-react';
 import { PageHeader } from '@/layout/PageHeader';
 import {
   Button,
   DataTable,
   SearchInput,
   FilterSelect,
+  Modal,
+  SelectField,
   Pagination,
   type Column,
 } from '@/components/ui';
@@ -37,9 +39,6 @@ const DUE_SOON_WINDOW = 4 * HOUR;
 // Minutes between NOW and each pending inquiry's Due Date, cycled by position.
 // Negative = already overdue; 0…240 = due within the next four hours; else upcoming.
 const DUE_OFFSET_MINUTES = [-180, -2880, 150, 780, -480, 210, -7200, 1290, -60, 600];
-// One inquiry in the queue is intentionally left Unassigned to exercise that state.
-const UNASSIGNED_AT = 3;
-
 type DueState = 'overdue' | 'due_soon' | 'upcoming';
 
 // One row = one inquiry whose quotation has not gone out yet. There is no
@@ -154,7 +153,21 @@ function officeEmail(officeId: string) {
 }
 
 export default function QuotesPending() {
-  const { quotations, salesOrders, parties, emails, can, addEmail } = useApp();
+  const {
+    quotations,
+    salesOrders,
+    parties,
+    emails,
+    offices,
+    users,
+    role,
+    currentUser,
+    can,
+    addEmail,
+    updateEmail,
+    updateQuotation,
+    addToast,
+  } = useApp();
   const inScope = useOfficeScope();
   const noOffice = useNoOfficeAssigned();
   const navigate = useNavigate();
@@ -165,6 +178,9 @@ export default function QuotesPending() {
   const [location, setLocation] = useState('');
   const [valueBucket, setValueBucket] = useState('');
   const [dueState, setDueState] = useState('');
+  const [assigning, setAssigning] = useState<PendingRow | null>(null);
+  const [assignmentOffice, setAssignmentOffice] = useState('');
+  const [assignmentOwner, setAssignmentOwner] = useState('');
 
   // The enquiry mail behind each inquiry — the mail "Open" lands on. Resolved
   // through inquiryIdOfEmail rather than by document number, because the RFQ of
@@ -209,7 +225,7 @@ export default function QuotesPending() {
         customerName: q.customerName,
         customerCode: q.customerCode,
         officeId: q.officeId,
-        owner: i === UNASSIGNED_AT ? '' : q.owner,
+        owner: q.owner,
         // An unpriced draft has no value yet — showing ₹0 would read as free.
         value: q.items.length ? q.value : null,
         queryCreatedAt: new Date(dueMs - DAY).toISOString(),
@@ -352,6 +368,48 @@ export default function QuotesPending() {
   };
 
   const canOpen = can('quotations', 'view');
+  const canAssign = can('quotations', 'edit');
+
+  const beginAssignment = (row: PendingRow) => {
+    setAssigning(row);
+    setAssignmentOffice(row.officeId);
+    setAssignmentOwner(row.owner);
+  };
+
+  const assignmentOwners = users
+    .filter((u) => u.active && u.officeId === assignmentOffice)
+    .map((u) => ({ value: u.fullName, label: `${u.fullName} — ${u.designation}` }));
+
+  const saveAssignment = () => {
+    if (!assigning || !assignmentOffice || !assignmentOwner) return;
+    const now = new Date().toISOString();
+    if (assigning.q) {
+      updateQuotation(assigning.q.id, {
+        officeId: assignmentOffice,
+        owner: assignmentOwner,
+        lastUpdated: now.slice(0, 10),
+        activity: [
+          ...assigning.q.activity,
+          {
+            id: `act-${assigning.q.id}-assign-${Date.now()}`,
+            date: now,
+            actor: currentUser.fullName,
+            action: 'Quotation reassigned',
+            detail: `${officeName(assignmentOffice)} → ${assignmentOwner}`,
+          },
+        ],
+      });
+    }
+    if (assigning.emailId) {
+      updateEmail(assigning.emailId, { officeId: assignmentOffice, owner: assignmentOwner });
+    }
+    addToast({
+      type: 'success',
+      title: 'Assignment updated',
+      message: `${assigning.inquiryNo} assigned to ${officeName(assignmentOffice)} → ${assignmentOwner}.`,
+    });
+    setAssigning(null);
+  };
 
   const columns: Column<PendingRow>[] = [
     {
@@ -448,11 +506,16 @@ export default function QuotesPending() {
     {
       key: 'action',
       header: 'Action',
-      width: '96px',
+      width: '184px',
       align: 'right',
       sticky: 'right',
       render: (r) => (
-        <div className="flex justify-end" onClick={(e) => e.stopPropagation()}>
+        <div className="flex justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+          {canAssign && (
+            <Button size="sm" variant="secondary" leftIcon={<UserRoundCog className="h-4 w-4" />} onClick={() => beginAssignment(r)}>
+              Assign
+            </Button>
+          )}
           <Button size="sm" variant="primary" leftIcon={<Inbox className="h-4 w-4" />} onClick={() => openInbox(r)} disabled={!canOpen}>
             Open
           </Button>
@@ -492,6 +555,13 @@ export default function QuotesPending() {
         title="Quotes Pending to be Sent"
         description="Every new inquiry lands here until its quotation is sent. Open one to review the extracted line items, generate the quote and send it."
         crumbs={[{ label: 'Sales Quotations' }, { label: 'Quotes Pending to be Sent' }]}
+        actions={
+          can('quotations', 'create') && (
+            <Button variant="primary" leftIcon={<Plus className="h-4 w-4" />} onClick={() => navigate('/quotations/create')}>
+              Create Quotation
+            </Button>
+          )
+        }
       />
 
       {overdueCount > 0 && (
@@ -562,7 +632,7 @@ export default function QuotesPending() {
           ) : (
             <ul className="divide-y divide-surface-100">
               {pageRows.map((r) => (
-                <MobileCard key={r.key} row={r} onOpen={() => openInbox(r)} canOpen={canOpen} />
+                <MobileCard key={r.key} row={r} onOpen={() => openInbox(r)} onAssign={() => beginAssignment(r)} canOpen={canOpen} canAssign={canAssign} />
               ))}
             </ul>
           )}
@@ -578,6 +648,42 @@ export default function QuotesPending() {
           />
         )}
       </div>
+
+      <Modal
+        open={!!assigning}
+        onClose={() => setAssigning(null)}
+        title="Assign Quotation"
+        subtitle={assigning ? `${assigning.inquiryNo} · office first, owner second` : undefined}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setAssigning(null)}>Cancel</Button>
+            <Button variant="primary" onClick={saveAssignment} disabled={!assignmentOffice || !assignmentOwner}>Save Assignment</Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <SelectField
+            label="Sales Office"
+            required
+            value={assignmentOffice}
+            onChange={(e) => { setAssignmentOffice(e.target.value); setAssignmentOwner(''); }}
+            options={offices
+              .filter((o) => o.active && (role === 'super_admin' || o.id === currentUser.officeId))
+              .map((o) => ({ value: o.id, label: `${o.name} (${o.code})` }))}
+            disabled={role !== 'super_admin'}
+          />
+          <SelectField
+            label="Owner"
+            required
+            value={assignmentOwner}
+            onChange={(e) => setAssignmentOwner(e.target.value)}
+            options={assignmentOwners}
+            placeholder={assignmentOffice ? 'Select employee…' : 'Select office first'}
+            disabled={!assignmentOffice}
+            hint="Only active employees assigned to the selected office are listed."
+          />
+        </div>
+      </Modal>
     </>
   );
 }
@@ -597,7 +703,7 @@ function DueCell({ row }: { row: PendingRow }) {
   );
 }
 
-function MobileCard({ row, onOpen, canOpen }: { row: PendingRow; onOpen: () => void; canOpen: boolean }) {
+function MobileCard({ row, onOpen, onAssign, canOpen, canAssign }: { row: PendingRow; onOpen: () => void; onAssign: () => void; canOpen: boolean; canAssign: boolean }) {
   const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
     <div className="flex items-baseline justify-between gap-3">
       <span className="flex-none text-[11px] font-medium uppercase tracking-wide text-surface-400">{label}</span>
@@ -637,9 +743,10 @@ function MobileCard({ row, onOpen, canOpen }: { row: PendingRow; onOpen: () => v
           </span>
         </Field>
       </div>
-      <Button size="sm" variant="primary" className="w-full" leftIcon={<Inbox className="h-4 w-4" />} onClick={onOpen} disabled={!canOpen}>
-        Open
-      </Button>
+      <div className="flex gap-2">
+        {canAssign && <Button size="sm" variant="secondary" className="flex-1" leftIcon={<UserRoundCog className="h-4 w-4" />} onClick={onAssign}>Assign</Button>}
+        <Button size="sm" variant="primary" className="flex-1" leftIcon={<Inbox className="h-4 w-4" />} onClick={onOpen} disabled={!canOpen}>Open</Button>
+      </div>
     </li>
   );
 }

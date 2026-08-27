@@ -20,6 +20,7 @@ import TermsMaster from '@/pages/master/TermsMaster';
 import QuotesPending from '@/pages/quotations/QuotesPending';
 import QuotesRevisions from '@/pages/quotations/QuotesRevisions';
 import QuotationsList from '@/pages/quotations/QuotationsList';
+import CreateQuotation from '@/pages/quotations/CreateQuotation';
 import Verification from '@/pages/sales-orders/Verification';
 import SalesOrdersList from '@/pages/sales-orders/SalesOrdersList';
 import SalesOrderRevisions from '@/pages/sales-orders/SalesOrderRevisions';
@@ -152,6 +153,14 @@ export default function App() {
           element={
             <RequirePermission module="quotations">
               <QuotationsList />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="/quotations/create"
+          element={
+            <RequirePermission module="quotations" action="create">
+              <CreateQuotation />
             </RequirePermission>
           }
         />

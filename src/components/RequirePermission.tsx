@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
-import type { ModuleKey } from '@/types';
+import type { ActionKey, ModuleKey } from '@/types';
 import { useApp } from '@/context/AppContext';
 import { MODULE_LABELS } from '@/lib/labels';
 import { canAccessAdministration } from '@/lib/administration';
@@ -9,13 +9,15 @@ import { Button } from '@/components/ui';
 
 export function RequirePermission({
   module,
+  action = 'view',
   children,
 }: {
   module: ModuleKey;
+  action?: ActionKey;
   children: ReactNode;
 }) {
   const { can, currentUser, roleNameOf } = useApp();
-  if (can(module, 'view')) return <>{children}</>;
+  if (can(module, action)) return <>{children}</>;
 
   return (
     <div className="flex min-h-[60vh] items-center justify-center">
@@ -27,7 +29,7 @@ export function RequirePermission({
         <p className="mt-2 text-sm text-surface-500">
           Your role{' '}
           {currentUser && <span className="font-medium text-surface-700">{roleNameOf(currentUser)}</span>}{' '}
-          does not have permission to view{' '}
+          does not have permission to {action === 'view' ? 'view' : action}{' '}
           <span className="font-medium text-surface-700">{MODULE_LABELS[module]}</span>. Ask an
           administrator to grant access in Employee Master.
         </p>

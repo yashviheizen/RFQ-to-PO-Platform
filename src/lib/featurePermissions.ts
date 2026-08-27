@@ -70,7 +70,7 @@ export const PERMISSION_GROUPS: GroupConfig[] = [
     key: 'quotations',
     label: 'Sales Quotations',
     sections: [
-      { key: 'quotes_pending', label: 'Quotes Pending to be Sent', actions: ['view', 'edit', 'download', 'send'] },
+      { key: 'quotes_pending', label: 'Quotes Pending to be Sent', actions: ['view', 'create', 'edit', 'download', 'send'] },
       { key: 'quotes_revision', label: 'Quotes Needing Revision', actions: ['view', 'edit', 'download', 'send'] },
       { key: 'quotes_list', label: 'List of Quotations', actions: ['view', 'edit', 'download'] },
     ],
@@ -198,7 +198,7 @@ export function templateOfficeHead(): FeaturePermissions {
   fill(fp, 'employee_master', ['view']);
   fill(fp, 'office_master', ['view', 'edit']);
   // Transactions for the assigned office.
-  fill(fp, 'quotes_pending', ['view', 'edit', 'download', 'send']);
+  fill(fp, 'quotes_pending', ['view', 'create', 'edit', 'download', 'send']);
   fill(fp, 'quotes_revision', ['view', 'edit', 'download', 'send']);
   fill(fp, 'quotes_list', ['view', 'edit', 'download']);
   fill(fp, 'po_verification', ['view', 'edit', 'send']);
@@ -217,7 +217,7 @@ export function templateOfficeStaff(): FeaturePermissions {
   fill(fp, 'dashboard', ['view']);
   fill(fp, 'global_inbox', ['view', 'edit']);
   ['item_group_master', 'item_master', 'decodification_master', 'product_limitations', 'party_master', 'hsn_master', 'tc_master'].forEach((k) => fill(fp, k, ['view']));
-  fill(fp, 'quotes_pending', ['view', 'edit', 'download']);
+  fill(fp, 'quotes_pending', ['view', 'create', 'edit', 'download']);
   fill(fp, 'quotes_revision', ['view', 'edit', 'download']);
   fill(fp, 'quotes_list', ['view', 'edit', 'download']);
   fill(fp, 'po_verification', ['view', 'edit']);
@@ -234,7 +234,7 @@ export function templateSalesPerson(): FeaturePermissions {
   fill(fp, 'dashboard', ['view']);
   fill(fp, 'global_inbox', ['view', 'edit']); // triage/classify/extract/draft
   ['item_group_master', 'item_master', 'decodification_master', 'product_limitations', 'party_master', 'hsn_master', 'tc_master'].forEach((k) => fill(fp, k, ['view']));
-  fill(fp, 'quotes_pending', ['view', 'edit', 'download', 'send']);
+  fill(fp, 'quotes_pending', ['view', 'create', 'edit', 'download', 'send']);
   fill(fp, 'quotes_revision', ['view', 'edit', 'download', 'send']);
   fill(fp, 'quotes_list', ['view', 'edit', 'download']);
   fill(fp, 'po_verification', ['view', 'edit']);
@@ -248,7 +248,7 @@ export function templateSalesExecutive(): FeaturePermissions {
   fill(fp, 'dashboard', ['view']);
   fill(fp, 'global_inbox', ['view', 'edit']);
   ['item_group_master', 'item_master', 'decodification_master', 'product_limitations', 'party_master', 'hsn_master', 'tc_master'].forEach((k) => fill(fp, k, ['view']));
-  fill(fp, 'quotes_pending', ['view', 'edit']);
+  fill(fp, 'quotes_pending', ['view', 'create', 'edit']);
   fill(fp, 'quotes_list', ['view']);
   fill(fp, 'so_list', ['view']);
   fill(fp, 'so_create', ['view', 'create']);
@@ -349,7 +349,7 @@ export function deriveLegacyPermissions(fp: FeaturePermissions): PermissionMatri
   m.quotations.view = anyView(qsec);
   m.quotations.edit = any(qsec, 'edit');
   m.quotations.download = any(qsec, 'download');
-  m.quotations.create = false;
+  m.quotations.create = any(qsec, 'create');
   m.quotations.delete = false;
 
   const ssec = ['po_verification', 'so_list', 'so_revision', 'so_create'];

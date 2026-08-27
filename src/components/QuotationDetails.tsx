@@ -28,6 +28,7 @@ import {
 } from '@/lib/format';
 import { latestQuoteSubmittedAt, firstInquiryAt } from '@/lib/quotationDates';
 import { TODAY_ISO, buildWorkflowPatch, reviewDateError } from '@/lib/quotationWorkflow';
+import { inquiryNumberFor } from '@/lib/inquiry';
 
 // A saved quotation version, as far as History can show it. `content` is the
 // stored quote body — null when the prototype never captured a snapshot for
@@ -178,7 +179,7 @@ export function QuotationDetailsDrawer({
   const downloadPdf = () => {
     downloadText(
       `${q.number.replace(/\//g, '-')}.txt`,
-      `QUOTATION ${q.number}\nCustomer: ${q.customerName} (${q.customerCode})\nSales Office: ${officeName(q.officeId)}\nOwner: ${q.owner}\nValue: ${formatINR(q.value)}\n\nItems:\n${q.items
+      `QUOTATION ${q.number}\nInquiry: ${inquiryNumberFor(q)}${q.inquirySource ? ` (${q.inquirySource === 'verbal' ? 'Verbal / phone' : 'Global Inbox'})` : ''}\nCustomer: ${q.customerName} (${q.customerCode})\nSales Office: ${officeName(q.officeId)}\nOwner: ${q.owner}\nValue: ${formatINR(q.value)}\n\nItems:\n${q.items
         .map((it) => `- ${it.itemCode} ${it.description} x${it.quantity} @ ${formatINR(it.unitPrice)}`)
         .join('\n')}`,
       'text/plain'
@@ -293,6 +294,9 @@ export function QuotationDetailsDrawer({
               items={[
                 { label: 'Customer', value: `${q.customerName}` },
                 { label: 'Customer Code', value: q.customerCode },
+                { label: 'Linked Inquiry', value: inquiryNumberFor(q) },
+                { label: 'Inquiry Source', value: q.inquirySource ? (q.inquirySource === 'verbal' ? 'Verbal / phone' : 'Global Inbox') : 'Global Inbox' },
+                { label: 'Requirement', value: q.inquirySummary ?? '—' },
                 { label: 'Sales Office', value: officeName(q.officeId) },
                 { label: 'Owner', value: q.owner },
                 { label: 'First Inquiry Date', value: formatDateTime(firstInquiryAt(q)) },
