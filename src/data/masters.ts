@@ -1,18 +1,23 @@
 import type { Hsn, Party, TermCondition } from '@/types';
 
+// One record per HSN/SAC number, shared by every item that classifies under it
+// (Item Master links by id — see lib/hsn.ts). Rates are held as the components
+// the ERP posts, not as a single blended figure: CGST + SGST for intra-state,
+// IGST for inter-state, and both come to the same total.
 export const HSN: Hsn[] = [
-  { id: 'hsn-1', code: '8536', description: 'Electrical apparatus for switching / protecting circuits (≤1000V)', gstRate: 18, active: true },
-  { id: 'hsn-2', code: '8537', description: 'Boards, panels, consoles for electric control', gstRate: 18, active: true },
-  { id: 'hsn-3', code: '8544', description: 'Insulated wire, cable and other electric conductors', gstRate: 18, active: true },
-  { id: 'hsn-4', code: '8481', description: 'Taps, cocks, valves for pipes and tanks', gstRate: 18, active: true },
-  { id: 'hsn-5', code: '8413', description: 'Pumps for liquids; liquid elevators', gstRate: 18, active: true },
-  { id: 'hsn-6', code: '9026', description: 'Instruments for measuring flow, level, pressure', gstRate: 18, active: true },
-  { id: 'hsn-7', code: '7318', description: 'Screws, bolts, nuts, washers of iron or steel', gstRate: 18, active: true },
-  { id: 'hsn-8', code: '3926', description: 'Other articles of plastics', gstRate: 18, active: true },
-  { id: 'hsn-9', code: '4016', description: 'Articles of vulcanised rubber (gaskets/seals)', gstRate: 12, active: true },
-  { id: 'hsn-10', code: '9020', description: 'Breathing appliances & gas masks (safety)', gstRate: 12, active: true },
-  { id: 'hsn-11', code: '8471', description: 'Automatic data processing machines & units', gstRate: 18, active: true },
-  { id: 'hsn-12', code: '3402', description: 'Cleaning / washing preparations (consumables)', gstRate: 18, active: false },
+  { id: 'hsn-1', internalCode: 'HSN-ELEC-01', code: '8536', description: 'Electrical apparatus for switching / protecting circuits (≤1000V)', glAccount: '410101 · Sales – Instrumentation', cgstPct: 9, cgstGl: '210301 · CGST Payable', sgstPct: 9, sgstGl: '210302 · SGST Payable', igstPct: 18, igstGl: '210303 · IGST Payable', cessPct: 0, cessGl: '', exciseRegister: 'rg1', active: true },
+  { id: 'hsn-2', internalCode: 'HSN-ELEC-02', code: '8537', description: 'Boards, panels, consoles for electric control', glAccount: '410101 · Sales – Instrumentation', cgstPct: 9, cgstGl: '210301 · CGST Payable', sgstPct: 9, sgstGl: '210302 · SGST Payable', igstPct: 18, igstGl: '210303 · IGST Payable', cessPct: 0, cessGl: '', exciseRegister: 'rg1', active: true },
+  { id: 'hsn-3', internalCode: 'HSN-ELEC-03', code: '8544', description: 'Insulated wire, cable and other electric conductors', glAccount: '410104 · Sales – Cables & Accessories', cgstPct: 9, cgstGl: '210301 · CGST Payable', sgstPct: 9, sgstGl: '210302 · SGST Payable', igstPct: 18, igstGl: '210303 · IGST Payable', cessPct: 0, cessGl: '', exciseRegister: 'rg23a_part_ii', active: true },
+  { id: 'hsn-4', internalCode: 'HSN-VALV-01', code: '8481', description: 'Taps, cocks, valves for pipes and tanks', glAccount: '410102 · Sales – Valves & Fittings', cgstPct: 9, cgstGl: '210301 · CGST Payable', sgstPct: 9, sgstGl: '210302 · SGST Payable', igstPct: 18, igstGl: '210303 · IGST Payable', cessPct: 0, cessGl: '', exciseRegister: 'rg1', active: true },
+  { id: 'hsn-5', internalCode: 'HSN-PUMP-01', code: '8413', description: 'Pumps for liquids; liquid elevators', glAccount: '410103 · Sales – Rotating Equipment', cgstPct: 9, cgstGl: '210301 · CGST Payable', sgstPct: 9, sgstGl: '210302 · SGST Payable', igstPct: 18, igstGl: '210303 · IGST Payable', cessPct: 0, cessGl: '', exciseRegister: 'rg1', active: true },
+  { id: 'hsn-6', internalCode: 'HSN-INST-01', code: '9026', description: 'Instruments for measuring flow, level, pressure', glAccount: '410101 · Sales – Instrumentation', cgstPct: 9, cgstGl: '210301 · CGST Payable', sgstPct: 9, sgstGl: '210302 · SGST Payable', igstPct: 18, igstGl: '210303 · IGST Payable', cessPct: 0, cessGl: '', exciseRegister: 'rg1', active: true },
+  { id: 'hsn-7', internalCode: 'HSN-HARD-01', code: '7318', description: 'Screws, bolts, nuts, washers of iron or steel', glAccount: '410105 · Sales – Spares & Hardware', cgstPct: 9, cgstGl: '210301 · CGST Payable', sgstPct: 9, sgstGl: '210302 · SGST Payable', igstPct: 18, igstGl: '210303 · IGST Payable', cessPct: 0, cessGl: '', exciseRegister: 'rg23a_part_ii', active: true },
+  { id: 'hsn-8', internalCode: 'HSN-PLST-01', code: '3926', description: 'Other articles of plastics', glAccount: '410105 · Sales – Spares & Hardware', cgstPct: 9, cgstGl: '210301 · CGST Payable', sgstPct: 9, sgstGl: '210302 · SGST Payable', igstPct: 18, igstGl: '210303 · IGST Payable', cessPct: 0, cessGl: '', exciseRegister: 'not_applicable', active: true },
+  { id: 'hsn-9', internalCode: 'HSN-RUBR-01', code: '4016', description: 'Articles of vulcanised rubber (gaskets/seals)', glAccount: '410105 · Sales – Spares & Hardware', cgstPct: 6, cgstGl: '210301 · CGST Payable', sgstPct: 6, sgstGl: '210302 · SGST Payable', igstPct: 12, igstGl: '210303 · IGST Payable', cessPct: 0, cessGl: '', exciseRegister: 'rg23a_part_ii', active: true },
+  { id: 'hsn-10', internalCode: 'HSN-SAFE-01', code: '9020', description: 'Breathing appliances & gas masks (safety)', glAccount: '410106 · Sales – Safety Equipment', cgstPct: 6, cgstGl: '210301 · CGST Payable', sgstPct: 6, sgstGl: '210302 · SGST Payable', igstPct: 12, igstGl: '210303 · IGST Payable', cessPct: 0, cessGl: '', exciseRegister: 'not_applicable', active: true },
+  { id: 'hsn-13', internalCode: 'HSN-GLAS-01', code: '7020', description: 'Other articles of glass (sight glasses)', glAccount: '410109 · Sales – Sight Glasses', cgstPct: 9, cgstGl: '210301 · CGST Payable', sgstPct: 9, sgstGl: '210302 · SGST Payable', igstPct: 18, igstGl: '210303 · IGST Payable', cessPct: 0, cessGl: '', exciseRegister: 'rg1', active: true },
+  { id: 'hsn-11', internalCode: 'HSN-COMP-01', code: '8471', description: 'Automatic data processing machines & units', glAccount: '410107 · Sales – Systems & Software', cgstPct: 9, cgstGl: '210301 · CGST Payable', sgstPct: 9, sgstGl: '210302 · SGST Payable', igstPct: 18, igstGl: '210303 · IGST Payable', cessPct: 0, cessGl: '', exciseRegister: 'not_applicable', active: true },
+  { id: 'hsn-12', internalCode: 'HSN-CONS-01', code: '3402', description: 'Cleaning / washing preparations (consumables)', glAccount: '410108 · Sales – Consumables', cgstPct: 9, cgstGl: '210301 · CGST Payable', sgstPct: 9, sgstGl: '210302 · SGST Payable', igstPct: 18, igstGl: '210303 · IGST Payable', cessPct: 0, cessGl: '', exciseRegister: 'not_applicable', active: false },
 ];
 
 export const PARTIES: Party[] = [

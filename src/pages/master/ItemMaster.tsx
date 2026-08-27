@@ -19,12 +19,14 @@ import {
   DescList,
   DecodeModal,
   ModelNo,
+  SearchSelect,
+  type SearchOption,
   type Column,
   type FilterChip,
 } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { UNITS } from '@/lib/labels';
-import type { DecodificationMaster, GoodsType, ItemCode, ItemGroup } from '@/types';
+import type { DecodificationMaster, GoodsType, Hsn, ItemCode, ItemGroup } from '@/types';
 import { describeVariant } from '@/lib/size';
 import {
   canReleaseItemCode,
@@ -35,6 +37,7 @@ import {
   variantOptions,
 } from '@/lib/itemCoding';
 import { itemModelNo, varyingSegments } from '@/lib/decodification';
+import { hsnForItem, hsnOptionLabel, totalGstPct } from '@/lib/hsn';
 import { classNames, downloadCSV, formatINR } from '@/lib/format';
 import { usePaginated, useSimulatedLoading } from '@/lib/hooks';
 import { NewProductFamily } from './NewProductFamily';
@@ -52,7 +55,7 @@ const ERROR_BAND: Record<string, ItemFormBand> = {
   itemGroupId: 'identity',
   variantValue: 'identity',
   name: 'identity',
-  hsnCode: 'commercial',
+  hsnId: 'commercial',
   unitPrice: 'commercial',
 };
 
@@ -65,6 +68,8 @@ interface ItemCodeDraft {
   defaults: Record<string, string>;
   goodsType: GoodsType;
   name: string;
+  /** The HSN Master record this code classifies under; `hsnCode` mirrors its number. */
+  hsnId: string;
   hsnCode: string;
   unit: string;
   unitPrice: number;
@@ -77,6 +82,7 @@ const emptyDraft = (): ItemCodeDraft => ({
   defaults: {},
   goodsType: 'finished',
   name: '',
+  hsnId: '',
   hsnCode: '',
   unit: 'Nos',
   unitPrice: 0,
@@ -178,6 +184,22 @@ export default function ItemMaster() {
   }, [params, setParams]);
 
   const loading = useSimulatedLoading([]);
+
+  // Only active classifications can be linked to a new item; the number and its
+  // description both match, since people search by either.
+  const hsnPickerOptions: SearchOption[] = useMemo(
+    () =>
+      hsn
+        .filter((h) => h.active)
+        .map((h) => ({
+          value: h.id,
+          label: hsnOptionLabel(h),
+          sublabel: h.internalCode,
+          meta: `${totalGstPct(h)}%`,
+          keywords: `${h.code} ${h.internalCode} ${h.description}`,
+        })),
+    [hsn]
+  );
 
   const filtered = useMemo(() => {
     const s = search.trim().toLowerCase();
@@ -497,6 +519,7 @@ export default function ItemMaster() {
         }
         modelNo={(viewing && decoded.byItem.get(viewing.id)) || null}
         varying={viewing ? decoded.varying.get(viewing.itemGroupId) : undefined}
+        hsnRecord={viewing ? hsnForItem(viewing, hsn) : undefined}
       />
 
       <FamilyOverview
@@ -523,7 +546,8 @@ export default function ItemMaster() {
         masterNameOf={(id) => masterById.get(id ?? '')?.name ?? '—'}
         masters={decodificationMasters}
         itemCodes={itemCodes}
-        hsnOptions={hsn.filter((h) => h.active).map((h) => ({ value: h.code, label: `${h.code} — ${h.description.slice(0, 30)}…` }))}
+        hsnOptions={hsnPickerOptions}
+        hsnRecords={hsn}
         onClose={() => {
           setFormOpen(false);
           setEditing(null);
@@ -592,6 +616,7 @@ function ItemViewModal({
   axisLabel,
   modelNo,
   varying,
+  hsnRecord,
 }: {
   item: ItemCode | null;
   onClose: () => void;
@@ -599,6 +624,8 @@ function ItemViewModal({
   axisLabel: string;
   modelNo: string | null;
   varying?: Set<number>;
+  /** The linked HSN Master record, resolved by the page. */
+  hsnRecord?: Hsn;
 }) {
   const [bands, setBands] = useState({ identity: true, commercial: true, decode: false });
   const toggle = (k: keyof typeof bands) => setBands((b) => ({ ...b, [k]: !b[k] }));
@@ -653,14 +680,24 @@ function ItemViewModal({
 
           <FormSection
             title="Classification &amp; pricing"
-            summary={`${item.hsnCode} · ${formatINR(item.unitPrice)} / ${item.unit}`}
+            summary={`${item.hsnCode}${hsnRecord ? ` · ${totalGstPct(hsnRecord)}% GST` : ''} · ${formatINR(item.unitPrice)} / ${item.unit}`}
             open={bands.commercial}
             onToggle={() => toggle('commercial')}
             bodyClassName="p-3"
           >
             <DescList
               items={[
-                { label: 'HSN Code', value: item.hsnCode },
+                { label: 'HSN/SAC No.', value: item.hsnCode || '—' },
+                {
+                  label: 'HSN/SAC Description',
+                  value: hsnRecord ? hsnRecord.description : <span className="text-surface-300">Not linked to the HSN master</span>,
+                },
+                {
+                  label: 'Applicable Tax',
+                  value: hsnRecord
+                    ? `${totalGstPct(hsnRecord)}% GST${hsnRecord.cessPct ? ` + ${hsnRecord.cessPct}% cess` : ''}`
+                    : '—',
+                },
                 { label: 'Unit', value: item.unit },
                 { label: 'Unit Price', value: formatINR(item.unitPrice) },
               ]}
@@ -701,6 +738,7 @@ function ItemFormModal({
   masters,
   itemCodes,
   hsnOptions,
+  hsnRecords,
   onClose,
   onRelease,
   onUpdate,
@@ -714,7 +752,8 @@ function ItemFormModal({
   masterNameOf: (id: string | null) => string;
   masters: DecodificationMaster[];
   itemCodes: ItemCode[];
-  hsnOptions: { value: string; label: string }[];
+  hsnOptions: SearchOption[];
+  hsnRecords: Hsn[];
   onClose: () => void;
   onRelease: (draft: Omit<ItemCode, 'id' | 'code'>) => ItemCode;
   onUpdate: (c: ItemCode) => void;
@@ -774,6 +813,7 @@ function ItemFormModal({
             defaults: { ...(editing.defaults ?? {}) },
             goodsType: editing.goodsType,
             name: editing.name,
+            hsnId: hsnForItem(editing, hsnRecords)?.id ?? '',
             hsnCode: editing.hsnCode,
             unit: editing.unit,
             unitPrice: editing.unitPrice,
@@ -784,6 +824,8 @@ function ItemFormModal({
   }, [open, editing]);
 
   if (!open) return null;
+
+  const selectedHsn = hsnRecords.find((h) => h.id === form.hsnId);
 
   const set = <K extends keyof ItemCodeDraft>(k: K, v: ItemCodeDraft[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
@@ -850,7 +892,7 @@ function ItemFormModal({
     else if (isVariantTaken(form.itemGroupId, form.variantValue, itemCodes, editing?.id))
       e.variantValue = `This ${axisLabel.toLowerCase()} already has an item code in this group`;
     if (!form.name.trim()) e.name = 'Item name is required';
-    if (!form.hsnCode.trim()) e.hsnCode = 'HSN code is required';
+    if (!form.hsnId) e.hsnId = 'HSN/SAC classification is required';
     if (form.unitPrice <= 0) e.unitPrice = 'Unit price must be greater than 0';
     setErrors(e);
     const failed = Object.keys(e);
@@ -881,6 +923,7 @@ function ItemFormModal({
           defaults: Object.keys(form.defaults).length ? form.defaults : undefined,
           goodsType: form.goodsType,
           name: form.name.trim(),
+          hsnId: form.hsnId,
           hsnCode: form.hsnCode,
           unit: form.unit,
           unitPrice: form.unitPrice,
@@ -897,6 +940,7 @@ function ItemFormModal({
       defaults: Object.keys(form.defaults).length ? form.defaults : undefined,
       goodsType: form.goodsType,
       name: form.name.trim(),
+      hsnId: form.hsnId,
       hsnCode: form.hsnCode,
       unit: form.unit,
       unitPrice: form.unitPrice,
@@ -1055,14 +1099,25 @@ function ItemFormModal({
               onChange={(e) => set('unit', e.target.value)}
               options={UNITS.map((u) => ({ value: u, label: u }))}
             />
-            <SelectField
-              label="HSN Code"
+            <SearchSelect
+              label="HSN/SAC"
               required
-              value={form.hsnCode}
-              error={errors.hsnCode}
-              onChange={(e) => set('hsnCode', e.target.value)}
+              value={form.hsnId}
+              error={errors.hsnId}
+              onChange={(id) =>
+                setForm((f) => ({
+                  ...f,
+                  hsnId: id,
+                  // Mirror the number onto the item so document lines and
+                  // exports keep reading one field; the rates stay on the
+                  // linked record, never copied per product.
+                  hsnCode: hsnRecords.find((h) => h.id === id)?.code ?? '',
+                }))
+              }
               options={hsnOptions}
-              placeholder="Select HSN…"
+              placeholder="Select HSN/SAC…"
+              searchPlaceholder="Search number or description…"
+              hint={errors.hsnId ? undefined : selectedHsn ? `${totalGstPct(selectedHsn)}% GST applies to this classification` : 'Shared with every other item under this number'}
             />
             <TextField
               label="Unit Price (₹)"

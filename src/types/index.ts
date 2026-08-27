@@ -344,6 +344,15 @@ export interface ItemCode {
   defaults?: Record<string, string>;
   /** Composed from the group name and the variant; overridable. */
   name: string;
+  /**
+   * The HSN Master record this item classifies under. Many items share one
+   * record — that is the point of the link. Optional because codes seeded or
+   * bulk-pasted before the link existed carry only `hsnCode`; resolve through
+   * `hsnForItem`, which falls back to matching that number.
+   */
+  hsnId?: string;
+  /** HSN/SAC number, denormalised from the linked record so document lines and
+   * exports keep reading one field. */
   hsnCode: string;
   unit: string;
   unitPrice: number;
@@ -483,11 +492,52 @@ export interface Party {
   active: boolean;
 }
 
+/**
+ * Excise register a good is accounted in. Legacy central-excise bookkeeping the
+ * ERP still carries alongside GST; most GST-era records sit at Not Applicable,
+ * which is a real selectable value here rather than an empty field.
+ */
+export type ExciseRegister =
+  | 'not_applicable'
+  | 'rg23a_part_i'
+  | 'rg23a_part_ii'
+  | 'rg23c_part_i'
+  | 'rg23c_part_ii'
+  | 'rg1'
+  | 'dsa';
+
+/**
+ * One HSN/SAC classification and everything the finance side hangs off it: the
+ * component tax rates and the GL account each posts to.
+ *
+ * Deliberately ONE record per HSN/SAC number, shared by every item that
+ * classifies under it — an 8536 rate change is edited here once, not re-keyed
+ * against each of the products carrying it. Item Master therefore stores a
+ * reference (`ItemCode.hsnId`), never its own copy of the rates.
+ *
+ * GL accounts are plain strings on purpose: this prototype has no GL Account
+ * Master to point at, and inventing one would imply a chart of accounts nobody
+ * has agreed. They are searchable text that carries the account as the ERP
+ * shows it.
+ */
 export interface Hsn {
   id: string;
+  /** The ERP's own short key for the record — shown as "Code" in the list. */
+  internalCode: string;
+  /** HSN/SAC No. — the statutory number. Unique across the master. */
   code: string;
   description: string;
-  gstRate: number;
+  /** Revenue GL the sale of goods under this classification posts to. */
+  glAccount: string;
+  cgstPct: number;
+  cgstGl: string;
+  sgstPct: number;
+  sgstGl: string;
+  igstPct: number;
+  igstGl: string;
+  cessPct: number;
+  cessGl: string;
+  exciseRegister: ExciseRegister;
   active: boolean;
 }
 

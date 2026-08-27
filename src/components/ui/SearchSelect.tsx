@@ -23,6 +23,9 @@ export interface SearchOption {
   keywords?: string;
 }
 
+/** Roughly the tallest the panel gets: the search row plus `max-h-72` of rows. */
+const PANEL_MAX_PX = 330;
+
 export function SearchSelect({
   label,
   required,
@@ -55,6 +58,12 @@ export function SearchSelect({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
+  /**
+   * The panel is absolutely positioned inside whatever scroll container holds
+   * the field, so a field near the bottom of a modal body would have its list
+   * clipped. Flip it above the trigger when the space below cannot hold it.
+   */
+  const [dropUp, setDropUp] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -83,8 +92,16 @@ export function SearchSelect({
   }, [open]);
 
   useEffect(() => {
-    if (open) inputRef.current?.focus();
-    else setQuery('');
+    if (!open) {
+      setQuery('');
+      return;
+    }
+    const rect = rootRef.current?.getBoundingClientRect();
+    if (rect) {
+      const below = window.innerHeight - rect.bottom;
+      setDropUp(below < PANEL_MAX_PX && rect.top > below);
+    }
+    inputRef.current?.focus();
   }, [open]);
 
   const commit = (v: string) => {
@@ -147,7 +164,12 @@ export function SearchSelect({
         </button>
 
         {open && !disabled && (
-          <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-surface-200 bg-white shadow-pop">
+          <div
+            className={classNames(
+              'absolute z-30 w-full overflow-hidden rounded-xl border border-surface-200 bg-white shadow-pop',
+              dropUp ? 'bottom-full mb-1' : 'mt-1'
+            )}
+          >
             <div className="flex items-center gap-2 border-b border-surface-100 px-3 py-2">
               <Search className="h-4 w-4 shrink-0 text-surface-400" />
               <input

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, Plus, Trash2 } from 'lucide-react';
 import { Button, Modal, SelectField, TextField } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
+import { hsnForItem } from '@/lib/hsn';
 import type { DecodificationMaster, ItemCode, VariantAxis } from '@/types';
 import {
   blankMaster,
@@ -136,6 +137,7 @@ export function NewProductFamily({
         variantValue: r.variantValue.trim(),
         goodsType: 'finished' as const,
         name: r.name.trim() || `${name.trim()} ${r.variantValue.trim()}`,
+        hsnId: hsnForItem({ hsnCode }, hsn)?.id,
         hsnCode,
         unit,
         unitPrice: r.unitPrice,

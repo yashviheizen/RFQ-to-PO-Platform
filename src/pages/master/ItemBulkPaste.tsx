@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import type { GoodsType, ItemCode, ItemGroup } from '@/types';
 import { BulkPasteModal } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
+import { hsnForItem } from '@/lib/hsn';
 import { UNITS } from '@/lib/labels';
 import { canReleaseItemCode, composeItemName, variantOptions } from '@/lib/itemCoding';
 import { describeVariant } from '@/lib/size';
@@ -411,6 +412,7 @@ export function ItemBulkPaste({ open, onClose }: { open: boolean; onClose: () =>
             variantValue: r.variant,
             name: r.name,
             goodsType: r.goodsType,
+            hsnId: hsnForItem({ hsnCode: r.hsnCode }, hsn)?.id,
             hsnCode: r.hsnCode,
             unit: r.unit,
             unitPrice: r.unitPrice as number,
@@ -429,6 +431,7 @@ export function ItemBulkPaste({ open, onClose }: { open: boolean; onClose: () =>
           variantValue: r.variant,
           goodsType: r.goodsType,
           name: r.name,
+          hsnId: hsnForItem({ hsnCode: r.hsnCode }, hsn)?.id,
           hsnCode: r.hsnCode,
           unit: r.unit,
           unitPrice: r.unitPrice as number,

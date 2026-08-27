@@ -17,6 +17,8 @@ import {
   toItemTechnical,
 } from '@/lib/decodification';
 import { sameNominalSize } from '@/lib/size';
+import { applicableTaxPct, hsnForItem } from '@/lib/hsn';
+import { useApp } from '@/context/AppContext';
 import { DecodificationPanel } from './DecodificationPanel';
 import { Button } from './Button';
 
@@ -46,6 +48,10 @@ export function ItemLineEditor({
   defaultDeliveryDate?: string;
 }) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  // The HSN master is read straight from context rather than threaded through
+  // every caller: selecting an item has to pick up the tax its classification
+  // attracts, and each of the quote/SO builders would otherwise have to pass it.
+  const { hsn } = useApp();
 
   const update = (id: string, patch: Partial<LineItem>) => {
     onChange(items.map((l) => (l.id === id ? { ...l, ...patch } : l)));
@@ -114,15 +120,21 @@ export function ItemLineEditor({
       return;
     }
     const line = items.find((l) => l.id === id);
+    // The HSN/SAC number and the tax it attracts both come off the item's
+    // linked HSN Master record, so a rate maintained once there reaches every
+    // document line. Lines whose item has no resolvable record keep the tax
+    // already on the row.
+    const hsnRecord = hsnForItem(cat, hsn);
     const patch: Partial<LineItem> = {
       itemId: cat.id,
       itemCode: cat.code,
       itemName: cat.name,
       description: cat.name,
-      hsnCode: cat.hsnCode,
+      hsnCode: hsnRecord?.code ?? cat.hsnCode,
       unit: cat.unit,
       unitPrice: cat.unitPrice,
     };
+    if (hsnRecord) patch.taxPct = applicableTaxPct(hsnRecord);
     // Invariant R6: selecting an item code loads its linked decodification
     // master, with every default already applied. Lines whose family has no
     // master fall back to the synthesised technical block.
