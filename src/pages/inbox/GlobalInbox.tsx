@@ -619,23 +619,31 @@ export default function GlobalInbox() {
         selected && 'inbox-dense leading-[1.35]'
       )}
     >
-      <div className="flex-none px-4 pt-3">
-        <PageHeader
-          dense
-          title="Global Inbox"
-          description="AI classifies, extracts and drafts. Every outgoing email is human-reviewed and approved before sending."
-          crumbs={[{ label: 'Global Inbox' }]}
-        />
-      </div>
+      {selected ? (
+        <div className="flex flex-none items-center gap-2 px-4 py-2">
+          <Inbox className="h-4 w-4 text-brand-600" />
+          <h1 className="text-[16px] font-semibold text-surface-900">Global Inbox</h1>
+          <span className="text-[11px] text-surface-500">Review the email, confirm requirements, then quote.</span>
+        </div>
+      ) : (
+        <div className="flex-none px-4 pt-3">
+          <PageHeader
+            dense
+            title="Global Inbox"
+            description="AI classifies, extracts and drafts. Every outgoing email is human-reviewed and approved before sending."
+            crumbs={[{ label: 'Global Inbox' }]}
+          />
+        </div>
+      )}
 
       {/* The inbox toolbar is always present. Direct /inbox lists the
           classified emails of every company; contextual mode narrows the list
           to the selected customer (tabs, filters and counts follow it). The
           inquiry grouping stays additive on top — a bundle above the
           conversation, never a replacement for the list. */}
-      <div className="flex-none border-y border-surface-200 bg-white">
+      <div className={classNames('flex-none border-y border-surface-200 bg-white', selected && 'flex items-center gap-3 px-4')}>
         {/* Tabs */}
-        <div className="px-4">
+        <div className={selected ? 'flex-none' : 'px-4'}>
           <Tabs
             active={tab}
             onChange={(k) => setTab(k as Tab)}
@@ -649,7 +657,7 @@ export default function GlobalInbox() {
         {/* Filters — default toolbar is Search · Classification · More Filters.
             Read/Unread, Owner and the date range live in the popover to keep the
             bar short; active filters surface as removable chips below. */}
-        <div className="px-4 py-2">
+        <div className={classNames('min-w-0', selected ? 'flex-1 py-1.5' : 'px-4 py-2')}>
           <FilterBar
             chips={chips}
             onClearAll={chips.length ? clearFilters : undefined}
@@ -659,7 +667,7 @@ export default function GlobalInbox() {
               </span>
             }
           >
-            <SearchInput value={search} onChange={setSearch} placeholder="Search sender, subject, customer, QTN / PO no…" className="w-full sm:w-72" />
+            <SearchInput value={search} onChange={setSearch} placeholder="Search emails…" className={selected ? 'w-full sm:w-56' : 'w-full sm:w-72'} />
             <FilterSelect value={classification} onChange={setClassification} placeholder="All classifications" options={(Object.keys(INBOX_CLASSIFICATION) as EmailClassification[]).map((c) => ({ value: c, label: INBOX_CLASSIFICATION[c].label }))} />
             <MoreFiltersPopover
               count={moreCount}
@@ -716,15 +724,6 @@ export default function GlobalInbox() {
               <span className="flex-none rounded-full bg-surface-200 px-1.5 text-[10px] font-semibold leading-4 text-surface-700">
                 {filtered.length}
               </span>
-              <span className="text-[9px] font-semibold uppercase tracking-wide">Mails</span>
-            </button>
-            <button
-              onClick={exitToInbox}
-              title="Back to All Emails — the full Global Inbox"
-              aria-label="Back to All Emails"
-              className="mt-auto flex-none rounded-lg p-1.5 text-brand-700 transition-colors hover:bg-brand-100/60"
-            >
-              <ArrowLeft className="h-4 w-4" />
             </button>
           </div>
         ) : (

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, AlertTriangle, CheckCircle2, ChevronRight, Columns2, Columns3, ListChecks, OctagonAlert, Package, PackageSearch, Tag, TriangleAlert } from 'lucide-react';
+import { ArrowRight, AlertTriangle, CheckCircle2, ChevronDown, Columns2, Columns3, ListChecks, OctagonAlert, Package, PackageSearch, Tag, TriangleAlert } from 'lucide-react';
 import type { InboxEmail } from '@/types';
 import type { RequirementItem, RequirementStatus } from '@/lib/requirementExtraction';
 import { requirementExtraction } from '@/lib/requirementExtraction';
@@ -100,6 +100,7 @@ export function RequirementExtractionPanel({ email }: { email: InboxEmail }) {
   // mounted underneath, so Back hands the review straight back to it.
   const [compareOpen, setCompareOpen] = useState(false);
   const [filter, setFilter] = useState<ReviewFilter>('all');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const extraction = requirementExtraction(email, quotations, salesOrders, catalog);
   // Looked up rather than held: the open line is re-derived on every render, so
@@ -151,77 +152,48 @@ export function RequirementExtractionPanel({ email }: { email: InboxEmail }) {
     <div className="flex h-full flex-col">
       <PanelHeader />
 
-      {/* Overall accuracy — the one number that gates the whole reading. */}
+      {/* Compact review summary: the score supports the task instead of
+          dominating it. Source comparison remains one click away. */}
       <div className="flex-none px-3 pt-2.5">
-        <div className={classNames('rounded-xl border p-3', meta.ring)}>
-          {/* The two source controls wrap under the score rather than being
-              clipped when the workspace column is at its narrowest. */}
-          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1.5">
-            <div className="flex items-baseline gap-2">
-              <span className={classNames('text-[20px] font-semibold leading-none tabular-nums', meta.text)}>
+        <div className="rounded-lg border border-surface-200 bg-white px-3 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+              <span className={classNames('text-[17px] font-semibold leading-none tabular-nums', meta.text)}>
                 {extraction.accuracy}%
               </span>
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-surface-500">
-                Overall Accuracy
-              </span>
+              <span className="text-[11px] font-medium text-surface-500">accuracy</span>
+              <span className="text-surface-300">·</span>
+              <span className="text-[11px] font-medium text-amber-700">{extraction.needsReview + extraction.errors} items need review</span>
+              <span className="text-surface-300">·</span>
+              <span className="text-[11px] text-surface-600">{extraction.missingTotal} fields missing</span>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => setCompareOpen(true)}
                 title="Read the extraction against the document the enquiry arrived as"
-                className="inline-flex flex-none items-center gap-1 rounded-lg border border-surface-200 bg-white px-2 py-1 text-[11px] font-semibold text-brand-700 transition-colors hover:border-brand-200 hover:bg-brand-50"
+                className="inline-flex flex-none items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-surface-600 transition-colors hover:bg-surface-50 hover:text-brand-700"
               >
-                <Columns2 className="h-3 w-3" /> Compare with Source
+                <Columns2 className="h-3 w-3" /> Source
               </button>
               <button
                 type="button"
                 onClick={() => setMatrixOpen(true)}
-                className="inline-flex flex-none items-center gap-1 rounded-lg border border-surface-200 bg-white px-2 py-1 text-[11px] font-semibold text-brand-700 transition-colors hover:border-brand-200 hover:bg-brand-50"
+                className="inline-flex flex-none items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-surface-600 transition-colors hover:bg-surface-50 hover:text-brand-700"
               >
-                <Columns3 className="h-3 w-3" /> View Details
+                <Columns3 className="h-3 w-3" /> Details
               </button>
             </div>
           </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/70">
+          <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-surface-100">
             <div className={classNames('h-full rounded-full', meta.bar)} style={{ width: `${extraction.accuracy}%` }} />
           </div>
-          <p className={classNames('mt-2 flex items-start gap-1.5 text-[12px] font-medium', meta.text)}>
-            <span className="mt-px flex-none">{meta.icon}</span>
-            {headline}
-          </p>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-surface-600">
-            <span className="font-medium text-surface-700">
-              {extraction.items.length} {extraction.items.length === 1 ? 'line' : 'lines'}
-            </span>
-            <span aria-hidden>·</span>
-            <span>{extraction.confirmed} confirmed</span>
-            <span aria-hidden>·</span>
-            <span className={extraction.needsReview ? 'text-amber-700' : undefined}>
-              {extraction.needsReview} {extraction.needsReview === 1 ? 'needs' : 'need'} review
-            </span>
-            <span aria-hidden>·</span>
-            <span className={extraction.errors ? 'font-semibold text-rose-700' : undefined}>
-              {extraction.errors} {extraction.errors === 1 ? 'error' : 'errors'}
-            </span>
-            <span aria-hidden>·</span>
-            <span className={extraction.missingTotal ? 'text-amber-700' : undefined}>
-              {extraction.missingTotal} missing {extraction.missingTotal === 1 ? 'field' : 'fields'}
-            </span>
-          </p>
-          {/* An unmapped line has no item code, so no price and no
-              decodification number — a separate failure from an incomplete
-              datasheet, and the one that stops a quotation dead. */}
-          <p className="mt-1 flex items-center gap-1.5 text-[11px] text-surface-600">
+          <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-surface-500">
             <Package className="h-3 w-3 flex-none text-surface-400" />
             <span className={extraction.unmatched ? 'font-semibold text-amber-700' : undefined}>
               {extraction.matched} of {extraction.items.length} mapped to the item master
             </span>
-            {extraction.unmatched > 0 && (
-              <span className="text-surface-500">
-                · {extraction.unmatched} {extraction.unmatched === 1 ? 'line needs' : 'lines need'} an item code
-              </span>
-            )}
+            <span className="ml-auto flex items-center gap-1">{meta.icon}<span className={meta.text}>{headline}</span></span>
           </p>
         </div>
 
@@ -249,9 +221,9 @@ export function RequirementExtractionPanel({ email }: { email: InboxEmail }) {
             <button
               type="button"
               onClick={() => setActiveId(nextReviewItem.id)}
-              className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-50"
+              className="ml-auto inline-flex items-center gap-1 rounded-lg bg-brand-600 px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-brand-700"
             >
-              Review next <ArrowRight className="h-3.5 w-3.5" />
+              Review next · 1 of {extraction.needsReview + extraction.errors} pending <ArrowRight className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
@@ -267,8 +239,9 @@ export function RequirementExtractionPanel({ email }: { email: InboxEmail }) {
               <RequirementCard
                 key={item.id}
                 item={item}
-                active={activeId === item.id}
-                onOpen={() => setActiveId(item.id)}
+                expanded={expandedId === item.id}
+                onToggle={() => setExpandedId((id) => id === item.id ? null : item.id)}
+                onReview={() => setActiveId(item.id)}
               />
             ))}
           {filteredItems.length === 0 && (
@@ -310,6 +283,10 @@ export function RequirementExtractionPanel({ email }: { email: InboxEmail }) {
           email={email}
           item={activeItem}
           onClose={() => setActiveId(null)}
+          onConfirmed={() => {
+            const next = orderedItems.find((item) => item.id !== activeItem.id && item.status !== 'confirmed');
+            setActiveId(next?.id ?? null);
+          }}
         />
       )}
     </div>
@@ -349,171 +326,87 @@ function pendingSummary(item: RequirementItem): string {
 
 function RequirementCard({
   item,
-  active,
-  onOpen,
+  expanded,
+  onToggle,
+  onReview,
 }: {
   item: RequirementItem;
-  active: boolean;
-  onOpen: () => void;
+  expanded: boolean;
+  onToggle: () => void;
+  onReview: () => void;
 }) {
   const status = STATUS_META[item.status];
-  // A confirmed line has nothing left to chase, so it collapses to its identity
-  // and its numbers — the card's height is itself a reading of the queue.
-  const collapsed = item.status === 'confirmed';
-
-  const qty = (
-    <span className="text-surface-500">
-      Qty{' '}
-      <span className={classNames('font-semibold', item.quantity === null ? 'text-rose-700' : 'text-surface-800')}>
-        {item.quantity === null ? 'Not readable' : `${item.quantity} ${item.unit}`}
-      </span>
-    </span>
-  );
-  const confidence = (
-    <span className="text-surface-500">
-      Confidence{' '}
-      <span className={classNames('font-semibold tabular-nums', confidenceClass(item.confidence))}>
-        {item.confidence}%
-      </span>
-    </span>
-  );
 
   return (
-    // The whole card is the target — one affordance per line, marked by the
-    // chevron rather than by a button competing with it for the same click.
     <div
-      role="button"
-      tabIndex={0}
-      aria-label={`Line ${item.lineNo} — ${item.name}. ${status.label}. Open datasheet.`}
-      onClick={onOpen}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onOpen();
-        }
-      }}
       className={classNames(
-        'group cursor-pointer rounded-lg border border-l-[3px] border-surface-200 bg-white p-3 transition-colors hover:border-surface-300 hover:bg-surface-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-1',
+        'overflow-hidden rounded-lg border border-l-[3px] border-surface-200 bg-white transition-colors',
         STATUS_ACCENT[item.status],
-        active && 'ring-2 ring-brand-300'
+        expanded && 'border-surface-300 shadow-sm'
       )}
     >
-      {/* 1 — line number, name, status */}
-      <div className="flex items-center gap-2">
-        <span className="flex h-5 w-5 flex-none items-center justify-center rounded-md bg-surface-100 text-[11px] font-semibold tabular-nums text-surface-600">
-          {item.lineNo}
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={expanded}
+        aria-label={`Line ${item.lineNo} — ${item.name}. ${status.label}. ${expanded ? 'Collapse' : 'Expand'} details.`}
+        className="group flex w-full items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-surface-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400"
+      >
+        <span className="flex h-5 w-5 flex-none items-center justify-center rounded-md bg-surface-100 text-[11px] font-semibold tabular-nums text-surface-600">{item.lineNo}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13px] font-semibold leading-5 text-surface-900" title={item.name}>{item.name}</span>
+          <span className="flex flex-wrap items-center gap-x-2 text-[11px] text-surface-500">
+            <span>Qty <strong className="font-semibold text-surface-700">{item.quantity === null ? '—' : `${item.quantity} ${item.unit}`}</strong></span>
+            <span className={item.missingFields.length ? 'font-medium text-amber-700' : undefined}>{item.missingFields.length} missing</span>
+          </span>
         </span>
-        <p className="min-w-0 flex-1 truncate text-[13px] font-semibold leading-5 text-surface-900" title={item.name}>
-          {item.name}
-        </p>
         <StatusBadge tone={status.tone} label={status.label} className="flex-none" />
-        <ChevronRight className="h-3.5 w-3.5 flex-none text-surface-300 transition group-hover:translate-x-0.5 group-hover:text-surface-500" />
-      </div>
+        <ChevronDown className={classNames('h-3.5 w-3.5 flex-none text-surface-400 transition-transform', expanded && 'rotate-180')} />
+      </button>
 
-      {/* 2 — the Item Master line. What this is quoted AS, and at what number.
-          A line that resolves to no item code has no price and nothing an ERP
-          can receive, so it says so here rather than only inside the drawer. */}
-      {item.itemId ? (
-        <p className="mt-1 flex items-center gap-1.5 text-[11px] leading-4">
-          <Package className="h-3 w-3 flex-none text-surface-400" />
-          <span className="flex-none rounded bg-surface-100 px-1 font-mono text-[10px] font-semibold text-surface-700">
-            {item.code}
-          </span>
-          <span className="min-w-0 flex-1 truncate font-mono text-[10px] text-surface-400" title={item.modelNo}>
-            {item.modelNo}
-          </span>
-          {item.configuredPrice !== null && (
-            <span
-              className="flex-none tabular-nums text-surface-500"
-              title={
-                item.review.price.uplift > 0
-                  ? `List ${formatINR(item.review.price.listPrice)} + ${formatINR(
-                      item.review.price.uplift
-                    )} for this configuration`
-                  : undefined
-              }
-            >
-              {formatINR(item.configuredPrice)}
-              {/* A price that is no longer the catalogue's own says so on the
-                  card. The breakdown behind it is one click away. */}
-              {item.review.price.uplift > 0 && (
-                <span className="ml-0.5 text-[10px] font-semibold text-brand-600">cfg</span>
-              )}
-            </span>
+      {expanded && (
+        <div className="border-t border-surface-100 bg-surface-50/40 px-3 py-2.5">
+          {item.itemId ? (
+            <p className="flex items-center gap-1.5 text-[11px] leading-4">
+              <Package className="h-3 w-3 flex-none text-surface-400" />
+              <span className="flex-none rounded bg-white px-1 font-mono text-[10px] font-semibold text-surface-700">{item.code}</span>
+              <span className="min-w-0 flex-1 truncate font-mono text-[10px] text-surface-400" title={item.modelNo}>{item.modelNo}</span>
+              {item.configuredPrice !== null && <span className="flex-none tabular-nums text-surface-600">{formatINR(item.configuredPrice)}</span>}
+            </p>
+          ) : (
+            <p className="flex items-center gap-1.5 text-[11px] text-amber-700">
+              <PackageSearch className="h-3 w-3" /> {MATCH_QUALITY_LABEL[item.match.quality]}
+            </p>
           )}
-        </p>
-      ) : (
-        <p className="mt-1 flex items-center gap-1.5 text-[11px] leading-4 text-amber-700">
-          <PackageSearch className="h-3 w-3 flex-none" />
-          <span className="min-w-0 truncate font-medium">
-            {MATCH_QUALITY_LABEL[item.match.quality]}
-            {item.match.suggestions.length > 0 &&
-              ` — ${item.match.suggestions.length} suggestion${item.match.suggestions.length === 1 ? '' : 's'}`}
-          </span>
-        </p>
-      )}
 
-      {/* 3 — tag / application. A confirmed line carries its numbers here too,
-          which is the whole of its remaining story. */}
-      <p className="mt-1 flex items-center gap-1.5 text-[11px] leading-4 text-surface-500">
-        <Tag className="h-3 w-3 flex-none" />
-        <span className="flex-none font-medium text-surface-700">{item.tag}</span>
-        <span aria-hidden>·</span>
-        <span className="min-w-0 truncate">{item.service}</span>
-        {collapsed && (
-          <>
-            <span aria-hidden className="flex-none">·</span>
-            <span className="flex-none">{qty}</span>
-            <span aria-hidden className="flex-none">·</span>
-            <span className="flex-none">{confidence}</span>
-          </>
-        )}
-      </p>
+          <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-surface-500">
+            <Tag className="h-3 w-3" />
+            <span className="font-medium text-surface-700">{item.tag}</span>
+            <span>·</span><span className="min-w-0 truncate">{item.service}</span>
+            <span className="ml-auto">Confidence <strong className={confidenceClass(item.confidence)}>{item.confidence}%</strong></span>
+          </p>
 
-      {!collapsed && (
-        <>
-          {/* 4 — quantity, confidence, how much is still unstated */}
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 text-[11px] leading-4">
-            {qty}
-            {confidence}
-            <span className={classNames(item.missingFields.length ? 'font-semibold text-amber-700' : 'text-surface-500')}>
-              {item.missingFields.length} missing {item.missingFields.length === 1 ? 'field' : 'fields'}
-            </span>
-          </div>
-
-          {/* 5 — which fields, by name: the actual work the card is asking for */}
           {item.errorNote && (
-            <p className="mt-1 flex items-start gap-1 text-[11px] leading-4 text-rose-700" title={item.errorNote}>
-              <OctagonAlert className="mt-px h-3 w-3 flex-none" />
-              <span className="line-clamp-2 min-w-0">{item.errorNote}</span>
+            <p className="mt-1.5 flex items-start gap-1 text-[11px] leading-4 text-rose-700">
+              <OctagonAlert className="mt-px h-3 w-3 flex-none" /><span>{item.errorNote}</span>
             </p>
           )}
           {!item.errorNote && item.missingFields.length > 0 && (
-            <p className="mt-1 line-clamp-2 text-[11px] leading-4 text-amber-700" title={item.missingFields.join(', ')}>
-              Missing: {item.missingFields.join(', ')}
+            <p className="mt-1.5 text-[11px] leading-4 text-amber-700">Missing: {item.missingFields.join(', ')}</p>
+          )}
+          {item.review.outstanding > 0 && (
+            <p className={classNames('mt-1.5 flex items-start gap-1 text-[11px] leading-4', item.review.blocked ? 'text-rose-700' : 'text-amber-700')}>
+              {item.review.blocked ? <OctagonAlert className="mt-px h-3 w-3 flex-none" /> : <TriangleAlert className="mt-px h-3 w-3 flex-none" />}
+              <span>{pendingSummary(item)} to confirm</span>
             </p>
           )}
 
-          {/* 6 — what the masters have to say. A line can read perfectly and
-              still not be quotable: it may depart from the standard build, or
-              trip a rule in the Product Limitations guide. Both are settled by
-              a person, on the Item Master card inside the drawer. */}
-          {item.review.outstanding > 0 && (
-            <p
-              className={classNames(
-                'mt-1 flex items-start gap-1 text-[11px] leading-4',
-                item.review.blocked ? 'text-rose-700' : 'text-amber-700'
-              )}
-            >
-              {item.review.blocked ? (
-                <OctagonAlert className="mt-px h-3 w-3 flex-none" />
-              ) : (
-                <TriangleAlert className="mt-px h-3 w-3 flex-none" />
-              )}
-              <span className="line-clamp-2 min-w-0">{pendingSummary(item)} to confirm</span>
-            </p>
-          )}
-        </>
+          <div className="mt-2 flex justify-end">
+            <button type="button" onClick={onReview} className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-semibold text-brand-700 ring-1 ring-inset ring-surface-200 transition-colors hover:bg-brand-50">
+              Review item <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

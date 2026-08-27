@@ -41,10 +41,12 @@ export function RequirementDetailDrawer({
   email,
   item,
   onClose,
+  onConfirmed,
 }: {
   email: InboxEmail;
   item: RequirementItem;
   onClose: () => void;
+  onConfirmed?: () => void;
 }) {
   const { updateEmail, addToast } = useApp();
 
@@ -140,7 +142,8 @@ export function RequirementDetailDrawer({
       title: `Line ${item.lineNo} confirmed`,
       message: `${item.tag} — ${item.name} is ready to quote.`,
     });
-    onClose();
+    if (onConfirmed) onConfirmed();
+    else onClose();
   };
 
   return (
