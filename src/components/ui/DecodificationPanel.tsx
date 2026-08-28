@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type {
   ComponentOption,
   DecodificationMaster,
@@ -17,8 +17,9 @@ import {
   isStale,
   recompose,
 } from '@/lib/decodification';
-import { suitabilityFlags, wettedParts } from '@/lib/decoder';
-import { classNames } from '@/lib/format';
+import { processContactParts, suitabilityFlags } from '@/lib/decoder';
+import { computeLinePrice, formatPriceAdjust } from '@/lib/pricing';
+import { classNames, formatINR } from '@/lib/format';
 import { Button } from './Button';
 import { DecodeModal } from './DecodeModal';
 
@@ -54,9 +55,16 @@ export function DecodificationPanel({
   const chosen = Object.entries(value.values)
     .filter(([, v]) => v.optionCode)
     .map(([rowKey, v]) => ({ rowKey, optionCode: v.optionCode as string }));
-  const wetted = wettedParts(master, chosen);
+  const contactParts = processContactParts(master, chosen);
   const risks = suitabilityFlags(master, chosen);
   const [decoding, setDecoding] = useState(false);
+
+  // What the build costs against the item code's list price. Only options
+  // taken over the code's own released build are charged.
+  const pricing = useMemo(
+    () => computeLinePrice(group, master, item, value),
+    [group, master, item, value]
+  );
   const setValue = (key: string, patch: SpecValue) => {
     const merged = { ...value.values, [key]: { ...value.values[key], ...patch } };
     // A change can drive another field's default (cage MOC decides scale MOC).
@@ -135,6 +143,32 @@ export function DecodificationPanel({
         </div>
       )}
 
+      {/* Itemised, so a configured price can be checked rather than taken on
+          trust. Absent when nothing chosen departs from the code's own build. */}
+      {pricing && pricing.adjustments.length > 0 && (
+        <div className="overflow-hidden rounded-lg border border-emerald-200 bg-emerald-50/60">
+          <div className="flex items-center justify-between px-3 py-1.5 text-xs text-emerald-900">
+            <span>List price</span>
+            <span className="font-mono tabular-nums">{formatINR(pricing.base)}</span>
+          </div>
+          {pricing.adjustments.map((a) => (
+            <div
+              key={`${a.key}-${a.detail}`}
+              className="flex items-center justify-between gap-2 border-t border-emerald-100 px-3 py-1.5 text-xs text-emerald-900"
+            >
+              <span className="min-w-0 truncate" title={a.note ?? `${a.label} — ${a.detail}`}>
+                {a.detail} <span className="font-mono text-emerald-700">{formatPriceAdjust(a)}</span>
+              </span>
+              <span className="flex-none font-mono tabular-nums">{formatINR(a.amount)}</span>
+            </div>
+          ))}
+          <div className="flex items-center justify-between border-t border-emerald-200 bg-emerald-100/60 px-3 py-1.5 text-xs font-semibold text-emerald-900">
+            <span>Configured unit price</span>
+            <span className="font-mono tabular-nums">{formatINR(pricing.suggested)}</span>
+          </div>
+        </div>
+      )}
+
       {risks.length > 0 && (
         <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2">
           <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-rose-700">
@@ -151,14 +185,14 @@ export function DecodificationPanel({
         </div>
       )}
 
-      {wetted.length > 0 && (
+      {contactParts.length > 0 && (
         <div className="rounded-lg border border-surface-200 px-3 py-2">
           <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-surface-500">
             <Droplet className="h-3.5 w-3.5 text-blue-500" />
-            Wetted parts ({wetted.length})
+            Process contact parts ({contactParts.length})
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {wetted.map((w) => (
+            {contactParts.map((w) => (
               <span key={w.rowLabel} className="chip text-[11px]" title={w.rowLabel}>
                 {w.rowLabel.replace(/\s*MOC$/i, '')}:{' '}
                 <span className="font-medium text-surface-800">{w.optionLabel}</span>
@@ -223,7 +257,17 @@ export function DecodificationPanel({
                               onChange={() => toggleComponent(o)}
                               className="h-3.5 w-3.5"
                             />
-                            <span className="flex-1 text-sm text-surface-800">{o.label}</span>
+                            <span className="flex-1 text-sm text-surface-800">
+                              {o.label}
+                              {o.priceAdjust && !o.isDefault && (
+                                <span
+                                  title="Charged per unit supplied"
+                                  className="ml-1.5 font-mono text-[11px] font-semibold text-emerald-700"
+                                >
+                                  {formatPriceAdjust(o.priceAdjust)}
+                                </span>
+                              )}
+                            </span>
                             {picked && (
                               <input
                                 type="number"
@@ -348,6 +392,7 @@ export function DecodificationPanel({
                     {row.options.map((o) => (
                       <option key={o.code} value={o.code}>
                         {o.code} — {o.label}
+                        {o.priceAdjust ? ` (${formatPriceAdjust(o.priceAdjust)})` : ''}
                       </option>
                     ))}
                   </select>

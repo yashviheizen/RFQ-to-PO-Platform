@@ -5,6 +5,7 @@ import type {
   ItemGroup,
   LineDecodification,
   LineItem,
+  LinePricing,
   ProductLimitation,
   Quotation,
   SalesOrder,
@@ -14,6 +15,7 @@ import { inquiryIdOfEmail } from '@/lib/inquiry';
 import type { LineMatch } from '@/lib/itemMatch';
 import { matchLineToItem } from '@/lib/itemMatch';
 import { applyRulesOnChange, initLineDecodification } from '@/lib/decodification';
+import { computeLinePrice } from '@/lib/pricing';
 import { composeModelNo, optionLabel } from '@/lib/itemCoding';
 import {
   PART_FIELDS,
@@ -91,8 +93,14 @@ export interface RequirementItem {
   /** Released item code id, '' when the line resolves to no code. */
   itemId: string;
   itemGroupId: string;
-  /** Catalogue list price of the matched code, for the quotation seed. */
+  /** Catalogue list price of the matched code, at the build it was released at. */
   unitPrice: number | null;
+  /**
+   * What the line costs as configured — the list price plus whatever the
+   * options taken over the code's own build add. Null when the line resolves
+   * to no code, and identical to `unitPrice` when nothing chosen is priced.
+   */
+  pricing: LinePricing | null;
   /**
    * The line configured against its family's decodification master. Null when
    * the line matches no item code — there is nothing to configure.
@@ -779,6 +787,13 @@ export function requirementExtraction(
               optionEdits[id]
             )
           : null;
+      // What the configured build costs. Only options taken over the code's
+      // own released build are charged, so a line left at standard prices at
+      // the list price and nothing here moves.
+      const pricing =
+        match.group && match.master && decodification
+          ? computeLinePrice(match.group, match.master, match.item, decodification)
+          : null;
       const standardFields = stated(
         match.master && decodification ? masterFieldSeed(match.master, decodification.values) : {},
         NOT_APPLICABLE[domain]
@@ -939,6 +954,7 @@ export function requirementExtraction(
         itemId: match.item?.id ?? '',
         itemGroupId: match.group?.id ?? '',
         unitPrice: match.item?.unitPrice ?? null,
+        pricing,
         decodification,
         suggested,
         modelNo: decodification?.composedModelNo ?? '',

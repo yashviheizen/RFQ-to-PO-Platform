@@ -209,11 +209,19 @@ export interface ItemGroup {
 }
 
 /**
- * Whether the part an option group describes touches the process medium.
- * A flowtube lining is wetted and a cable gland is not, and only the wetted
- * ones decide whether a material survives the service.
+ * Whether the part an option group describes touches the process medium — the
+ * liquid, gas or slurry the instrument measures. A flowtube lining does and a
+ * cable gland does not, and only the ones that do decide whether a material
+ * survives the service.
+ *
+ * The trade calls these "wetted parts", and the datasheets this reads still say
+ * so — WETTED PARTS MOC is a row label, and a field customers write themselves.
+ * The classification is named for what it means instead, since "wetted" reads
+ * as jargon on screen. "Process" rather than bare "contact" because three of
+ * these families are level switches, where CONTACT TYPE means something else
+ * entirely.
  */
-export type ContactType = 'wetted' | 'non_wetted';
+export type ProcessContact = 'process_contact' | 'non_process_contact';
 
 /**
  * How a material behaves in service. Coarse on purpose — enough to warn a
@@ -228,6 +236,20 @@ export type MaterialTrait =
   | 'temperature_limited' // PP, PVC, acrylic, ABS — soften early
   | 'brittle'; // glass
 
+/**
+ * What choosing an option over the standard one adds to a line's unit price.
+ * Percent scales with the base, which is what a material upgrade does — SS 316
+ * costs more on a DN300 body than a DN50 one. An amount is flat, which is what
+ * a junction box, a drain-valve kit or a test certificate actually is. Offering
+ * only percent would have people back-computing one to hit a rupee figure they
+ * already know, and it would be wrong at the next size.
+ */
+export interface PriceAdjust {
+  mode: 'percent' | 'amount';
+  value: number; // 12 → +12% of base; 8500 → +₹8,500
+  note?: string; // why, carried through to the line's breakdown
+}
+
 export interface SpecOption {
   code: string; // 'FT2', 'PC1', 'FLP(AT)'
   label: string; // 'SS 316'
@@ -236,7 +258,8 @@ export interface SpecOption {
   note?: string; // imported prose caveat, display-only
   /** Service behaviour, used to flag an unsuitable pick on a quotation line. */
   traits?: MaterialTrait[];
-  priceDelta?: number; // unset on import
+  /** Charged only where a line departs from the item code's own build. */
+  priceAdjust?: PriceAdjust; // unset on import
 }
 
 // A physical thing supplied WITH the item — a flange set, a gasket kit, a
@@ -251,7 +274,8 @@ export interface ComponentOption {
   unit?: string;
   rows?: SpecRow[];
   note?: string;
-  priceDelta?: number;
+  /** Charged per unit supplied, so two flanges cost twice one. */
+  priceAdjust?: PriceAdjust;
 }
 
 export type SpecRow =
@@ -273,7 +297,7 @@ export type SpecRow =
       codePosition?: number;
       options: SpecOption[];
       /** Set on groups that describe a physical part, unset on electricals. */
-      contact?: ContactType;
+      processContact?: ProcessContact;
       note?: string;
     }
   | {
@@ -597,6 +621,30 @@ export type QuotationDeliveryState =
   | 'sent_externally'
   | 'send_failed';
 
+/** One charge on a line, traced back to the option that caused it. */
+export interface PriceAdjustment {
+  key: string; // option-group key, or the component's code
+  label: string; // 'Wetted Material'
+  detail: string; // 'SS 316L', 'Matching Flanges × 2'
+  mode: PriceAdjust['mode'];
+  value: number; // as authored, already scaled by component quantity
+  amount: number; // what it contributes to the unit price, in rupees
+  note?: string;
+}
+
+/**
+ * How a line's configured price was arrived at. Percentages are additive —
+ * base × (1 + Σ%) + Σamounts — so the total reads as the sum of the list above
+ * it. Compounding would drift above what anyone reading the options expects.
+ */
+export interface LinePricing {
+  base: number; // the item code's list price, at its own released build
+  adjustments: PriceAdjustment[];
+  percentTotal: number;
+  amountTotal: number;
+  suggested: number;
+}
+
 export interface LineItem {
   id: string;
   itemId: string;
@@ -608,6 +656,13 @@ export interface LineItem {
   unitPrice: number;
   discountPct: number;
   taxPct: number;
+  // How the configured price was arrived at. A snapshot, not recomputed on
+  // read: the master can move under a quotation that has already gone out.
+  pricing?: LinePricing;
+  // A price typed by hand. The suggestion stops tracking the configuration —
+  // the same rule the option rules already follow, that a value someone set
+  // themselves is never silently rewritten.
+  priceOverridden?: boolean;
   // Optional Item Master name (distinct from the free-text description). Older
   // records omit it — the resolver falls back to the catalogue item / description.
   itemName?: string;

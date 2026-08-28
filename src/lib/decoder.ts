@@ -1,5 +1,5 @@
 import type {
-  ContactType,
+  ProcessContact,
   DecodificationMaster,
   ItemCode,
   ItemGroup,
@@ -12,7 +12,7 @@ import { variantOptionFor } from '@/lib/itemCoding';
 // Reading a decodification number back. composeModelNo turns a line's choices
 // into 'FMIPL-EMFM-TS1-F-C-F1-...'; this reverses it, so a number off a
 // nameplate, an old quotation or a customer's email can be read as the product
-// it describes — and the wetted materials in it checked against the service.
+// it describes — and its process-contact materials checked against the service.
 // ---------------------------------------------------------------------------
 
 export type SegmentKind = 'option' | 'component' | 'unknown';
@@ -26,7 +26,7 @@ export interface DecodedSegment {
   rowLabel?: string;
   rowKey?: string;
   optionLabel?: string;
-  contact?: ContactType;
+  processContact?: ProcessContact;
   traits?: MaterialTrait[];
   note?: string;
   /** True when the group's own axis fixes this code via the item code. */
@@ -42,7 +42,7 @@ export interface DecodeResult {
   itemCode: ItemCode | null;
   segments: DecodedSegment[];
   /** Option groups in the master that this number said nothing about. */
-  missing: { key: string; label: string; contact?: ContactType }[];
+  missing: { key: string; label: string; processContact?: ProcessContact }[];
   /** The selections this number makes, ready to recompose after an edit. */
   values: Record<string, { optionCode: string }>;
   /** Component codes the number carries, preserved when recomposing. */
@@ -167,7 +167,7 @@ export function decodeModelNo(
         rowLabel: row.label,
         rowKey: row.key,
         optionLabel: hit.label,
-        contact: row.contact,
+        processContact: row.processContact,
         traits: hit.traits,
         note: hit.note ?? row.note,
       });
@@ -211,7 +211,7 @@ export function decodeModelNo(
 
   const missing = rows
     .filter((r) => !answered.has(r.key))
-    .map((r) => ({ key: r.key, label: r.label, contact: r.contact }));
+    .map((r) => ({ key: r.key, label: r.label, processContact: r.processContact }));
 
   const unknown = segments.filter((s) => s.kind === 'unknown').length;
   const reason = unknown
@@ -269,9 +269,9 @@ const TRAIT_MESSAGE: Record<MaterialTrait, string> = {
 };
 
 /**
- * Wetted materials on a set of selections that carry a service risk. Only
- * wetted groups are checked: mild steel in a coil housing is fine, mild steel
- * in a flowtube is a question worth asking before the quotation goes out.
+ * Materials in contact with the process medium that carry a service risk. Only
+ * those groups are checked: mild steel in a coil housing is fine, mild steel in
+ * a flowtube is a question worth asking before the quotation goes out.
  */
 export function suitabilityFlags(
   master: DecodificationMaster,
@@ -280,7 +280,7 @@ export function suitabilityFlags(
   const out: SuitabilityFlag[] = [];
   for (const block of master.blocks)
     for (const row of block.rows) {
-      if (row.kind !== 'select' || row.contact !== 'wetted') continue;
+      if (row.kind !== 'select' || row.processContact !== 'process_contact') continue;
       const pick = chosen.find((c) => c.rowKey === row.key);
       if (!pick) continue;
       const opt = row.options.find((o) => o.code === pick.optionCode);
@@ -298,15 +298,19 @@ export function suitabilityFlags(
   return out;
 }
 
-/** Every wetted group's chosen material, for the scope-of-supply summary. */
-export function wettedParts(
+/**
+ * Every process-contact group's chosen material, for the scope-of-supply
+ * summary. The trade calls these the wetted parts; the datasheet row labels
+ * still say so, and this is the same set under a plainer name.
+ */
+export function processContactParts(
   master: DecodificationMaster,
   chosen: { rowKey: string; optionCode: string }[]
 ): { rowLabel: string; optionLabel: string; traits: MaterialTrait[] }[] {
   const out: { rowLabel: string; optionLabel: string; traits: MaterialTrait[] }[] = [];
   for (const block of master.blocks)
     for (const row of block.rows) {
-      if (row.kind !== 'select' || row.contact !== 'wetted') continue;
+      if (row.kind !== 'select' || row.processContact !== 'process_contact') continue;
       const pick = chosen.find((c) => c.rowKey === row.key);
       const opt = pick && row.options.find((o) => o.code === pick.optionCode);
       if (!opt) continue;
