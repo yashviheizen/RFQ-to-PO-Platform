@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Filter,
@@ -175,15 +175,77 @@ function DashSection({
 // ===========================================================================
 // 1 — CONVERSION PIPELINE
 // ===========================================================================
-// A stepped horizontal pipeline: one cell per stage carrying its name, count
-// and share of total inquiries, with a thin brand bar for the visual read.
-// Neutral surfaces throughout — the taper lives in the bars, not in seven
-// blocks of red.
-function PipelineStep({
+// A real horizontal conversion funnel: one connected slab per stage, its height
+// set by that stage's share of total inquiries received. Neighbouring slabs
+// share an edge, so the taper between two stages IS the drop-off. Label, count
+// and share sit directly above each slab, which keeps even a 3% stage readable.
+const FUNNEL_BAND_H = 116; // px — height of a 100% stage
+const FUNNEL_MIN_H = 6; // px — floor so the smallest stage stays visible
+const FUNNEL_PLATEAU = 60; // % of a column held flat before it tapers to the next stage
+
+const slabHeight = (pct: number) =>
+  Math.max(FUNNEL_MIN_H, Math.round((Math.min(100, Math.max(0, pct)) / 100) * FUNNEL_BAND_H));
+
+// One hue only — Flowtech red — with intensity tracking volume, so the funnel
+// reads as a single family of tints instead of seven unrelated colours.
+const FUNNEL_TINT_LIGHT = [223, 126, 130];
+const FUNNEL_TINT_DEEP = [172, 37, 42];
+function funnelTint(pct: number): string {
+  const t = Math.sqrt(Math.min(100, Math.max(0, pct)) / 100);
+  const [r, g, b] = FUNNEL_TINT_DEEP.map((deep, i) =>
+    Math.round(FUNNEL_TINT_LIGHT[i] + (deep - FUNNEL_TINT_LIGHT[i]) * t)
+  );
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+const stageAria = (stage: FunnelStage) =>
+  `${stage.label}: ${stage.count}. ${stage.overallPct}% of total inquiries. Open filtered list.`;
+
+/**
+ * One segment: a flat plateau at this stage's own height under its label, then a
+ * taper down (or up) to the next stage's height, so the slope between two labels
+ * is exactly the drop-off between them.
+ */
+function FunnelSlab({
+  pct,
+  nextPct,
+  last,
+}: {
+  pct: number;
+  nextPct: number;
+  last: boolean;
+}) {
+  const hl = slabHeight(pct);
+  const hr = slabHeight(nextPct);
+  const top = (h: number) => (FUNNEL_BAND_H - h) / 2;
+  const bottom = (h: number) => (FUNNEL_BAND_H + h) / 2;
+  return (
+    <span className="mt-1.5 block flex-none" style={{ height: FUNNEL_BAND_H }}>
+      <span
+        className="block h-full w-full transition duration-150 group-hover:brightness-110"
+        style={{
+          background: funnelTint(pct),
+          // Hairline gap between segments; clipped to the slab, so the funnel
+          // still reads as one continuous shape.
+          borderRight: last ? undefined : '2px solid #ffffff',
+          clipPath:
+            `polygon(0 ${top(hl)}px, ${FUNNEL_PLATEAU}% ${top(hl)}px, 100% ${top(hr)}px, ` +
+            `100% ${bottom(hr)}px, ${FUNNEL_PLATEAU}% ${bottom(hl)}px, 0 ${bottom(hl)}px)`,
+        }}
+      />
+    </span>
+  );
+}
+
+function FunnelStageColumn({
   stage,
+  nextPct,
+  last,
   onOpen,
 }: {
   stage: FunnelStage;
+  nextPct: number;
+  last: boolean;
   onOpen: (to: string) => void;
 }) {
   return (
@@ -191,28 +253,55 @@ function PipelineStep({
       type="button"
       onClick={() => onOpen(stage.to)}
       title={stage.hint}
-      aria-label={`${stage.label}: ${stage.count}. ${stage.overallPct}% of total inquiries. Open filtered list.`}
-      className="group flex min-w-0 flex-1 flex-col justify-between gap-1.5 px-3 py-2 text-left transition-colors hover:bg-surface-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500/40"
+      aria-label={stageAria(stage)}
+      // justify-end bottom-anchors every column, so slabs (and the numbers just
+      // above them) line up even when a long label wraps to an extra line.
+      className="group flex h-full min-w-0 flex-col justify-end pt-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500/40"
     >
-      <span className="flex items-start gap-1">
-        <span className="min-h-[26px] text-[11px] font-semibold uppercase leading-[13px] tracking-wide text-surface-500">
+      <span className="block px-1.5 text-center">
+        <span className="mx-auto block text-[10px] font-semibold uppercase leading-[13px] tracking-wide text-surface-500 transition-colors group-hover:text-surface-700">
           {stage.label}
         </span>
-        <ChevronRight className="ml-auto h-3.5 w-3.5 flex-none text-surface-300 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
+        <span className="mt-0.5 flex h-6 items-baseline justify-center gap-1">
+          <span className="text-[18px] font-bold leading-6 tabular-nums text-surface-900">
+            {stage.count}
+          </span>
+          <span className="text-[10px] font-semibold leading-4 tabular-nums text-surface-400">
+            {stage.overallPct}%
+          </span>
+        </span>
       </span>
-      <span className="flex items-baseline gap-1.5">
-        <span className="text-[20px] font-bold leading-6 tabular-nums text-surface-900">
+      <FunnelSlab pct={stage.overallPct} nextPct={nextPct} last={last} />
+    </button>
+  );
+}
+
+/** Narrow screens: the same funnel read as stacked bars — no horizontal scroll. */
+function FunnelBarRow({ stage, onOpen }: { stage: FunnelStage; onOpen: (to: string) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(stage.to)}
+      title={stage.hint}
+      aria-label={stageAria(stage)}
+      className="group flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-surface-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500/40"
+    >
+      <span className="w-[40%] min-w-0 truncate text-[10px] font-semibold uppercase tracking-wide text-surface-500">
+        {stage.label}
+      </span>
+      <span className="relative h-3.5 flex-1 bg-surface-100">
+        <span
+          className="absolute inset-y-0 left-0 transition duration-150 group-hover:brightness-110"
+          style={{ width: `${stage.overallPct}%`, background: funnelTint(stage.overallPct) }}
+        />
+      </span>
+      <span className="flex flex-none items-baseline justify-end gap-1">
+        <span className="text-[13px] font-bold leading-5 tabular-nums text-surface-900">
           {stage.count}
         </span>
-        <span className="text-[11px] font-semibold tabular-nums text-surface-400">
+        <span className="w-8 text-right text-[10px] font-semibold tabular-nums text-surface-400">
           {stage.overallPct}%
         </span>
-      </span>
-      <span className="block h-1 w-full overflow-hidden rounded-full bg-surface-100">
-        <span
-          className="block h-1 rounded-full bg-brand-500"
-          style={{ width: `var(--pct)` } as CSSProperties & Record<'--pct', string>}
-        />
       </span>
     </button>
   );
@@ -220,17 +309,27 @@ function PipelineStep({
 
 function ConversionPipeline({ stages, onOpen }: { stages: FunnelStage[]; onOpen: (to: string) => void }) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7">
-      {stages.map((stage) => (
-        <div
-          key={stage.key}
-          className="flex min-w-0 border-b border-r border-surface-200 last:border-r-0 [&:nth-child(2n)]:border-r-0 sm:[&:nth-child(2n)]:border-r sm:[&:nth-child(4n)]:border-r-0 lg:border-b-0 lg:[&:nth-child(2n)]:border-r lg:[&:nth-child(4n)]:border-r lg:[&:nth-child(7n)]:border-r-0"
-          style={{ '--pct': `${stage.overallPct}%` } as CSSProperties & Record<'--pct', string>}
-        >
-          <PipelineStep stage={stage} onOpen={onOpen} />
-        </div>
-      ))}
-    </div>
+    <>
+      <div
+        className="hidden px-2 pb-3 pt-1 sm:grid"
+        style={{ gridTemplateColumns: `repeat(${stages.length}, minmax(0, 1fr))` }}
+      >
+        {stages.map((stage, i) => (
+          <FunnelStageColumn
+            key={stage.key}
+            stage={stage}
+            nextPct={stages[i + 1]?.overallPct ?? stage.overallPct}
+            last={i === stages.length - 1}
+            onOpen={onOpen}
+          />
+        ))}
+      </div>
+      <div className="divide-y divide-surface-100 py-1 sm:hidden">
+        {stages.map((stage) => (
+          <FunnelBarRow key={stage.key} stage={stage} onOpen={onOpen} />
+        ))}
+      </div>
+    </>
   );
 }
 
